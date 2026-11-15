@@ -1,5 +1,6 @@
 import { expect, test } from "../../src/fixtures";
 import { users } from "../../src/data/users";
+import { Navigation } from "../../src/pages/Navigation";
 
 test.describe("Autenticación", () => {
   test("sin sesión, cualquier pantalla redirige al login", { tag: "@smoke" }, async ({ page }) => {
@@ -15,8 +16,10 @@ test.describe("Autenticación", () => {
 
   test("cerrar sesión vuelve al login", { tag: "@smoke" }, async ({ page, signIn }) => {
     await signIn("editor");
-    await page.goto("/logout");
+    await new Navigation(page).logout();
     await expect(page).toHaveURL(/\/login$/);
+
+    // La sesión quedó cerrada: las pantallas protegidas vuelven a pedir login.
     await page.goto("/");
     await expect(page).toHaveURL(/\/login$/);
   });
