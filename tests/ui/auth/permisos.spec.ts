@@ -41,28 +41,34 @@ test.describe("Auth › Permisos", () => {
     });
   });
 
-  // Bug conocido: test.fail() espera que falle; Playwright avisa cuando la app lo corrija.
+  // Regresión: este caso encontró el bug; ahora vigila que no vuelva.
   test(
     "[AUTH-PER-009] el cajero ve la lista de productos sin opciones de edición",
     {
-      tag: "@bug",
       annotation: {
-        type: "bug",
+        type: "regresión",
         description:
-          "cnsv-kiosco: /productos muestra al cajero «Agregar al Catálogo», «Editar» y «Desactivar»; al usarlos rebota a /registro sin mensaje",
+          "Bug corregido en cnsv-kiosco 5973ea4: el cajero veía «Agregar al Catálogo», «Editar» y «Desactivar» y al usarlos rebotaba a /registro sin mensaje",
       },
     },
     async ({ page, signIn }) => {
-      test.fail();
       await test.step("1. Abrir Productos como cajero", async () => {
         await signIn("cashier");
         await page.goto("/productos");
         await expect(page).toHaveURL(/\/productos$/);
       });
-      await test.step("2. Verificar: ve los productos, pero no el alta ni los botones de edición", async () => {
+      await test.step("2. Verificar: ve los productos con su precio", async () => {
         await expect(page.getByText("Gelatina", { exact: true })).toBeVisible();
-        await expect(page.getByRole("button", { name: "Agregar al Catálogo" })).toHaveCount(0, { timeout: 2_000 });
-        await expect(page.getByRole("button", { name: "Desactivar" })).toHaveCount(0, { timeout: 2_000 });
+        await expect(page.getByText("S/ 1.50").first()).toBeVisible();
+      });
+      await test.step("3. Verificar: sin alta, sin «Editar» y sin «Desactivar»/«Activar»", async () => {
+        await expect(page.getByRole("button", { name: "Agregar al Catálogo" })).toHaveCount(0);
+        await expect(page.getByRole("link", { name: "Editar" })).toHaveCount(0);
+        await expect(page.getByRole("button", { name: /^(Desactivar|Activar)$/ })).toHaveCount(0);
+      });
+      await test.step("4. Verificar: aunque abra la edición por URL, no se muestra el formulario", async () => {
+        await page.goto("/productos?editar=1");
+        await expect(page.getByRole("button", { name: "Guardar Cambios" })).toHaveCount(0);
       });
     },
   );

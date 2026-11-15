@@ -322,19 +322,17 @@ test.describe("Registro › Editor de consumos", () => {
     });
   });
 
-  // Bug conocido: test.fail() espera que falle; Playwright avisa cuando la app lo corrija.
+  // Regresión: este caso encontró el bug; ahora vigila que no vuelva.
   test(
     "[REG-ED-006] el cajero que abre el editor sin sector ve el mensaje de guardado",
     {
-      tag: "@bug",
       annotation: {
-        type: "bug",
+        type: "regresión",
         description:
-          "cnsv-kiosco: url_volver redirige a Inicio (/), que el cajero no puede ver; rebota a /registro y se pierde el mensaje",
+          "Bug corregido en cnsv-kiosco 65acf3e: sin sector ni grado, guardar iba a Inicio (que el cajero no puede ver) y se perdía el mensaje",
       },
     },
     async ({ page, signIn, student }) => {
-      test.fail();
       const editor = new ConsumoPage(page);
       await test.step("1. Abrir el editor sin el parámetro sector", async () => {
         await signIn("cashier");
@@ -344,8 +342,9 @@ test.describe("Registro › Editor de consumos", () => {
         await editor.add(gelatina.name);
         await editor.save.click();
       });
-      await test.step("3. Verificar: se ve el mensaje de guardado", async () => {
-        await expect(new RegistroPage(page).savedMessage).toBeVisible({ timeout: 5_000 });
+      await test.step("3. Verificar: vuelve a la lista de su sector con el mensaje de guardado", async () => {
+        await expect(new RegistroPage(page).savedMessage).toBeVisible();
+        await expect(page).toHaveURL(new RegExp(`/registro/${student.sector}`));
       });
     },
   );
