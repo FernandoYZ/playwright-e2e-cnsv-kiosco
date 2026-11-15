@@ -279,6 +279,60 @@ test.describe("Registro › Editor de consumos", () => {
     });
   });
 
+  test("[REG-ED-025] lo consumido de un producto dado de baja se puede reducir desde «Histórico»", async ({
+    page,
+    signIn,
+    api,
+    student,
+  }) => {
+    const consumo = new ConsumoPage(page);
+    const editor = await api("editor");
+    const cashier = await api("cashier");
+    const nombre = `E2E Histórico ${Date.now().toString(36)}`;
+    const date = await cashier.today(student.id);
+
+    await test.step("1. Registrar 3 unidades de un producto y darlo de baja (por API)", async () => {
+      const id = await editor.createProduct(nombre, "2.00");
+      await cashier.saveConsumption(student.id, date, { [nombre]: 3 });
+      expect((await editor.setProductActive(id, false)).status()).toBe(303);
+    });
+    await test.step("2. Abrir el editor: aparece en «Histórico» con sus 3 unidades y sin «Agregar»", async () => {
+      await signIn("cashier");
+      await page.goto(`/consumos/${student.id}?fecha=${date}&sector=${student.sector}`);
+      await expect(page.getByText("Histórico", { exact: true })).toBeVisible();
+      await expect(consumo.quantity(nombre)).toHaveValue("3");
+      await expect(consumo.addButton(nombre)).toHaveCount(0);
+    });
+    await test.step("3. Quitar una unidad y guardar", async () => {
+      await consumo.remove(nombre);
+      await expect(consumo.total).toHaveText("4.00");
+      await consumo.save.click();
+      await expect(page).toHaveURL(new RegExp(`/registro/${student.sector}`));
+    });
+    await test.step("4. Verificar: quedan 2 unidades", async () => {
+      expect((await cashier.quantities(student.id, date))[nombre]).toBe(2);
+    });
+  });
+
+  test("[REG-ED-026] lo consumido de un producto dado de baja no se puede aumentar", async ({ api, student }) => {
+    const editor = await api("editor");
+    const cashier = await api("cashier");
+    const nombre = `E2E Sin venta ${Date.now().toString(36)}`;
+    const date = await cashier.today(student.id);
+
+    await test.step("1. Registrar 3 unidades de un producto y darlo de baja (por API)", async () => {
+      const id = await editor.createProduct(nombre, "2.00");
+      await cashier.saveConsumption(student.id, date, { [nombre]: 3 });
+      expect((await editor.setProductActive(id, false)).status()).toBe(303);
+    });
+    await test.step("2. Enviar 5 unidades saltándose la interfaz", async () => {
+      expect((await cashier.saveConsumption(student.id, date, { [nombre]: 5 })).status()).toBe(303);
+    });
+    await test.step("3. Verificar: siguen siendo 3", async () => {
+      expect((await cashier.quantities(student.id, date))[nombre]).toBe(3);
+    });
+  });
+
   test("[REG-ED-024] un consumo del domingo hace aparecer el domingo en la tabla semanal", async ({
     page,
     signIn,

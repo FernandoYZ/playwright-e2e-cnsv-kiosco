@@ -52,9 +52,12 @@ test.describe("Catálogos › Productos", () => {
       await productos.deactivate(nombre);
       await expect(productos.message("Estado del producto actualizado")).toBeVisible();
     });
-    await test.step("3. Verificar: ya no aparece en el editor de consumos", async () => {
+    await test.step("3. Verificar: ya no se puede vender (sin «Agregar», y ausente en un día sin consumo)", async () => {
+      const consumo = new ConsumoPage(page);
       await page.goto(`/consumos/${student.id}?fecha=${date}&sector=${student.sector}`);
-      await expect(new ConsumoPage(page).quantity(nombre)).toHaveCount(0);
+      await expect(consumo.addButton(nombre)).toHaveCount(0);
+      await page.goto(`/consumos/${student.id}?fecha=2026-10-01&sector=${student.sector}`);
+      await expect(consumo.quantity(nombre)).toHaveCount(0);
     });
     await test.step("4. Verificar: el consumo ya registrado sigue en el resumen del día", async () => {
       await page.goto(`/resumen/${student.sector}?fecha=${date}`);

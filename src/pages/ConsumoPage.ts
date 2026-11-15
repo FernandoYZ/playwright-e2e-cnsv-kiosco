@@ -19,9 +19,12 @@ export class ConsumoPage {
     return this.page.getByLabel(`Cantidad de ${product}`, { exact: true });
   }
 
+  addButton(product: string): Locator {
+    return this.page.getByRole("button", { name: `Agregar ${product}`, exact: true });
+  }
+
   async add(product: string, times = 1) {
-    const button = this.page.getByRole("button", { name: `Agregar ${product}`, exact: true });
-    for (let i = 0; i < times; i++) await button.click();
+    for (let i = 0; i < times; i++) await this.addButton(product).click();
   }
 
   async remove(product: string, times = 1) {
