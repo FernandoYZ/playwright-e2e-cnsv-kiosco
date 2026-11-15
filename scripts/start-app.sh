@@ -16,6 +16,10 @@ rm -rf "$EJECUCION"
 mkdir -p "$EJECUCION"
 cp "$PLANTILLA" "$EJECUCION/database.db"
 
+# exec keeps this PID: tests read the app's memory from /proc/<pid>.
+echo $$ >"$EJECUCION/app.pid"
+# The log is checked at the end of the run (src/global-teardown.ts).
+exec >"$EJECUCION/app.log" 2>&1
 exec env \
     KIOSCO_DATABASE_PATH="$EJECUCION/database.db" \
     KIOSCO_BACKUP_DIR="$EJECUCION/backups" \

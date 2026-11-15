@@ -11,6 +11,8 @@ const isLocal = !process.env.BASE_URL;
 
 export default defineConfig({
   testDir: "tests",
+  // Local runs fail if the app logged an ERROR or a panic.
+  globalTeardown: "./src/global-teardown.ts",
   fullyParallel: true,
   retries: 0,
   reporter: [["list"], ["html", { open: "never" }]],
