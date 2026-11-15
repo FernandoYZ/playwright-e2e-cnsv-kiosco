@@ -99,6 +99,27 @@ export class KioskApi {
     return result;
   }
 
+  /** HTML de la tarjeta de un estudiante en el resumen del día ("" si no aparece). */
+  async summaryCard(sector: Sector, date: string, fullName: string): Promise<string> {
+    const html = await this.html(`/resumen/${sector}?fecha=${date}`);
+    return html.split("<article").find((chunk) => chunk.includes(fullName)) ?? "";
+  }
+
+  /** Formulario de pago de un estudiante: token de un solo uso y fecha propuesta. */
+  async paymentForm(studentId: number): Promise<{ token: string; date: string }> {
+    const html = await this.html(`/pagos/${studentId}`);
+    const token = html.match(/name="token" value="([^"]+)"/)?.[1];
+    const date = html.match(/name="fecha_pago"[^>]*value="(\d{4}-\d{2}-\d{2})"/)?.[1];
+    if (!token || !date) throw new Error("el formulario de pago no tiene token o fecha");
+    return { token, date };
+  }
+
+  /** Pagos listados para el estudiante en la semana de `date` (uno por botón de eliminar). */
+  async paymentCount(studentId: number, date: string): Promise<number> {
+    const html = await this.html(`/pagos/${studentId}?fecha=${date}`);
+    return html.match(new RegExp(`/pagos/${studentId}/\\d+/eliminar`, "g"))?.length ?? 0;
+  }
+
   /** Guarda las cantidades del día (valores absolutos) por nombre de producto. */
   async saveConsumption(
     studentId: number,

@@ -27,10 +27,11 @@ test.describe("API · consumos", () => {
     expect(quantities[gelatina.name]).toBe(3);
     expect(quantities[keke.name]).toBe(1);
 
-    // El resumen confirma una sola línea por producto con la cantidad final.
-    const resumen = await cashier.html(`/resumen/${student.sector}?fecha=${date}`);
-    expect(resumen).toMatch(new RegExp(`${gelatina.name}<span[^>]*>×3</span>`));
-    expect(resumen).not.toMatch(new RegExp(`${gelatina.name}<span[^>]*>×5</span>`));
+    // La tarjeta del estudiante en el resumen tiene una sola línea por producto,
+    // con la cantidad final (otros tests escriben en el mismo día: solo su tarjeta cuenta).
+    const card = await cashier.summaryCard(student.sector, date, student.fullName);
+    expect(card.match(new RegExp(`${gelatina.name}<span[^>]*>×\\d+</span>`, "g"))).toHaveLength(1);
+    expect(card).toMatch(new RegExp(`${gelatina.name}<span[^>]*>×3</span>`));
   });
 });
 
