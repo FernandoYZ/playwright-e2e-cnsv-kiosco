@@ -1,0 +1,126 @@
+import { expect, test } from "../../../src/fixtures";
+import { products } from "../../../src/data/catalog";
+
+const { gelatina, keke } = products;
+
+test.describe("Registro › Editor de consumos (API)", () => {
+  test("[REG-ED-007] guardar sin token CSRF se rechaza y no escribe", async ({ api, student }) => {
+    const cashier = await api("cashier");
+    const date = await cashier.today(student.id);
+
+    await test.step("1. Guardar 4 gelatinas sin token CSRF", async () => {
+      const response = await cashier.saveConsumption(student.id, date, { [gelatina.name]: 4 }, { csrf: false });
+      expect(response.status()).toBe(403);
+      expect(await response.text()).toContain("Token de seguridad expirado");
+    });
+    await test.step("2. Verificar: no se guardó nada", async () => {
+      expect((await cashier.quantities(student.id, date))[gelatina.name]).toBe(0);
+    });
+  });
+
+  test("[REG-ED-008] guardar dos veces la misma celda deja la última cantidad, no la suma", async ({
+    api,
+    student,
+  }) => {
+    const cashier = await api("cashier");
+    const date = await cashier.today(student.id);
+
+    await test.step("1. Guardar 2 gelatinas y después 3 gelatinas y 1 keke", async () => {
+      expect((await cashier.saveConsumption(student.id, date, { [gelatina.name]: 2 })).status()).toBe(303);
+      expect(
+        (await cashier.saveConsumption(student.id, date, { [gelatina.name]: 3, [keke.name]: 1 })).status(),
+      ).toBe(303);
+    });
+    await test.step("2. Verificar: el editor muestra 3 gelatinas y 1 keke", async () => {
+      const quantities = await cashier.quantities(student.id, date);
+      expect(quantities[gelatina.name]).toBe(3);
+      expect(quantities[keke.name]).toBe(1);
+    });
+    await test.step("3. Verificar: la tarjeta del resumen tiene una sola línea de gelatina (×3)", async () => {
+      // Otros tests escriben en el mismo día: solo cuenta la tarjeta de este estudiante.
+      const card = await cashier.summaryCard(student.sector, date, student.fullName);
+      expect(card.match(new RegExp(`${gelatina.name}<span[^>]*>×\\d+</span>`, "g"))).toHaveLength(1);
+      expect(card).toMatch(new RegExp(`${gelatina.name}<span[^>]*>×3</span>`));
+    });
+  });
+
+  test("[REG-ED-009] bajar la cantidad guardada reemplaza el valor", async ({ api, student }) => {
+    const cashier = await api("cashier");
+    const date = await cashier.today(student.id);
+
+    await test.step("1. Guardar 3 gelatinas y después 1", async () => {
+      await cashier.saveConsumption(student.id, date, { [gelatina.name]: 3 });
+      expect((await cashier.saveConsumption(student.id, date, { [gelatina.name]: 1 })).status()).toBe(303);
+    });
+    await test.step("2. Verificar: queda 1 gelatina", async () => {
+      expect((await cashier.quantities(student.id, date))[gelatina.name]).toBe(1);
+    });
+  });
+
+  test("[REG-ED-010] cantidad cero elimina el consumo del día", async ({ api, student }) => {
+    const cashier = await api("cashier");
+    const date = await cashier.today(student.id);
+
+    await test.step("1. Guardar 2 gelatinas y después 0", async () => {
+      await cashier.saveConsumption(student.id, date, { [gelatina.name]: 2 });
+      expect((await cashier.saveConsumption(student.id, date, { [gelatina.name]: 0 })).status()).toBe(303);
+    });
+    await test.step("2. Verificar: el editor muestra 0 y el estudiante sale del resumen", async () => {
+      expect((await cashier.quantities(student.id, date))[gelatina.name]).toBe(0);
+      expect(await cashier.html(`/resumen/${student.sector}?fecha=${date}`)).not.toContain(student.fullName);
+    });
+  });
+
+  test("[REG-ED-011] una cantidad negativa se rechaza y no cambia lo guardado", async ({ api, student }) => {
+    const cashier = await api("cashier");
+    const date = await cashier.today(student.id);
+
+    await test.step("1. Guardar 2 gelatinas", async () => {
+      await cashier.saveConsumption(student.id, date, { [gelatina.name]: 2 });
+    });
+    await test.step("2. Intentar guardar -1 y verificar el rechazo (400)", async () => {
+      const response = await cashier.saveConsumption(student.id, date, { [gelatina.name]: -1 });
+      expect(response.status()).toBe(400);
+      expect(await response.text()).toContain("La cantidad «-1» no es válida");
+    });
+    await test.step("3. Verificar: siguen guardadas 2 gelatinas", async () => {
+      expect((await cashier.quantities(student.id, date))[gelatina.name]).toBe(2);
+    });
+  });
+
+  test("[REG-ED-012] una cantidad mayor a 999 se rechaza y no cambia lo guardado", async ({ api, student }) => {
+    const cashier = await api("cashier");
+    const date = await cashier.today(student.id);
+
+    await test.step("1. Guardar 2 gelatinas", async () => {
+      await cashier.saveConsumption(student.id, date, { [gelatina.name]: 2 });
+    });
+    await test.step("2. Intentar guardar 1000 y verificar el rechazo (400)", async () => {
+      const response = await cashier.saveConsumption(student.id, date, { [gelatina.name]: 1000 });
+      expect(response.status()).toBe(400);
+      expect(await response.text()).toContain("La cantidad «1000» no es válida");
+    });
+    await test.step("3. Verificar: siguen guardadas 2 gelatinas", async () => {
+      expect((await cashier.quantities(student.id, date))[gelatina.name]).toBe(2);
+    });
+  });
+
+  test("[REG-ED-013] dos cajeros guardando la misma celda a la vez dejan uno de los dos valores, sin errores", async ({
+    api,
+    student,
+  }) => {
+    const [first, second] = await Promise.all([api("cashier"), api("cashier")]);
+    const date = await first.today(student.id);
+
+    for (let round = 1; round <= 10; round++) {
+      await test.step(`${round}. Guardar 2 y 5 gelatinas a la vez y verificar el resultado`, async () => {
+        const responses = await Promise.all([
+          first.saveConsumption(student.id, date, { [gelatina.name]: 2 }),
+          second.saveConsumption(student.id, date, { [gelatina.name]: 5 }),
+        ]);
+        expect(responses.map((r) => r.status())).toEqual([303, 303]);
+        expect([2, 5]).toContain((await first.quantities(student.id, date))[gelatina.name]);
+      });
+    }
+  });
+});

@@ -47,7 +47,7 @@ async function timed(samples: Sample[], route: string, request: () => Promise<{ 
   samples.push({ route, ms: performance.now() - start, status: response.status() });
 }
 
-test("30 usuarios a la vez: sin errores, p95 bajo presupuesto y memoria acotada", { tag: "@perf" }, async ({
+test("[PERF-CAR-001] 30 usuarios a la vez: sin errores, p95 bajo presupuesto y memoria acotada", { tag: "@perf" }, async ({
   baseURL,
 }, testInfo) => {
   test.setTimeout(300_000);
