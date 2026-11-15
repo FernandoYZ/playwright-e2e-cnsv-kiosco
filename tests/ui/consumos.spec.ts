@@ -43,6 +43,76 @@ test.describe("Registro de consumos", () => {
     await expect(editor.total).toHaveText("0.00");
   });
 
+  test("bajar las unidades de un producto ya guardado deja la nueva cantidad", async ({
+    page,
+    signIn,
+    api,
+    student,
+  }) => {
+    const cashier = await api("cashier");
+    const date = await cashier.today(student.id);
+    await cashier.saveConsumption(student.id, date, { [gelatina.name]: 3 });
+
+    const editor = new ConsumoPage(page);
+    await signIn("cashier");
+    await page.goto(`/consumos/${student.id}?fecha=${date}&sector=${student.sector}`);
+    await expect(editor.quantity(gelatina.name)).toHaveValue("3");
+
+    await editor.remove(gelatina.name);
+    await expect(editor.total).toHaveText((2 * gelatina.price).toFixed(2));
+    await editor.save.click();
+    await expect(new RegistroPage(page).savedMessage).toBeVisible();
+
+    expect((await cashier.quantities(student.id, date))[gelatina.name]).toBe(2);
+  });
+
+  test("dejar un producto en cero lo quita del día y conserva los demás", async ({
+    page,
+    signIn,
+    api,
+    student,
+  }) => {
+    const cashier = await api("cashier");
+    const date = await cashier.today(student.id);
+    await cashier.saveConsumption(student.id, date, { [gelatina.name]: 2, [chaufa.name]: 1 });
+
+    const editor = new ConsumoPage(page);
+    await signIn("cashier");
+    await page.goto(`/consumos/${student.id}?fecha=${date}&sector=${student.sector}`);
+    await editor.remove(gelatina.name, 2);
+    await expect(editor.total).toHaveText(chaufa.price.toFixed(2));
+    await editor.save.click();
+    await expect(new RegistroPage(page).savedMessage).toBeVisible();
+
+    await page.goto(`/resumen/${student.sector}?fecha=${date}`);
+    const card = page.getByRole("article").filter({ hasText: student.fullName });
+    await expect(card).toContainText(chaufa.name);
+    await expect(card).not.toContainText(gelatina.name);
+    await expect(card).toContainText("1 ítem(s)");
+  });
+
+  test("dejar todos los productos en cero quita al estudiante del resumen del día", async ({
+    page,
+    signIn,
+    api,
+    student,
+  }) => {
+    const cashier = await api("cashier");
+    const date = await cashier.today(student.id);
+    await cashier.saveConsumption(student.id, date, { [gelatina.name]: 1 });
+
+    const editor = new ConsumoPage(page);
+    await signIn("cashier");
+    await page.goto(`/consumos/${student.id}?fecha=${date}&sector=${student.sector}`);
+    await editor.remove(gelatina.name);
+    await editor.save.click();
+    await expect(new RegistroPage(page).savedMessage).toBeVisible();
+
+    await page.goto(`/resumen/${student.sector}?fecha=${date}`);
+    await expect(page.getByRole("heading", { name: "Resumen del Día" })).toBeVisible();
+    await expect(page.getByRole("article").filter({ hasText: student.fullName })).toHaveCount(0);
+  });
+
   test("el resumen del día muestra lo registrado por estudiante", async ({ page, signIn, api, student }) => {
     // Arrange por API, verificación por UI.
     const cashier = await api("cashier");

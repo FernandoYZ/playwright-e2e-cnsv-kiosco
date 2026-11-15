@@ -34,6 +34,54 @@ test.describe("API · consumos", () => {
   });
 });
 
+test.describe("API · subir y bajar cantidades", () => {
+  test("bajar la cantidad guardada reemplaza el valor", async ({ api, student }) => {
+    const cashier = await api("cashier");
+    const date = await cashier.today(student.id);
+
+    await cashier.saveConsumption(student.id, date, { [gelatina.name]: 3 });
+    expect((await cashier.saveConsumption(student.id, date, { [gelatina.name]: 1 })).status()).toBe(303);
+
+    expect((await cashier.quantities(student.id, date))[gelatina.name]).toBe(1);
+  });
+
+  test("cantidad cero elimina el consumo del día", async ({ api, student }) => {
+    const cashier = await api("cashier");
+    const date = await cashier.today(student.id);
+
+    await cashier.saveConsumption(student.id, date, { [gelatina.name]: 2 });
+    expect((await cashier.saveConsumption(student.id, date, { [gelatina.name]: 0 })).status()).toBe(303);
+
+    expect((await cashier.quantities(student.id, date))[gelatina.name]).toBe(0);
+    const resumen = await cashier.html(`/resumen/${student.sector}?fecha=${date}`);
+    expect(resumen).not.toContain(student.fullName);
+  });
+
+  test("una cantidad negativa se rechaza y no cambia lo guardado", async ({ api, student }) => {
+    const cashier = await api("cashier");
+    const date = await cashier.today(student.id);
+    await cashier.saveConsumption(student.id, date, { [gelatina.name]: 2 });
+
+    const response = await cashier.saveConsumption(student.id, date, { [gelatina.name]: -1 });
+    expect(response.status()).toBe(400);
+    expect(await response.text()).toContain("La cantidad «-1» no es válida");
+
+    expect((await cashier.quantities(student.id, date))[gelatina.name]).toBe(2);
+  });
+
+  test("una cantidad mayor a 999 se rechaza y no cambia lo guardado", async ({ api, student }) => {
+    const cashier = await api("cashier");
+    const date = await cashier.today(student.id);
+    await cashier.saveConsumption(student.id, date, { [gelatina.name]: 2 });
+
+    const response = await cashier.saveConsumption(student.id, date, { [gelatina.name]: 1000 });
+    expect(response.status()).toBe(400);
+    expect(await response.text()).toContain("La cantidad «1000» no es válida");
+
+    expect((await cashier.quantities(student.id, date))[gelatina.name]).toBe(2);
+  });
+});
+
 test.describe("API · permisos", () => {
   test("el cajero no puede crear estudiantes", async ({ api }) => {
     const cashier = await api("cashier");
