@@ -4,6 +4,18 @@ import { products } from "../../../src/data/catalog";
 const { gelatina, keke } = products;
 
 test.describe("Registro › Editor de consumos (API)", () => {
+  test("[REG-ED-022] el editor de un estudiante inexistente responde 404", async ({ api }) => {
+    const cashier = await api("cashier");
+
+    await test.step("1. Abrir /consumos/999999: 404", async () => {
+      expect((await cashier.http.get("/consumos/999999")).status()).toBe(404);
+    });
+    await test.step("2. Guardar consumos para ese id: 404, sin errores internos", async () => {
+      const response = await cashier.post("/consumos/999999", { fecha: "2026-10-19", cantidad_1: 1 });
+      expect(response.status()).toBe(404);
+    });
+  });
+
   test("[REG-ED-007] guardar sin token CSRF se rechaza y no escribe", async ({ api, student }) => {
     const cashier = await api("cashier");
     const date = await cashier.today(student.id);

@@ -146,6 +146,161 @@ test.describe("Registro › Editor de consumos", () => {
     });
   });
 
+  test("[REG-ED-014] escribir la cantidad a mano actualiza el total y se guarda", async ({
+    page,
+    signIn,
+    api,
+    student,
+  }) => {
+    const editor = new ConsumoPage(page);
+
+    await test.step("1. Abrir el editor del estudiante como cajero", async () => {
+      await signIn("cashier");
+      await page.goto(`/consumos/${student.id}?sector=${student.sector}`);
+    });
+    await test.step("2. Escribir 4 en la cantidad de gelatina", async () => {
+      await editor.quantity(gelatina.name).fill("4");
+      await expect(editor.total).toHaveText((4 * gelatina.price).toFixed(2));
+    });
+    await test.step("3. Guardar y verificar: quedaron 4 gelatinas", async () => {
+      await editor.save.click();
+      await expect(new RegistroPage(page).savedMessage).toBeVisible();
+      const cashier = await api("cashier");
+      expect((await cashier.quantities(student.id, await cashier.today(student.id)))[gelatina.name]).toBe(4);
+    });
+  });
+
+  test("[REG-ED-015] una cantidad decimal o negativa escrita a mano no se envía", async ({ page, signIn, student }) => {
+    const editor = new ConsumoPage(page);
+
+    await test.step("1. Abrir el editor del estudiante como cajero", async () => {
+      await signIn("cashier");
+      await page.goto(`/consumos/${student.id}?sector=${student.sector}`);
+    });
+    for (const [n, valor, regla] of [
+      [2, "1.5", "stepMismatch"],
+      [3, "-1", "rangeUnderflow"],
+    ] as const) {
+      await test.step(`${n}. Escribir «${valor}» y guardar: el navegador bloquea el envío`, async () => {
+        await editor.quantity(gelatina.name).fill(valor);
+        await editor.save.click();
+        await expect(page).toHaveURL(new RegExp(`/consumos/${student.id}`));
+        await expect(editor.quantity(gelatina.name)).toHaveJSProperty(`validity.${regla}`, true);
+      });
+    }
+  });
+
+  test("[REG-ED-016] escribir 1000 en la cantidad no se envía", async ({ page, signIn, student }) => {
+    const editor = new ConsumoPage(page);
+
+    await test.step("1. Abrir el editor del estudiante como cajero", async () => {
+      await signIn("cashier");
+      await page.goto(`/consumos/${student.id}?sector=${student.sector}`);
+    });
+    await test.step("2. Escribir 1000 y guardar: el navegador bloquea el envío (máximo 999)", async () => {
+      await editor.quantity(gelatina.name).fill("1000");
+      await editor.save.click();
+      await expect(page).toHaveURL(new RegExp(`/consumos/${student.id}`));
+      await expect(editor.quantity(gelatina.name)).toHaveJSProperty("validity.rangeOverflow", true);
+    });
+  });
+
+  test("[REG-ED-017] un producto dado de baja no aparece en el editor", async ({ page, signIn, student }) => {
+    const editor = new ConsumoPage(page);
+
+    await test.step("1. Abrir el editor del estudiante como cajero", async () => {
+      await signIn("cashier");
+      await page.goto(`/consumos/${student.id}?sector=${student.sector}`);
+      await expect(editor.quantity(gelatina.name)).toBeVisible();
+    });
+    await test.step("2. Verificar: los productos inactivos del catálogo no se ofrecen", async () => {
+      for (const inactivo of ["Agua mineral", "Arroz con pollo"]) {
+        await expect(editor.quantity(inactivo), inactivo).toHaveCount(0);
+      }
+    });
+  });
+
+  test("[REG-ED-019] registrar consumos en un día pasado", async ({ page, signIn, student }) => {
+    const editor = new ConsumoPage(page);
+    const dia = "2026-10-20";
+
+    await test.step("1. Abrir el editor del estudiante para el martes 20/10/2026", async () => {
+      await signIn("cashier");
+      await page.goto(`/consumos/${student.id}?fecha=${dia}&sector=${student.sector}`);
+      await expect(page.getByText("martes, 20 de octubre de 2026")).toBeVisible();
+    });
+    await test.step("2. Agregar 1 gelatina y guardar", async () => {
+      await editor.add(gelatina.name);
+      await editor.save.click();
+      await expect(new RegistroPage(page).savedMessage).toBeVisible();
+    });
+    await test.step("3. Verificar: el resumen de ese día muestra el consumo", async () => {
+      await page.goto(`/resumen/${student.sector}?fecha=${dia}`);
+      await expect(page.getByRole("article").filter({ hasText: student.fullName })).toContainText(gelatina.name);
+    });
+  });
+
+  test("[REG-ED-020] «Cancelar y Volver» no guarda los cambios", async ({ page, signIn, api, student }) => {
+    const editor = new ConsumoPage(page);
+
+    await test.step("1. Abrir el editor, agregar 3 gelatinas y pulsar «Cancelar y Volver»", async () => {
+      await signIn("cashier");
+      await page.goto(`/consumos/${student.id}?sector=${student.sector}`);
+      await editor.add(gelatina.name, 3);
+      await page.getByRole("link", { name: "Cancelar y Volver" }).click();
+      await expect(page).toHaveURL(new RegExp(`/registro/${student.sector}`));
+    });
+    await test.step("2. Verificar: no se guardó nada", async () => {
+      const cashier = await api("cashier");
+      expect((await cashier.quantities(student.id, await cashier.today(student.id)))[gelatina.name]).toBe(0);
+    });
+  });
+
+  test("[REG-ED-021] doble clic en «Guardar Cambios» guarda una sola vez y sin errores", async ({
+    page,
+    signIn,
+    api,
+    student,
+  }) => {
+    const editor = new ConsumoPage(page);
+
+    await test.step("1. Abrir el editor y agregar 2 gelatinas", async () => {
+      await signIn("cashier");
+      await page.goto(`/consumos/${student.id}?sector=${student.sector}`);
+      await editor.add(gelatina.name, 2);
+    });
+    await test.step("2. Hacer doble clic en «Guardar Cambios»", async () => {
+      await editor.save.dblclick();
+      await expect(new RegistroPage(page).savedMessage).toBeVisible();
+    });
+    await test.step("3. Verificar: quedaron exactamente 2 gelatinas", async () => {
+      const cashier = await api("cashier");
+      expect((await cashier.quantities(student.id, await cashier.today(student.id)))[gelatina.name]).toBe(2);
+    });
+  });
+
+  test("[REG-ED-024] un consumo del domingo hace aparecer el domingo en la tabla semanal", async ({
+    page,
+    signIn,
+    student,
+  }) => {
+    const editor = new ConsumoPage(page);
+    const domingo = "2026-08-30";
+
+    await test.step("1. Registrar 1 gelatina el domingo 30/08/2026 desde el editor", async () => {
+      await signIn("editor");
+      await page.goto(`/consumos/${student.id}?fecha=${domingo}&grado=${student.gradeId}`);
+      await editor.add(gelatina.name);
+      await editor.save.click();
+    });
+    await test.step("2. Verificar: vuelve a la tabla semanal, que ahora muestra el domingo con el consumo", async () => {
+      // Abierto desde la tabla (con grado), al guardar la app vuelve sola a la semana del consumo.
+      await expect(page).toHaveURL(new RegExp(`fecha=${domingo}`));
+      await expect(page.locator("thead th", { hasText: "Dom 30/08" })).toBeVisible();
+      await expect(page.getByRole("row").filter({ hasText: student.fullName })).toContainText("S/ 1.50");
+    });
+  });
+
   test("[REG-ED-018] un estudiante dado de baja muestra el aviso y no permite guardar", async ({
     page,
     signIn,
