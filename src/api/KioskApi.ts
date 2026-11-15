@@ -16,6 +16,19 @@ type FormFields = Record<string, string | number>;
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** Escape HTML de Maud (&, <, >, "): así aparecen los nombres dentro del HTML. */
+const htmlEscape = (text: string) =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const htmlUnescape = (text: string) =>
+  text
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&");
+/** Patrón de regex que encuentra un texto tal como aparece escapado en el HTML. */
+const inHtml = (text: string) => escapeRegExp(htmlEscape(text));
+
 /**
  * Cliente HTTP de la app: hace los mismos GET y POST que el navegador.
  * La app no tiene API JSON; todo son formularios protegidos con CSRF.
@@ -32,6 +45,18 @@ export class KioskApi {
     expect(response.status(), `login de ${user.username}`).toBe(303);
     expect(response.headers().location, `login de ${user.username}`).not.toContain("/login");
     return api;
+  }
+
+  /** Cliente sin sesión (ya cargó /login y tiene la cookie CSRF), con cabeceras opcionales. */
+  static async anonymous(baseURL: string, headers: Record<string, string> = {}): Promise<KioskApi> {
+    const http = await request.newContext({ baseURL, extraHTTPHeaders: headers });
+    await http.get("/login");
+    return new KioskApi(http);
+  }
+
+  /** Intento de login sin aserciones (para casos de error). */
+  async tryLogin(username: string, password: string, { csrf = true } = {}): Promise<APIResponse> {
+    return this.post("/login", { usuario: username, password }, { csrf });
   }
 
   async dispose() {
@@ -76,7 +101,7 @@ export class KioskApi {
   /** Id del estudiante en la lista de su sector, o null si no aparece. */
   async findStudentId(sector: Sector, apellidos: string, nombres: string): Promise<number | null> {
     const html = await this.html(`/registro/${sector}`);
-    const name = escapeRegExp(`${apellidos} ${nombres}`);
+    const name = inHtml(`${apellidos} ${nombres}`);
     const match = html.match(new RegExp(`data-name="${name}"[^>]*href="/consumos/(\\d+)`));
     return match ? Number(match[1]) : null;
   }
@@ -94,7 +119,7 @@ export class KioskApi {
     const html = await this.html(`/consumos/${studentId}?fecha=${date}`);
     const result: Record<string, number> = {};
     for (const m of html.matchAll(/value="(\d+)"[^>]*aria-label="Cantidad de ([^"]+)"/g)) {
-      result[m[2]] = Number(m[1]);
+      result[htmlUnescape(m[2])] = Number(m[1]);
     }
     return result;
   }
@@ -102,7 +127,7 @@ export class KioskApi {
   /** HTML de la tarjeta de un estudiante en el resumen del día ("" si no aparece). */
   async summaryCard(sector: Sector, date: string, fullName: string): Promise<string> {
     const html = await this.html(`/resumen/${sector}?fecha=${date}`);
-    return html.split("<article").find((chunk) => chunk.includes(fullName)) ?? "";
+    return html.split("<article").find((chunk) => chunk.includes(htmlEscape(fullName))) ?? "";
   }
 
   // ── Catálogos ──
@@ -132,7 +157,7 @@ export class KioskApi {
   /** Id del producto en /productos, o null si no aparece. */
   async findProductId(name: string): Promise<number | null> {
     const html = await this.html("/productos");
-    const match = html.match(new RegExp(`>${escapeRegExp(name)}</p>[\\s\\S]{0,1200}?/productos\\?editar=(\\d+)`));
+    const match = html.match(new RegExp(`>${inHtml(name)}</p>[\\s\\S]{0,1200}?/productos\\?editar=(\\d+)`));
     return match ? Number(match[1]) : null;
   }
 
@@ -152,13 +177,13 @@ export class KioskApi {
       /** «Ventas por producto»: unidades y total de un producto, o null si no aparece. */
       product: (name: string) => {
         const m = html.match(
-          new RegExp(`>${escapeRegExp(name)}<span[^>]*>×(\\d+)</span></span><span[^>]*>(S/ [\\d.]+)</span>`),
+          new RegExp(`>${inHtml(name)}<span[^>]*>×(\\d+)</span></span><span[^>]*>(S/ [\\d.]+)</span>`),
         );
         return m ? { units: Number(m[1]), total: m[2] } : null;
       },
       /** Monto pagado por un estudiante en «Pagos registrados con esta fecha», o null. */
       payment: (studentName: string) =>
-        soles(`>${escapeRegExp(studentName)}</span><span[^>]*>(S/ [\\d.]+)</span>`),
+        soles(`>${inHtml(studentName)}</span><span[^>]*>(S/ [\\d.]+)</span>`),
     };
   }
 
@@ -210,7 +235,7 @@ export class KioskApi {
     const html = await this.html(`/consumos/${studentId}?fecha=${date}`);
     const fields: FormFields = { fecha: date };
     for (const [product, quantity] of Object.entries(byProduct)) {
-      const pattern = new RegExp(`name="cantidad_(\\d+)"[^>]*aria-label="Cantidad de ${escapeRegExp(product)}"`);
+      const pattern = new RegExp(`name="cantidad_(\\d+)"[^>]*aria-label="Cantidad de ${inHtml(product)}"`);
       const match = html.match(pattern);
       if (!match) throw new Error(`producto no disponible en el editor: ${product}`);
       fields[`cantidad_${match[1]}`] = quantity;

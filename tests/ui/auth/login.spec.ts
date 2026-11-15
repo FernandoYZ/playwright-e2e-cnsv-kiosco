@@ -39,6 +39,33 @@ test.describe("Auth › Login", () => {
     });
   });
 
+  test("[AUTH-LOG-006] el usuario con espacios alrededor inicia sesión igual", async ({ page, loginPage }) => {
+    await test.step("1. Iniciar sesión con «  prueba  » y la clave correcta", async () => {
+      await loginPage.goto();
+      await loginPage.login({ username: `  ${users.editor.username}  `, password: users.editor.password });
+    });
+    await test.step("2. Verificar: entra a Inicio", async () => {
+      await expect(page).toHaveURL(/\/$/);
+    });
+  });
+
+  test("[AUTH-LOG-007] usuario o clave vacíos: el formulario no se envía", async ({ page, loginPage }) => {
+    await test.step("1. Pulsar «Iniciar Sesión» con ambos campos vacíos", async () => {
+      await loginPage.goto();
+      await loginPage.submit.click();
+    });
+    await test.step("2. Verificar: sigue en el login, con el usuario marcado como obligatorio", async () => {
+      await expect(page).toHaveURL(/\/login$/);
+      await expect(loginPage.username).toHaveJSProperty("validity.valueMissing", true);
+    });
+    await test.step("3. Completar solo el usuario: la clave queda marcada como obligatoria", async () => {
+      await loginPage.username.fill(users.editor.username);
+      await loginPage.submit.click();
+      await expect(page).toHaveURL(/\/login$/);
+      await expect(loginPage.password).toHaveJSProperty("validity.valueMissing", true);
+    });
+  });
+
   test("[AUTH-LOG-004] un usuario inexistente recibe el mismo mensaje", async ({ loginPage }) => {
     await test.step("1. Enviar un usuario que no existe", async () => {
       await loginPage.goto();
