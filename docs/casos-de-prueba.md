@@ -3,22 +3,22 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 78 de 135 casos automatizados (58 %).
+**Cobertura:** 97 de 135 casos automatizados (72 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
-| AUTH | 27 | 10 | 0 | 17 | 0 |
+| AUTH | 27 | 24 | 1 | 2 | 0 |
 | REG | 36 | 14 | 1 | 20 | 1 |
 | INI | 7 | 7 | 0 | 0 | 0 |
 | PAG | 28 | 23 | 0 | 1 | 4 |
 | REP | 10 | 9 | 0 | 0 | 1 |
 | CAT | 17 | 14 | 0 | 0 | 3 |
-| SEG | 5 | 0 | 0 | 5 | 0 |
+| SEG | 5 | 5 | 0 | 0 | 0 |
 | PWA | 2 | 0 | 0 | 2 | 0 |
 | ACC | 1 | 0 | 0 | 0 | 1 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **135** | **78** | **1** | **46** | **10** |
+| **Total** | **135** | **97** | **2** | **26** | **10** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -38,21 +38,21 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | AUTH-LOG-003 | Credenciales incorrectas muestran el error y no abren sesión | unhappy | UI | P3 | ✅ |
 | AUTH-LOG-004 | Un usuario inexistente recibe el mismo mensaje (no revela usuarios) | unhappy | UI | P3 | ✅ |
 | AUTH-LOG-005 | 30 usuarios iniciando sesión a la vez entran todos | happy | API | P3 | ✅ |
-| AUTH-LOG-006 | El usuario con espacios alrededor inicia sesión igual | happy | UI | P4 | ⏳ |
-| AUTH-LOG-007 | Usuario o clave vacíos: el formulario no se envía | unhappy | UI | P4 | ⏳ |
-| AUTH-LOG-008 | Cinco intentos fallidos bloquean el login 15 minutos aunque la clave sea correcta (con una IP propia vía `X-Forwarded-For` para no bloquear al resto de la suite) | unhappy | API | P3 | ⏳ |
+| AUTH-LOG-006 | El usuario con espacios alrededor inicia sesión igual | happy | UI | P4 | ✅ |
+| AUTH-LOG-007 | Usuario o clave vacíos: el formulario no se envía | unhappy | UI | P4 | ✅ |
+| AUTH-LOG-008 | Cinco intentos fallidos bloquean el login 15 minutos aunque la clave sea correcta (con una IP propia vía `X-Forwarded-For` para no bloquear al resto de la suite) | unhappy | API | P3 | ✅ |
 | AUTH-LOG-009 | Una clave con caracteres especiales (`%`, `&`, `=`, `"`) funciona | happy | API | P3 | ⏳ |
-| AUTH-LOG-010 | Un login sin token CSRF muestra el aviso de seguridad y no abre sesión | unhappy | UI | P3 | ⏳ |
+| AUTH-LOG-010 | Un login sin token CSRF muestra el aviso de seguridad y no abre sesión | unhappy | API | P3 | ✅ |
 
 ### Cerrar sesión
 
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
 | AUTH-OUT-001 | Cerrar sesión vuelve al login (editor, desde Inicio) | happy | UI | P3 | ✅ |
-| AUTH-OUT-002 | El cajero cierra sesión con «Salir» desde el Registro | happy | UI | P3 | ⏳ |
-| AUTH-OUT-003 | Después de cerrar sesión, el botón Atrás del navegador no muestra datos | unhappy | UI | P3 | ⏳ |
-| AUTH-OUT-004 | `GET /logout` (un enlace o imagen en otro sitio) no cierra la sesión: `405` | unhappy | API | P3 | ⏳ |
-| AUTH-OUT-005 | `POST /logout` sin token CSRF no cierra la sesión: `403` | unhappy | API | P3 | ⏳ |
+| AUTH-OUT-002 | El cajero cierra sesión con «Salir» desde el Registro | happy | UI | P3 | ✅ |
+| AUTH-OUT-003 | Después de cerrar sesión, el botón Atrás del navegador no muestra datos | unhappy | UI | P3 | ✅ |
+| AUTH-OUT-004 | `GET /logout` (un enlace o imagen en otro sitio) no cierra la sesión: `405` | unhappy | API | P3 | ✅ |
+| AUTH-OUT-005 | `POST /logout` sin token CSRF no cierra la sesión: `403` | unhappy | API | P3 | ✅ |
 
 ### Permisos
 
@@ -62,18 +62,18 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | AUTH-PER-002 | El cajero no puede abrir Cobranza y vuelve al Registro | unhappy | UI | P2 | ✅ |
 | AUTH-PER-003 | El cajero no puede crear estudiantes | unhappy | API | P2 | ✅ |
 | AUTH-PER-004 | El cajero no puede crear productos | unhappy | API | P2 | ✅ |
-| AUTH-PER-005 | El cajero no ve enlaces a Inicio, Cobranza ni Cierre | unhappy | UI | P2 | ⏳ |
-| AUTH-PER-006 | El cajero no puede abrir el comprobante ni la gestión de pagos | unhappy | API | P2 | ⏳ |
-| AUTH-PER-007 | El cajero no puede abrir el Cierre del día | unhappy | API | P2 | ⏳ |
-| AUTH-PER-008 | El cajero no puede eliminar un pago | unhappy | API | P1 | ⏳ |
-| AUTH-PER-009 | El cajero puede ver la lista de productos, sin opciones de edición | happy | UI | P2 | ⏳ |
+| AUTH-PER-005 | El cajero no ve enlaces a Inicio, Cobranza ni Cierre | unhappy | UI | P2 | ✅ |
+| AUTH-PER-006 | El cajero no puede abrir el comprobante ni la gestión de pagos | unhappy | API | P2 | ✅ |
+| AUTH-PER-007 | El cajero no puede abrir el Cierre del día | unhappy | API | P2 | ✅ |
+| AUTH-PER-008 | El cajero no puede eliminar un pago | unhappy | API | P1 | ✅ |
+| AUTH-PER-009 | El cajero ve la lista de productos sin opciones de edición (hoy ve «Agregar al Catálogo», «Editar» y «Desactivar»; al usarlos rebota a `/registro` sin mensaje) | unhappy | UI | P2 | 🐞 |
 
 ### Sesión
 
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
-| AUTH-SES-001 | Una cookie de sesión alterada lleva al login y se borra | unhappy | API | P3 | ⏳ |
-| AUTH-SES-002 | Una sesión cerrada en otra pestaña pide login en el siguiente clic | unhappy | UI | P3 | ⏳ |
+| AUTH-SES-001 | Una cookie de sesión alterada lleva al login y se borra | unhappy | API | P3 | ✅ |
+| AUTH-SES-002 | Una sesión cerrada en otra pestaña pide login en el siguiente clic | unhappy | UI | P3 | ✅ |
 | AUTH-SES-003 | La sesión vence a las 24 horas (requiere manipular el reloj del navegador) | unhappy | UI | P5 | ⏳ |
 
 ---
@@ -255,11 +255,11 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
-| SEG-XSS-001 | Un estudiante llamado `<script>…</script>` se muestra escapado en Registro, editor, resumen, comprobante y cobranza | unhappy | UI | P3 | ⏳ |
-| SEG-XSS-002 | Un producto con HTML en el nombre se muestra escapado | unhappy | UI | P3 | ⏳ |
-| SEG-COO-001 | La cookie de sesión es `HttpOnly` y `SameSite=Lax` | happy | API | P3 | ⏳ |
-| SEG-CAB-001 | Las páginas se sirven con `Cache-Control: no-store` y los estáticos versionados con caché larga | happy | API | P3 | ⏳ |
-| SEG-URL-001 | Un `?fecha=` hostil (`<script>`, inyección SQL, emoji) no rompe ninguna pantalla ni se refleja | unhappy | API | P3 | ⏳ |
+| SEG-XSS-001 | Un estudiante llamado `<script>…</script>` se muestra escapado en Registro, editor, resumen, comprobante y cobranza | unhappy | UI | P3 | ✅ |
+| SEG-XSS-002 | Un producto con HTML en el nombre se muestra escapado | unhappy | UI | P3 | ✅ |
+| SEG-COO-001 | La cookie de sesión es `HttpOnly` y `SameSite=Lax` | happy | API | P3 | ✅ |
+| SEG-CAB-001 | Las páginas se sirven con `Cache-Control: no-store` y los estáticos versionados con caché larga | happy | API | P3 | ✅ |
+| SEG-URL-001 | Un `?fecha=` hostil (`<script>`, inyección SQL, emoji) no rompe ninguna pantalla ni se refleja | unhappy | API | P3 | ✅ |
 
 ---
 
