@@ -3,12 +3,12 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 118 de 137 casos automatizados (86 %).
+**Cobertura:** 120 de 137 casos automatizados (88 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
-| AUTH | 27 | 24 | 1 | 2 | 0 |
-| REG | 38 | 35 | 1 | 0 | 2 |
+| AUTH | 27 | 25 | 0 | 2 | 0 |
+| REG | 38 | 36 | 0 | 0 | 2 |
 | INI | 7 | 7 | 0 | 0 | 0 |
 | PAG | 28 | 23 | 0 | 1 | 4 |
 | REP | 10 | 9 | 0 | 0 | 1 |
@@ -18,7 +18,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ACC | 1 | 0 | 0 | 0 | 1 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **137** | **118** | **2** | **6** | **11** |
+| **Total** | **137** | **120** | **0** | **6** | **11** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -66,7 +66,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | AUTH-PER-006 | El cajero no puede abrir el comprobante ni la gestión de pagos | unhappy | API | P2 | ✅ |
 | AUTH-PER-007 | El cajero no puede abrir el Cierre del día | unhappy | API | P2 | ✅ |
 | AUTH-PER-008 | El cajero no puede eliminar un pago | unhappy | API | P1 | ✅ |
-| AUTH-PER-009 | El cajero ve la lista de productos sin opciones de edición (hoy ve «Agregar al Catálogo», «Editar» y «Desactivar»; al usarlos rebota a `/registro` sin mensaje) | unhappy | UI | P2 | 🐞 |
+| AUTH-PER-009 | El cajero ve la lista de productos sin opciones de edición, ni siquiera abriendo `?editar=` (regresión del bug corregido en cnsv-kiosco `5973ea4`) | unhappy | UI | P2 | ✅ |
 
 ### Sesión
 
@@ -109,7 +109,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG-ED-003 | Bajar las unidades de un producto ya guardado deja la nueva cantidad | happy | UI | P1 | ✅ |
 | REG-ED-004 | Dejar un producto en cero lo quita del día y conserva los demás | happy | UI | P1 | ✅ |
 | REG-ED-005 | Dejar todos los productos en cero quita al estudiante del resumen del día | happy | UI | P1 | ✅ |
-| REG-ED-006 | El cajero que abre el editor sin sector ve el mensaje de guardado (hoy rebota a `/registro` y se pierde) | happy | UI | P2 | 🐞 |
+| REG-ED-006 | El cajero que abre el editor sin sector vuelve a la lista de su sector con el mensaje de guardado (regresión del bug corregido en cnsv-kiosco `65acf3e`) | happy | UI | P2 | ✅ |
 | REG-ED-007 | Guardar sin token CSRF se rechaza y no escribe | unhappy | API | P3 | ✅ |
 | REG-ED-008 | Guardar dos veces la misma celda deja la última cantidad, no la suma | happy | API | P1 | ✅ |
 | REG-ED-009 | Bajar la cantidad guardada reemplaza el valor | happy | API | P1 | ✅ |
