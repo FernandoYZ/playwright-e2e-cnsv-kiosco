@@ -1,5 +1,5 @@
-import { expect, test } from "../src/fixtures";
-import { users } from "../src/data/users";
+import { expect, test } from "../../src/fixtures";
+import { users } from "../../src/data/users";
 
 test.describe("Autenticación", () => {
   test("sin sesión, cualquier pantalla redirige al login", { tag: "@smoke" }, async ({ page }) => {
