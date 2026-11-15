@@ -11,7 +11,9 @@
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed",
     "report": "playwright show-report",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "catalogo": "node scripts/catalogo-resumen.mjs",
+    "catalogo:check": "node scripts/catalogo-resumen.mjs --check"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
