@@ -114,6 +114,29 @@ export class KioskApi {
     return { token, date };
   }
 
+  /**
+   * Registra un abono. Sin `token` pide un formulario nuevo; sin `date` usa la
+   * fecha que propone el formulario (el lunes de la semana).
+   */
+  async pay(
+    studentId: number,
+    amount: string,
+    options: { token?: string; date?: string; csrf?: boolean } = {},
+  ): Promise<APIResponse> {
+    const form = options.token && options.date ? null : await this.paymentForm(studentId);
+    return this.post(
+      `/pagos/${studentId}`,
+      { monto: amount, fecha_pago: options.date ?? form!.date, token: options.token ?? form!.token },
+      { csrf: options.csrf ?? true },
+    );
+  }
+
+  /** Ids de los pagos listados en la semana de `date`. */
+  async paymentIds(studentId: number, date: string): Promise<number[]> {
+    const html = await this.html(`/pagos/${studentId}?fecha=${date}`);
+    return [...html.matchAll(new RegExp(`/pagos/${studentId}/(\\d+)/eliminar`, "g"))].map((m) => Number(m[1]));
+  }
+
   /** Pagos listados para el estudiante en la semana de `date` (uno por botón de eliminar). */
   async paymentCount(studentId: number, date: string): Promise<number> {
     const html = await this.html(`/pagos/${studentId}?fecha=${date}`);

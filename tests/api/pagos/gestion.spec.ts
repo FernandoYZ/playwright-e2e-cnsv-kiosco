@@ -1,5 +1,8 @@
 import { expect, test } from "../../../src/fixtures";
 
+const MONTO_FUERA_DE_RANGO = "«Monto» debe ser mayor que 0 y menor que 100000.";
+const MONTO_NO_NUMERICO = "«Monto» debe ser un número.";
+
 test.describe("Pagos › Gestión de pagos (API)", () => {
   test("[PAG-GES-001] el mismo formulario de pago enviado 10 veces a la vez registra un solo pago", async ({
     api,
@@ -10,13 +13,176 @@ test.describe("Pagos › Gestión de pagos (API)", () => {
 
     await test.step("1. Enviar 10 veces a la vez el mismo formulario (mismo token)", async () => {
       const responses = await Promise.all(
-        Array.from({ length: 10 }, () =>
-          editor.post(`/pagos/${student.id}`, { monto: "7.50", fecha_pago: date, token }),
-        ),
+        Array.from({ length: 10 }, () => editor.pay(student.id, "7.50", { token, date })),
       );
       for (const response of responses) expect(response.status()).toBeLessThan(500);
     });
     await test.step("2. Verificar: la semana tiene un solo pago", async () => {
+      expect(await editor.paymentCount(student.id, date)).toBe(1);
+    });
+  });
+
+  // ── Validación del monto: cada valor inválido se rechaza sin registrar ──
+
+  for (const { id, caso, monto, mensaje } of [
+    { id: "PAG-GES-005", caso: "un monto de 0 se rechaza sin registrar", monto: "0", mensaje: MONTO_FUERA_DE_RANGO },
+    { id: "PAG-GES-006", caso: "un monto negativo se rechaza sin registrar", monto: "-5", mensaje: MONTO_FUERA_DE_RANGO },
+    {
+      id: "PAG-GES-007",
+      caso: "un monto que redondea a 0.00 se rechaza (regresión v1.0.1)",
+      monto: "0.001",
+      mensaje: MONTO_FUERA_DE_RANGO,
+    },
+    {
+      id: "PAG-GES-010",
+      caso: "un monto mayor a 100 000 se rechaza",
+      monto: "100000.01",
+      mensaje: MONTO_FUERA_DE_RANGO,
+    },
+  ]) {
+    test(`[${id}] ${caso}`, async ({ api, student }) => {
+      const editor = await api("editor");
+      const { date } = await editor.paymentForm(student.id);
+
+      await test.step(`1. Registrar un abono de «${monto}»`, async () => {
+        const response = await editor.pay(student.id, monto);
+        expect(response.status()).toBe(400);
+        expect(await response.text()).toContain(mensaje);
+      });
+      await test.step("2. Verificar: no se registró ningún pago", async () => {
+        expect(await editor.paymentCount(student.id, date)).toBe(0);
+      });
+    });
+  }
+
+  test("[PAG-GES-008] un monto con coma decimal se registra como 7.50", async ({ api, student }) => {
+    const editor = await api("editor");
+    const { date } = await editor.paymentForm(student.id);
+
+    await test.step("1. Registrar un abono de «7,50»", async () => {
+      expect((await editor.pay(student.id, "7,50")).status()).toBe(303);
+    });
+    await test.step("2. Verificar: el histórico muestra un pago de S/ 7.50", async () => {
+      expect(await editor.paymentCount(student.id, date)).toBe(1);
+      expect(await editor.html(`/pagos/${student.id}?fecha=${date}`)).toContain("S/ 7.50");
+    });
+  });
+
+  test("[PAG-GES-009] un monto con letras o símbolo de moneda se rechaza", async ({ api, student }) => {
+    const editor = await api("editor");
+    const { date } = await editor.paymentForm(student.id);
+
+    for (const [n, monto] of ["S/ 5", "cinco"].entries()) {
+      await test.step(`${n + 1}. Registrar un abono de «${monto}»: rechazado`, async () => {
+        const response = await editor.pay(student.id, monto);
+        expect(response.status()).toBe(400);
+        expect(await response.text()).toContain(MONTO_NO_NUMERICO);
+      });
+    }
+    await test.step("3. Verificar: no se registró ningún pago", async () => {
+      expect(await editor.paymentCount(student.id, date)).toBe(0);
+    });
+  });
+
+  test("[PAG-GES-011] una fecha de pago inválida se rechaza", async ({ api, student }) => {
+    const editor = await api("editor");
+    const { token, date } = await editor.paymentForm(student.id);
+
+    await test.step("1. Registrar un abono con fecha «2026-02-30»", async () => {
+      const response = await editor.pay(student.id, "5.00", { token, date: "2026-02-30" });
+      expect(response.status()).toBe(400);
+      expect(await response.text()).toContain("«Fecha» no es una fecha válida.");
+    });
+    await test.step("2. Verificar: no se registró ningún pago", async () => {
+      expect(await editor.paymentCount(student.id, date)).toBe(0);
+    });
+  });
+
+  test("[PAG-GES-012] reenviar un formulario ya usado no duplica el pago", async ({ api, student }) => {
+    const editor = await api("editor");
+    const { token, date } = await editor.paymentForm(student.id);
+
+    await test.step("1. Registrar un abono", async () => {
+      const first = await editor.pay(student.id, "4.00", { token, date });
+      expect(first.headers().location).toContain("ok=pago");
+    });
+    await test.step("2. Reenviar el mismo formulario: se avisa y no se guarda", async () => {
+      const again = await editor.pay(student.id, "4.00", { token, date });
+      expect(again.status()).toBe(303);
+      expect(again.headers().location).toContain("ok=pago-duplicado");
+    });
+    await test.step("3. Verificar: la semana tiene un solo pago", async () => {
+      expect(await editor.paymentCount(student.id, date)).toBe(1);
+    });
+  });
+
+  test("[PAG-GES-013] registrar sin token CSRF se rechaza y no escribe", async ({ api, student }) => {
+    const editor = await api("editor");
+    const { date } = await editor.paymentForm(student.id);
+
+    await test.step("1. Registrar un abono sin token CSRF", async () => {
+      const response = await editor.pay(student.id, "5.00", { csrf: false });
+      expect(response.status()).toBe(403);
+    });
+    await test.step("2. Verificar: no se registró ningún pago", async () => {
+      expect(await editor.paymentCount(student.id, date)).toBe(0);
+    });
+  });
+
+  test("[PAG-GES-015] eliminar un pago que ya no existe responde 404, sin errores internos", async ({
+    api,
+    student,
+  }) => {
+    const editor = await api("editor");
+    const { date } = await editor.paymentForm(student.id);
+    let id = 0;
+
+    await test.step("1. Registrar y eliminar un abono", async () => {
+      await editor.pay(student.id, "3.00");
+      [id] = await editor.paymentIds(student.id, date);
+      expect((await editor.post(`/pagos/${student.id}/${id}/eliminar`, { semana: date })).status()).toBe(303);
+    });
+    await test.step("2. Eliminarlo otra vez: 404", async () => {
+      const again = await editor.post(`/pagos/${student.id}/${id}/eliminar`, { semana: date });
+      expect(again.status()).toBe(404);
+    });
+  });
+
+  test("[PAG-GES-016] dos editores eliminando el mismo pago a la vez no producen errores", async ({
+    api,
+    student,
+  }) => {
+    const [first, second] = await Promise.all([api("editor"), api("editor")]);
+    const { date } = await first.paymentForm(student.id);
+
+    await test.step("1. Registrar un abono", async () => {
+      await first.pay(student.id, "3.00");
+    });
+    await test.step("2. Eliminarlo desde dos sesiones a la vez: uno lo elimina, el otro recibe 404", async () => {
+      const [id] = await first.paymentIds(student.id, date);
+      const responses = await Promise.all(
+        [first, second].map((client) => client.post(`/pagos/${student.id}/${id}/eliminar`, { semana: date })),
+      );
+      expect(responses.map((r) => r.status()).sort()).toEqual([303, 404]);
+    });
+    await test.step("3. Verificar: no queda ningún pago", async () => {
+      expect(await first.paymentCount(student.id, date)).toBe(0);
+    });
+  });
+
+  test("[PAG-GES-019] un monto inválido no gasta el formulario: corregido, se registra", async ({ api, student }) => {
+    const editor = await api("editor");
+    const { token, date } = await editor.paymentForm(student.id);
+
+    await test.step("1. Enviar el formulario con monto «0»: rechazado", async () => {
+      expect((await editor.pay(student.id, "0", { token, date })).status()).toBe(400);
+    });
+    await test.step("2. Reenviar el mismo formulario con «5.00»: se registra", async () => {
+      const response = await editor.pay(student.id, "5.00", { token, date });
+      expect(response.headers().location).toContain("ok=pago");
+      expect(response.headers().location).not.toContain("duplicado");
+    });
+    await test.step("3. Verificar: la semana tiene un pago", async () => {
       expect(await editor.paymentCount(student.id, date)).toBe(1);
     });
   });
