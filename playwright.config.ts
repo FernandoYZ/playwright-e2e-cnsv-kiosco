@@ -1,0 +1,37 @@
+import { existsSync } from "node:fs";
+import { defineConfig, devices } from "@playwright/test";
+
+// Variables de ambiente opcionales (.env no se commitea; ver .env.example).
+if (existsSync(".env")) process.loadEnvFile(".env");
+
+const LOCAL_URL = "http://127.0.0.1:3299";
+// Sin BASE_URL se prueba el ambiente local, que Playwright levanta en WSL.
+const BASE_URL = process.env.BASE_URL ?? LOCAL_URL;
+const isLocal = !process.env.BASE_URL;
+
+export default defineConfig({
+  testDir: "tests",
+  fullyParallel: true,
+  retries: 0,
+  reporter: [["list"], ["html", { open: "never" }]],
+  use: {
+    baseURL: BASE_URL,
+    channel: "msedge",
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+  },
+  projects: [
+    { name: "edge-desktop", use: { ...devices["Desktop Edge"], channel: "msedge" } },
+    // La app se usa sobre todo desde el celular (PWA).
+    { name: "edge-mobile", use: { ...devices["Pixel 7"], channel: "msedge" } },
+  ],
+  webServer: isLocal
+    ? {
+        command: "wsl -e bash scripts/start-app.sh",
+        url: `${LOCAL_URL}/health`,
+        // Siempre una instancia nueva: reutilizar otra arrastraría datos viejos.
+        reuseExistingServer: false,
+        timeout: 60_000,
+      }
+    : undefined,
+});

@@ -1,0 +1,10 @@
+node_modules/
+# Ambiente local: binario y base plantilla, y la copia de cada ejecución
+/local/
+/.run/
+# Credenciales por ambiente
+.env
+# Resultados de Playwright
+/test-results/
+/playwright-report/
+/blob-report/
