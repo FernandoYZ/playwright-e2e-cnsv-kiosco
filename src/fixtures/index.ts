@@ -11,6 +11,8 @@ type Fixtures = {
   api: (role: Role) => Promise<KioskApi>;
   /** Estudiante nuevo y único por test (creado por API), en un grado del sector menor. */
   student: Student;
+  /** Crea más estudiantes únicos (por API) en el grado indicado (por defecto 3, sector menor). */
+  newStudent: (gradeId?: number) => Promise<Student>;
 };
 
 let counter = 0;
@@ -43,14 +45,19 @@ export const test = base.extend<Fixtures>({
     await Promise.all(opened.map((client) => client.dispose()));
   },
 
-  student: async ({ api }, use, testInfo) => {
-    const editor = await api("editor");
-    const student = await editor.createStudent({
-      nombres: "Estudiante",
-      apellidos: `E2E ${uniqueSuffix(testInfo.workerIndex)}`,
-      gradeId: 3, // 1ro de Secundaria, sector menor
+  student: async ({ newStudent }, use) => {
+    await use(await newStudent(3)); // 1ro de Secundaria, sector menor
+  },
+
+  newStudent: async ({ api }, use, testInfo) => {
+    await use(async (gradeId = 3) => {
+      const editor = await api("editor");
+      return editor.createStudent({
+        nombres: "Estudiante",
+        apellidos: `E2E ${uniqueSuffix(testInfo.workerIndex)}`,
+        gradeId,
+      });
     });
-    await use(student);
   },
 });
 
