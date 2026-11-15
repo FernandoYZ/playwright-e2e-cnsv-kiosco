@@ -6,6 +6,8 @@ export class ComprobantePage {
   readonly previousDebt: Locator;
   readonly payments: Locator;
   readonly total: Locator;
+  readonly favorBalance: Locator;
+  readonly previousFavorBalance: Locator;
   readonly period: Locator;
   readonly noConsumption: Locator;
   readonly backLink: Locator;
@@ -16,6 +18,8 @@ export class ComprobantePage {
     this.previousDebt = this.valueOf("Deuda anterior:");
     this.payments = this.valueOf("Pagos realizados:");
     this.total = this.valueOf("Total a pagar:");
+    this.favorBalance = this.valueOf("Saldo a favor:");
+    this.previousFavorBalance = this.valueOf("Saldo a favor anterior:");
     this.period = this.valueOf("Periodo:");
     this.noConsumption = page.getByText("No hay consumos en esta semana");
     // El primer enlace de la página es el de volver.

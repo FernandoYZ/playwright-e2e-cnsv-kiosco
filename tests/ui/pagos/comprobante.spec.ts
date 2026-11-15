@@ -102,6 +102,44 @@ test.describe("Pagos › Comprobante", () => {
     });
   });
 
+  test("[PAG-COM-005] una semana que cruza dos meses nombra ambos meses", async ({ page, signIn, student }) => {
+    const comprobante = new ComprobantePage(page);
+
+    await test.step("1. Abrir el comprobante de la semana del lunes 30/11/2026", async () => {
+      await signIn("editor");
+      await comprobante.goto(student.id, "2026-11-30");
+    });
+    await test.step("2. Verificar: el período nombra noviembre y diciembre", async () => {
+      await expect(comprobante.period).toHaveText("30/Noviembre-5/Diciembre/2026");
+    });
+  });
+
+  test("[PAG-COM-009] pagar de más muestra «Saldo a favor», nunca un monto negativo", async ({
+    page,
+    signIn,
+    api,
+    student,
+  }) => {
+    const comprobante = new ComprobantePage(page);
+
+    await test.step("1. Registrar un abono de S/ 2.00 en una semana sin consumos (por API)", async () => {
+      expect((await (await api("editor")).pay(student.id, "2.00", { date: ESTA_SEMANA.miercoles })).status()).toBe(303);
+    });
+    await test.step("2. Verificar: el comprobante de esa semana dice «Saldo a favor: S/ 2.00»", async () => {
+      await signIn("editor");
+      await comprobante.goto(student.id, SEMANA);
+      await expect(comprobante.favorBalance).toHaveText("S/ 2.00");
+      await expect(comprobante.total).toHaveCount(0);
+    });
+    await test.step("3. Verificar: la semana siguiente lo descuenta como «Saldo a favor anterior»", async () => {
+      await comprobante.goto(student.id, "2026-10-19");
+      await expect(comprobante.previousFavorBalance).toHaveText("- S/ 2.00");
+      await expect(comprobante.previousDebt).toHaveCount(0);
+      await expect(comprobante.favorBalance).toHaveText("S/ 2.00");
+      await expect(page.getByText("S/ -2.00")).toHaveCount(0);
+    });
+  });
+
   test("[PAG-COM-006] abierto desde Cobranza, «Volver» lleva a Cobranza", async ({ page, signIn, student }) => {
     const comprobante = new ComprobantePage(page);
 

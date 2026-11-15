@@ -17,4 +17,6 @@ export const products = {
   gelatina: { name: "Gelatina", price: 1.5 },
   keke: { name: "Keke", price: 1.5 },
   chaufa: { name: "Chaufa", price: 3.5 },
+  // El nombre de una palabra más largo del catálogo: sirve para ver si la celda lo parte.
+  salchipapa: { name: "Salchipapa", price: 4 },
 } as const;

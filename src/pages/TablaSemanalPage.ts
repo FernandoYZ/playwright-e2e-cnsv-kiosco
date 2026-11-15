@@ -23,6 +23,11 @@ export class TablaSemanalPage {
     return this.page.getByRole("row").filter({ hasText: fullName });
   }
 
+  /** Etiqueta del día dentro de cada celda de consumo de la fila (solo visible en celulares). */
+  cellDayLabels(fullName: string): Locator {
+    return this.row(fullName).locator('a[href^="/consumos/"] > span:first-child');
+  }
+
   gradeTab(name: string): Locator {
     return this.page.getByRole("link", { name, exact: true });
   }

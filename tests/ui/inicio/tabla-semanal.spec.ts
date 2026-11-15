@@ -189,4 +189,46 @@ test.describe("Inicio › Tabla semanal", () => {
       expect((await tabla.readRow(student.fullName)).days[6]).toContain("Total: S/ 1.50");
     });
   });
+
+  test("[INI-SEM-008] en el celular cada celda muestra su día; en desktop basta el encabezado", async ({
+    page,
+    signIn,
+    student,
+    isMobile,
+  }) => {
+    const tabla = new TablaSemanalPage(page);
+
+    await test.step("1. Abrir la semana del lunes 19/10", async () => {
+      await signIn("editor");
+      await tabla.goto(SEMANA, student.gradeId);
+    });
+    await test.step("2. Verificar: cada celda lleva el día de su columna, visible solo en el celular", async () => {
+      const labels = tabla.cellDayLabels(student.fullName);
+      await expect(labels).toHaveText(await tabla.dayHeaders.allTextContents(), { ignoreCase: true, useInnerText: false });
+      for (const label of await labels.all()) {
+        if (isMobile) await expect(label).toBeVisible();
+        else await expect(label).toBeHidden();
+      }
+    });
+  });
+
+  test("[INI-SEM-009] el nombre de un producto no se parte a mitad de palabra", async ({ page, signIn, api, student }) => {
+    const tabla = new TablaSemanalPage(page);
+
+    await test.step("1. Registrar una Salchipapa el lunes 19/10 (por API)", async () => {
+      await (await api("cashier")).saveConsumption(student.id, DIA.lunes, { [products.salchipapa.name]: 1 });
+    });
+    await test.step("2. Abrir la semana", async () => {
+      await signIn("editor");
+      await tabla.goto(SEMANA, student.gradeId);
+    });
+    await test.step("3. Verificar: «Salchipapa» ocupa una sola línea en su celda", async () => {
+      const name = tabla.row(student.fullName).getByText(products.salchipapa.name, { exact: true });
+      const lines = await name.evaluate((el) => {
+        const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+        return Math.round(el.getBoundingClientRect().height / lineHeight);
+      });
+      expect(lines).toBe(1);
+    });
+  });
 });
