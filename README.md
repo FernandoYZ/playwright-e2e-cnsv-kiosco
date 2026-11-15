@@ -23,6 +23,8 @@ Dos niveles, cada uno en su proyecto de Playwright:
 | | | Concurrencia | Dos cajeros guardan la misma celda a la vez (10 rondas): queda uno de los dos valores, sin errores; el mismo pago enviado 10 veces a la vez registra uno solo; 30 inicios de sesión simultáneos |
 | | | Pagos › Gestión | Registrar y eliminar abonos (el saldo baja y vuelve a subir); montos inválidos (0, negativo, `0.001`, letras, `S/ 5`, más de 100 000) y fecha inválida rechazados sin registrar; coma decimal aceptada; formulario reenviado, doble clic o 10 envíos a la vez → un solo pago; eliminar dos veces o desde dos sesiones a la vez sin errores; un monto inválido no gasta el formulario |
 | | | Pagos › Comprobante | Total a pagar = deuda anterior + consumos − pagos (6.50 + 4.00 − 1.50 = 9.00), con los mismos montos que la tabla semanal; semana sin movimientos en cero; período de la semana; «Volver» a Cobranza; botón «Copiar» |
+| | | Reportes › Cobranza | Solo deudores, de mayor a menor deuda; quien paga todo o tiene saldo a favor no aparece; mensaje para la familia con nombre, grado y monto |
+| | | Reportes › Cierre del día | Vendido y cobrado del día, desglose por sector y producto (cada caso en un día propio para totales exactos); un día sin movimientos en cero |
 | **Carga** | `perf` | Pico de 30 usuarios | 100 estudiantes ficticios con 3 semanas de consumos; 30 usuarios virtuales × 20 recorridos reales. Falla con cualquier error, p95 > 500 ms por pantalla o pico de memoria de la app > 100 MB |
 
 - **UI** corre en **Edge de escritorio** y en **Edge emulando un celular** (Pixel 7), porque la aplicación se usa sobre todo desde el teléfono.

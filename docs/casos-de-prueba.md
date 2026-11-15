@@ -3,7 +3,7 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 47 de 131 casos automatizados (36 %).
+**Cobertura:** 56 de 133 casos automatizados (42 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
@@ -11,14 +11,14 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG | 36 | 13 | 1 | 21 | 1 |
 | INI | 7 | 0 | 0 | 7 | 0 |
 | PAG | 28 | 23 | 0 | 1 | 4 |
-| REP | 8 | 0 | 0 | 8 | 0 |
+| REP | 10 | 9 | 0 | 0 | 1 |
 | CAT | 15 | 0 | 0 | 14 | 1 |
 | SEG | 5 | 0 | 0 | 5 | 0 |
 | PWA | 2 | 0 | 0 | 2 | 0 |
 | ACC | 1 | 0 | 0 | 0 | 1 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **131** | **47** | **1** | **76** | **7** |
+| **Total** | **133** | **56** | **1** | **68** | **8** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -202,19 +202,21 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
-| REP-COB-001 | Solo aparecen los estudiantes con deuda | happy | UI | P1 | ⏳ |
-| REP-COB-002 | Están ordenados de mayor a menor deuda | happy | UI | P1 | ⏳ |
-| REP-COB-003 | Quien paga toda su deuda sale de la lista | happy | UI | P1 | ⏳ |
-| REP-COB-004 | El mensaje para compartir incluye el nombre y el monto | happy | UI | P2 | ⏳ |
+| REP-COB-001 | Solo aparecen los estudiantes con deuda | happy | UI | P1 | ✅ |
+| REP-COB-002 | Están ordenados de mayor a menor deuda | happy | UI | P1 | ✅ |
+| REP-COB-003 | Quien paga toda su deuda sale de la lista | happy | UI | P1 | ✅ |
+| REP-COB-004 | El mensaje para compartir incluye el nombre, el grado y el monto | happy | UI | P2 | ✅ |
+| REP-COB-005 | Un estudiante con saldo a favor no aparece | happy | UI | P1 | ✅ |
+| REP-COB-006 | Un estudiante dado de baja con deuda desaparece de Cobranza y del «Total por cobrar» (la deuda sigue en su comprobante) | unhappy | API | P1 | 📝 |
 
 ### Cierre del día · `/cierre`
 
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
-| REP-CIE-001 | «Vendido» es la suma de los consumos del día | happy | UI | P1 | ⏳ |
-| REP-CIE-002 | «Cobrado» es la suma de los pagos del día | happy | UI | P1 | ⏳ |
-| REP-CIE-003 | El desglose por sector y producto suma lo mismo que el total | happy | UI | P1 | ⏳ |
-| REP-CIE-004 | Un día sin movimientos muestra ceros | happy | UI | P2 | ⏳ |
+| REP-CIE-001 | «Vendido» es la suma de los consumos del día | happy | API | P1 | ✅ |
+| REP-CIE-002 | «Cobrado» es la suma de los pagos del día, y se listan | happy | API | P1 | ✅ |
+| REP-CIE-003 | El desglose por sector y producto suma lo mismo que el total | happy | API | P1 | ✅ |
+| REP-CIE-004 | Un día sin movimientos muestra ceros | happy | UI | P2 | ✅ |
 
 ---
 
@@ -289,6 +291,7 @@ Comportamientos actuales que nadie definió. Hasta que se decida, no hay test qu
 | PAG-GES-018 | `1.999` se redondea a 2.00 | ¿Rechazar más de dos decimales? |
 | PAG-COM-005 | «30-5/Diciembre/2026» en una semana que cruza meses | Mostrar ambos meses (planificado para v1.0.2) |
 | CAT-EST-010 | Se aceptan saltos de línea y caracteres de control en nombres | ¿Rechazarlos? |
-| PAG-COM-009 | Pagar de más deja el total a pagar en negativo (`S/ -2.00`) en el comprobante que recibe la familia | ¿Mostrar «Saldo a favor: S/ 2.00» o no permitir abonos mayores a la deuda? |
+| PAG-COM-009 | Pagar de más deja el total a pagar en negativo (`S/ -2.00`) en el comprobante que recibe la familia | **Decidido:** mostrarlo como «Saldo a favor: S/ 2.00» (planificado para v1.0.3 o v1.0.4) |
+| REP-COB-006 | Dar de baja a un estudiante con deuda la saca de Cobranza y del «Total por cobrar»: la deuda existe pero nadie la ve | ¿Mostrar a los deudores dados de baja (marcados) o impedir la baja con deuda pendiente? |
 | ACC-AXE-001 | — | ¿Agregar la dependencia `@axe-core/playwright`? |
 | (fechas) | `?fecha=0000-01-01` y `9999-12-31` se aceptan | ¿Limitar el rango de años (por ejemplo, 2020–2100)? |
