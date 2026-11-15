@@ -3,14 +3,14 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 120 de 137 casos automatizados (88 %).
+**Cobertura:** 124 de 139 casos automatizados (89 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
 | AUTH | 27 | 25 | 0 | 2 | 0 |
 | REG | 38 | 36 | 0 | 0 | 2 |
-| INI | 7 | 7 | 0 | 0 | 0 |
-| PAG | 28 | 23 | 0 | 1 | 4 |
+| INI | 9 | 9 | 0 | 0 | 0 |
+| PAG | 28 | 25 | 0 | 1 | 2 |
 | REP | 10 | 9 | 0 | 0 | 1 |
 | CAT | 17 | 14 | 0 | 0 | 3 |
 | SEG | 5 | 5 | 0 | 0 | 0 |
@@ -18,7 +18,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ACC | 1 | 0 | 0 | 0 | 1 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **137** | **120** | **0** | **6** | **11** |
+| **Total** | **139** | **124** | **0** | **6** | **9** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -153,6 +153,8 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | INI-SEM-005 | Semana anterior y siguiente navegan correctamente | happy | UI | P4 | ✅ |
 | INI-SEM-006 | El filtro por grado muestra solo ese grado | happy | UI | P4 | ✅ |
 | INI-SEM-007 | El domingo aparece solo si tiene consumos | happy | UI | P4 | ✅ |
+| INI-SEM-008 | En el celular cada celda muestra su día (el encabezado sale de la pantalla al bajar); en desktop no | happy | UI | P3 | ✅ |
+| INI-SEM-009 | El nombre de un producto no se parte a mitad de palabra en la celda del día («Salchipapa» en una sola línea) | happy | UI | P3 | ✅ |
 
 ---
 
@@ -190,12 +192,11 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | PAG-COM-002 | Los montos coinciden con la tabla semanal | happy | UI | P1 | ✅ |
 | PAG-COM-003 | Una semana sin movimientos muestra ceros | happy | UI | P2 | ✅ |
 | PAG-COM-004 | El período de una semana dentro de un mes es correcto | happy | UI | P2 | ✅ |
-| PAG-COM-005 | Una semana que cruza dos meses nombra ambos meses (planificado para v1.0.2) | happy | UI | P2 | 📝 |
+| PAG-COM-005 | Una semana que cruza dos meses nombra ambos meses («30/Noviembre-5/Diciembre/2026») | happy | UI | P2 | ✅ |
 | PAG-COM-006 | Abierto desde Cobranza, «Volver» lleva a Cobranza | happy | UI | P4 | ✅ |
 | PAG-COM-007 | Los botones de compartir y copiar están disponibles | happy | UI | P4 | ✅ |
 | PAG-COM-008 | Regresión visual del comprobante (captura comparada con la referencia) | happy | UI | P5 | ⏳ |
-| PAG-COM-009 | Un abono mayor a la deuda deja «Total a pagar: S/ -2.00» en el comprobante y «Deuda anterior» negativa la semana siguiente (la cuenta es correcta; la presentación confunde) | unhappy | UI | P1 | 📝 |
-
+| PAG-COM-009 | Pagar de más muestra «Saldo a favor: S/ 2.00» en el comprobante y «Saldo a favor anterior: - S/ 2.00» la semana siguiente, nunca un monto negativo | unhappy | UI | P1 | ✅ |
 ---
 
 ## Reportes
@@ -293,9 +294,7 @@ Comportamientos actuales que nadie definió. Hasta que se decida, no hay test qu
 | REG-ED-023 | Editar una celda reprecia todas sus unidades al precio vigente | ¿Respetar el precio de cada unidad registrada? |
 | PAG-GES-017 | `1e3` se acepta como 1000 | ¿Rechazar la notación científica? |
 | PAG-GES-018 | `1.999` se redondea a 2.00 | ¿Rechazar más de dos decimales? |
-| PAG-COM-005 | «30-5/Diciembre/2026» en una semana que cruza meses | Mostrar ambos meses (planificado para v1.0.2) |
 | CAT-EST-010 | Se aceptan saltos de línea y caracteres de control en nombres | ¿Rechazarlos? |
-| PAG-COM-009 | Pagar de más deja el total a pagar en negativo (`S/ -2.00`) en el comprobante que recibe la familia | **Decidido:** mostrarlo como «Saldo a favor: S/ 2.00» (planificado para v1.0.3 o v1.0.4) |
 | REP-COB-006 | Dar de baja a un estudiante con deuda la saca de Cobranza y del «Total por cobrar»: la deuda existe pero nadie la ve | ¿Mostrar a los deudores dados de baja (marcados) o impedir la baja con deuda pendiente? |
 | CAT-EST-011 | Un estudiante se puede registrar dos veces con el mismo nombre y grado: el cajero no sabe a cuál registrarle el consumo | ¿Rechazar el duplicado exacto o avisar antes de guardar? |
 | CAT-PRO-006 | Dos productos con el mismo nombre y distinto precio se ven iguales en el editor | ¿Rechazar nombres de producto repetidos? |
