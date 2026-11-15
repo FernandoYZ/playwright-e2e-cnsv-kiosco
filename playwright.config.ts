@@ -25,6 +25,8 @@ export default defineConfig({
   projects: [
     // Reglas del servidor por HTTP: no dependen del navegador ni del dispositivo.
     { name: "api", testDir: "tests/api" },
+    // Carga y memoria (pnpm test:perf); fuera de `pnpm test` por su duración.
+    { name: "perf", testDir: "tests/perf" },
     { name: "edge-desktop", testDir: "tests/ui", use: { ...devices["Desktop Edge"], channel: "msedge" } },
     // La app se usa sobre todo desde el celular (PWA).
     { name: "edge-mobile", testDir: "tests/ui", use: { ...devices["Pixel 7"], channel: "msedge" } },

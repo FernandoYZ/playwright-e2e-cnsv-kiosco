@@ -5,7 +5,8 @@
   "description": "End-to-end tests with Playwright for the cnsv-kiosco web app",
   "type": "module",
   "scripts": {
-    "test": "playwright test",
+    "test": "playwright test --grep-invert @perf",
+    "test:perf": "playwright test --project perf --reporter=list",
     "test:smoke": "playwright test --grep @smoke",
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed",
