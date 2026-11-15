@@ -54,6 +54,23 @@ pnpm report         # abre el reporte HTML
 | `pnpm report` | Reporte HTML de la última ejecución |
 | `pnpm typecheck` | Verificación de tipos |
 
+### Casos por módulo, página e ID
+
+Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` (por ejemplo, `REG-ED-003`: Registro › Editor de consumos, caso 3), único entre UI y API, y sus pasos numerados con `test.step`: el reporte HTML se lee como un caso de prueba manual.
+
+```powershell
+pnpm exec playwright test -g "REG-ED-003"   # un caso
+pnpm exec playwright test -g "AUTH-"        # todo el módulo Auth
+pnpm exec playwright test tests/ui/registro # una carpeta
+```
+
+| Prefijo | Módulo › Página |
+|---------|-----------------|
+| `AUTH-LOG` · `AUTH-OUT` · `AUTH-PER` | Auth › Login · Cerrar sesión · Permisos |
+| `REG-ED` · `REG-RES` | Registro › Editor de consumos · Resumen del día |
+| `PAG-GES` | Pagos › Gestión de pagos |
+| `PERF-CAR` | Rendimiento › Carga |
+
 ## Ambientes
 
 Sin configuración, la suite usa el **ambiente local**: Playwright levanta la aplicación en WSL antes de las pruebas y la detiene al terminar.
@@ -94,8 +111,8 @@ playwright-e2e-cnsv-kiosco/
 │   ├── fixtures/       # Fixtures: loginPage, signIn(rol), api(rol), student
 │   └── data/           # Usuarios por ambiente, sectores y productos
 ├── tests/
-│   ├── ui/             # Specs de interfaz (Edge escritorio y celular)
-│   ├── api/            # Specs HTTP (sin navegador), incluida la concurrencia
+│   ├── ui/<módulo>/<página>.spec.ts   # Interfaz (Edge escritorio y celular)
+│   ├── api/<módulo>/<página>.spec.ts  # HTTP (sin navegador), incluida la concurrencia
 │   └── perf/           # Carga y memoria
 ├── src/global-teardown.ts  # Revisa el log de la app al terminar
 ├── scripts/
