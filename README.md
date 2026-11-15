@@ -26,6 +26,8 @@ Dos niveles, cada uno en su proyecto de Playwright:
 | | | Reportes › Cobranza | Solo deudores, de mayor a menor deuda; quien paga todo o tiene saldo a favor no aparece; mensaje para la familia con nombre, grado y monto |
 | | | Reportes › Cierre del día | Vendido y cobrado del día, desglose por sector y producto (cada caso en un día propio para totales exactos); un día sin movimientos en cero |
 | | | Inicio › Tabla semanal | Consumos de cada día en la fila; deuda anterior de varias semanas menos sus pagos; solo los pagos de la semana restan; subtotal = suma de los días y total = subtotal + deuda − pagos; navegación entre semanas; filtro por grado; el domingo aparece solo con consumos |
+| | | Catálogos › Estudiantes | Alta (aparece en su sector); obligatorios y máximo 100 caracteres; tildes, ñ, apóstrofes y guiones; cambio de grado mueve de sector; baja y reactivación; grado inexistente rechazado; baja simultánea a un registro de consumo sin errores; el editor de un estudiante de baja no deja guardar |
+| | | Catálogos › Productos | Alta (aparece en el editor y suma a su precio); precios inválidos y nombres vacíos o de más de 100 caracteres rechazados; baja (sale del editor, el consumo registrado se conserva) y reactivación |
 | **Carga** | `perf` | Pico de 30 usuarios | 100 estudiantes ficticios con 3 semanas de consumos; 30 usuarios virtuales × 20 recorridos reales. Falla con cualquier error, p95 > 500 ms por pantalla o pico de memoria de la app > 100 MB |
 
 - **UI** corre en **Edge de escritorio** y en **Edge emulando un celular** (Pixel 7), porque la aplicación se usa sobre todo desde el teléfono.

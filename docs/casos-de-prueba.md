@@ -3,22 +3,22 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 63 de 133 casos automatizados (47 %).
+**Cobertura:** 78 de 135 casos automatizados (58 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
 | AUTH | 27 | 10 | 0 | 17 | 0 |
-| REG | 36 | 13 | 1 | 21 | 1 |
+| REG | 36 | 14 | 1 | 20 | 1 |
 | INI | 7 | 7 | 0 | 0 | 0 |
 | PAG | 28 | 23 | 0 | 1 | 4 |
 | REP | 10 | 9 | 0 | 0 | 1 |
-| CAT | 15 | 0 | 0 | 14 | 1 |
+| CAT | 17 | 14 | 0 | 0 | 3 |
 | SEG | 5 | 0 | 0 | 5 | 0 |
 | PWA | 2 | 0 | 0 | 2 | 0 |
 | ACC | 1 | 0 | 0 | 0 | 1 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **133** | **63** | **1** | **61** | **8** |
+| **Total** | **135** | **78** | **1** | **46** | **10** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -119,7 +119,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG-ED-015 | Escribir letras o decimales en el campo de cantidad se rechaza | unhappy | UI | P1 | ⏳ |
 | REG-ED-016 | Escribir 1000 en el campo de cantidad se rechaza | unhappy | UI | P1 | ⏳ |
 | REG-ED-017 | Un producto dado de baja no aparece en el editor | unhappy | UI | P2 | ⏳ |
-| REG-ED-018 | Un estudiante dado de baja muestra el aviso y no permite guardar | unhappy | UI | P2 | ⏳ |
+| REG-ED-018 | Un estudiante dado de baja muestra el aviso y no permite guardar | unhappy | UI | P2 | ✅ |
 | REG-ED-019 | Registrar consumos en un día pasado | happy | UI | P1 | ⏳ |
 | REG-ED-020 | «Cancelar y Volver» no guarda los cambios | unhappy | UI | P2 | ⏳ |
 | REG-ED-021 | Doble clic en «Guardar Cambios» guarda una sola vez | unhappy | UI | P1 | ⏳ |
@@ -226,26 +226,28 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
-| CAT-EST-001 | Dar de alta un estudiante lo muestra en la lista de su sector | happy | UI | P2 | ⏳ |
-| CAT-EST-002 | Nombres y apellidos son obligatorios | unhappy | UI | P2 | ⏳ |
-| CAT-EST-003 | Más de 100 caracteres se rechaza | unhappy | API | P2 | ⏳ |
-| CAT-EST-004 | Tildes, ñ, apóstrofes y guiones se guardan y se muestran bien | happy | UI | P2 | ⏳ |
-| CAT-EST-005 | Cambiar de grado lo mueve de sector | happy | UI | P2 | ⏳ |
-| CAT-EST-006 | Dar de baja lo saca del Registro | happy | UI | P2 | ⏳ |
-| CAT-EST-007 | Reactivarlo lo devuelve al Registro | happy | UI | P2 | ⏳ |
-| CAT-EST-008 | Un grado inexistente se rechaza | unhappy | API | P2 | ⏳ |
-| CAT-EST-009 | Dar de baja a un estudiante mientras un cajero le registra consumos no produce errores | unhappy | API | P2 | ⏳ |
+| CAT-EST-001 | Dar de alta un estudiante lo muestra en la lista de su sector | happy | UI | P2 | ✅ |
+| CAT-EST-002 | Nombres y apellidos son obligatorios (vacíos: el formulario no se envía; solo espacios: el servidor lo rechaza) | unhappy | UI | P2 | ✅ |
+| CAT-EST-003 | Más de 100 caracteres se rechaza | unhappy | API | P2 | ✅ |
+| CAT-EST-004 | Tildes, ñ, apóstrofes y guiones se guardan y se muestran bien | happy | UI | P2 | ✅ |
+| CAT-EST-005 | Cambiar de grado lo mueve de sector | happy | UI | P2 | ✅ |
+| CAT-EST-006 | Dar de baja lo saca del Registro | happy | UI | P2 | ✅ |
+| CAT-EST-007 | Reactivarlo lo devuelve al Registro | happy | UI | P2 | ✅ |
+| CAT-EST-008 | Un grado inexistente se rechaza | unhappy | API | P2 | ✅ |
+| CAT-EST-009 | Dar de baja a un estudiante mientras un cajero le registra consumos no produce errores | unhappy | API | P2 | ✅ |
 | CAT-EST-010 | Saltos de línea o caracteres de control en el nombre hoy se aceptan | unhappy | API | P2 | 📝 |
+| CAT-EST-011 | Se puede registrar dos veces el mismo estudiante (mismo nombre y grado): el Registro muestra dos filas idénticas | unhappy | API | P2 | 📝 |
 
 ### Productos · `/productos`
 
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
-| CAT-PRO-001 | Dar de alta un producto lo muestra en el editor de consumos | happy | UI | P2 | ⏳ |
-| CAT-PRO-002 | Un precio inválido (0, negativo, letras, `0.001`) se rechaza | unhappy | API | P1 | ⏳ |
-| CAT-PRO-003 | El nombre es obligatorio y admite hasta 100 caracteres | unhappy | API | P2 | ⏳ |
-| CAT-PRO-004 | Dar de baja un producto lo quita del editor y conserva los consumos ya registrados | happy | UI | P2 | ⏳ |
-| CAT-PRO-005 | Reactivarlo lo devuelve al editor | happy | UI | P2 | ⏳ |
+| CAT-PRO-001 | Dar de alta un producto lo muestra en el editor de consumos | happy | UI | P2 | ✅ |
+| CAT-PRO-002 | Un precio inválido (0, negativo, letras, `0.001`) se rechaza | unhappy | API | P1 | ✅ |
+| CAT-PRO-003 | El nombre es obligatorio y admite hasta 100 caracteres | unhappy | API | P2 | ✅ |
+| CAT-PRO-004 | Dar de baja un producto lo quita del editor y conserva los consumos ya registrados | happy | UI | P2 | ✅ |
+| CAT-PRO-005 | Reactivarlo lo devuelve al editor | happy | UI | P2 | ✅ |
+| CAT-PRO-006 | Se pueden crear dos productos con el mismo nombre y distinto precio: el editor los muestra iguales | unhappy | API | P2 | 📝 |
 
 ---
 
@@ -293,5 +295,7 @@ Comportamientos actuales que nadie definió. Hasta que se decida, no hay test qu
 | CAT-EST-010 | Se aceptan saltos de línea y caracteres de control en nombres | ¿Rechazarlos? |
 | PAG-COM-009 | Pagar de más deja el total a pagar en negativo (`S/ -2.00`) en el comprobante que recibe la familia | **Decidido:** mostrarlo como «Saldo a favor: S/ 2.00» (planificado para v1.0.3 o v1.0.4) |
 | REP-COB-006 | Dar de baja a un estudiante con deuda la saca de Cobranza y del «Total por cobrar»: la deuda existe pero nadie la ve | ¿Mostrar a los deudores dados de baja (marcados) o impedir la baja con deuda pendiente? |
+| CAT-EST-011 | Un estudiante se puede registrar dos veces con el mismo nombre y grado: el cajero no sabe a cuál registrarle el consumo | ¿Rechazar el duplicado exacto o avisar antes de guardar? |
+| CAT-PRO-006 | Dos productos con el mismo nombre y distinto precio se ven iguales en el editor | ¿Rechazar nombres de producto repetidos? |
 | ACC-AXE-001 | — | ¿Agregar la dependencia `@axe-core/playwright`? |
 | (fechas) | `?fecha=0000-01-01` y `9999-12-31` se aceptan | ¿Limitar el rango de años (por ejemplo, 2020–2100)? |
