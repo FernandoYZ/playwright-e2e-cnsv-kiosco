@@ -3,12 +3,12 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 97 de 135 casos automatizados (72 %).
+**Cobertura:** 118 de 137 casos automatizados (86 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
 | AUTH | 27 | 24 | 1 | 2 | 0 |
-| REG | 36 | 14 | 1 | 20 | 1 |
+| REG | 38 | 35 | 1 | 0 | 2 |
 | INI | 7 | 7 | 0 | 0 | 0 |
 | PAG | 28 | 23 | 0 | 1 | 4 |
 | REP | 10 | 9 | 0 | 0 | 1 |
@@ -18,7 +18,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ACC | 1 | 0 | 0 | 0 | 1 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **135** | **97** | **2** | **26** | **10** |
+| **Total** | **137** | **118** | **2** | **6** | **11** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -84,19 +84,21 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
-| REG-SEC-001 | Muestra los dos sectores con los grados que agrupa cada uno | happy | UI | P4 | ⏳ |
-| REG-SEC-002 | El cajero llega al Registro después de iniciar sesión | happy | UI | P4 | ⏳ |
+| REG-SEC-001 | Muestra los dos sectores con los grados que agrupa cada uno | happy | UI | P4 | ✅ |
+| REG-SEC-002 | El cajero llega al Registro después de iniciar sesión | happy | UI | P4 | ✅ |
 
 ### Lista del sector · `/registro/{sector}`
 
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
-| REG-LIS-001 | Lista los estudiantes activos del sector, y solo de ese sector | happy | UI | P2 | ⏳ |
-| REG-LIS-002 | Un estudiante dado de baja no aparece | unhappy | UI | P2 | ⏳ |
-| REG-LIS-003 | El buscador filtra por nombre y actualiza «encontrados» | happy | UI | P4 | ⏳ |
-| REG-LIS-004 | Cada estudiante muestra los ítems registrados del día | happy | UI | P2 | ⏳ |
-| REG-LIS-005 | El selector de día cambia la fecha de trabajo | happy | UI | P4 | ⏳ |
-| REG-LIS-006 | Un sector inexistente responde `404` | unhappy | API | P4 | ⏳ |
+| REG-LIS-001 | Lista los estudiantes activos del sector, y solo de ese sector | happy | UI | P2 | ✅ |
+| REG-LIS-002 | Un estudiante dado de baja no aparece | unhappy | API | P2 | ✅ |
+| REG-LIS-003 | El buscador filtra por nombre (sin distinguir tildes) y actualiza «encontrados» | happy | UI | P4 | ✅ |
+| REG-LIS-004 | Cada estudiante muestra las unidades registradas en el día («3 ítem(s)» por 2 gelatinas y 1 chaufa) | happy | UI | P2 | ✅ |
+| REG-LIS-005 | El selector de día cambia la fecha de trabajo | happy | UI | P4 | ✅ |
+| REG-LIS-006 | Un sector inexistente responde `404` | unhappy | API | P4 | ✅ |
+| REG-LIS-007 | «ítem(s)» significa unidades en la lista del sector y productos distintos en el resumen del día (3 vs. 2 para el mismo estudiante) | unhappy | UI | P4 | 📝 |
+| REG-LIS-008 | Los filtros por grado del sector muestran solo ese grado | happy | UI | P4 | ✅ |
 
 ### Editor de consumos · `/consumos/{id}`
 
@@ -115,26 +117,26 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG-ED-011 | Una cantidad negativa se rechaza y no cambia lo guardado | unhappy | API | P1 | ✅ |
 | REG-ED-012 | Una cantidad mayor a 999 se rechaza y no cambia lo guardado | unhappy | API | P1 | ✅ |
 | REG-ED-013 | Dos cajeros guardando la misma celda a la vez dejan uno de los dos valores, sin errores | unhappy | API | P1 | ✅ |
-| REG-ED-014 | Escribir la cantidad a mano en el campo (sin los botones `+`/`−`) | happy | UI | P2 | ⏳ |
-| REG-ED-015 | Escribir letras o decimales en el campo de cantidad se rechaza | unhappy | UI | P1 | ⏳ |
-| REG-ED-016 | Escribir 1000 en el campo de cantidad se rechaza | unhappy | UI | P1 | ⏳ |
-| REG-ED-017 | Un producto dado de baja no aparece en el editor | unhappy | UI | P2 | ⏳ |
+| REG-ED-014 | Escribir la cantidad a mano actualiza el total y se guarda | happy | UI | P2 | ✅ |
+| REG-ED-015 | Una cantidad decimal o negativa escrita a mano no se envía | unhappy | UI | P1 | ✅ |
+| REG-ED-016 | Escribir 1000 en el campo de cantidad no se envía (máximo 999) | unhappy | UI | P1 | ✅ |
+| REG-ED-017 | Un producto dado de baja no aparece en el editor | unhappy | UI | P2 | ✅ |
 | REG-ED-018 | Un estudiante dado de baja muestra el aviso y no permite guardar | unhappy | UI | P2 | ✅ |
-| REG-ED-019 | Registrar consumos en un día pasado | happy | UI | P1 | ⏳ |
-| REG-ED-020 | «Cancelar y Volver» no guarda los cambios | unhappy | UI | P2 | ⏳ |
-| REG-ED-021 | Doble clic en «Guardar Cambios» guarda una sola vez | unhappy | UI | P1 | ⏳ |
-| REG-ED-022 | El editor de un estudiante inexistente responde `404` | unhappy | API | P4 | ⏳ |
+| REG-ED-019 | Registrar consumos en un día pasado | happy | UI | P1 | ✅ |
+| REG-ED-020 | «Cancelar y Volver» no guarda los cambios | unhappy | UI | P2 | ✅ |
+| REG-ED-021 | Doble clic en «Guardar Cambios» guarda una sola vez | unhappy | UI | P1 | ✅ |
+| REG-ED-022 | El editor de un estudiante inexistente responde `404` | unhappy | API | P4 | ✅ |
 | REG-ED-023 | Si el precio de un producto cambió, al editar la celda se reprecian todas sus unidades (comportamiento heredado de Go) | unhappy | API | P1 | 📝 |
-| REG-ED-024 | Un consumo del domingo hace aparecer el domingo en la tabla semanal | happy | UI | P2 | ⏳ |
+| REG-ED-024 | Un consumo del domingo hace aparecer el domingo en la tabla semanal | happy | UI | P2 | ✅ |
 
 ### Resumen del día · `/resumen/{sector}`
 
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
 | REG-RES-001 | El resumen del día muestra lo registrado por estudiante | happy | UI | P1 | ✅ |
-| REG-RES-002 | «Total por producto» suma lo de todos los estudiantes del día | happy | UI | P1 | ⏳ |
-| REG-RES-003 | Un día sin consumos muestra «Sin consumos registrados» | happy | UI | P4 | ⏳ |
-| REG-RES-004 | El selector de día muestra el resumen de otro día | happy | UI | P4 | ⏳ |
+| REG-RES-002 | «Total por producto» suma lo de todos los estudiantes del día | happy | UI | P1 | ✅ |
+| REG-RES-003 | Un día sin consumos muestra «Sin consumos registrados» | happy | UI | P4 | ✅ |
+| REG-RES-004 | El selector de día muestra el resumen de otro día | happy | UI | P4 | ✅ |
 
 ---
 
@@ -297,5 +299,6 @@ Comportamientos actuales que nadie definió. Hasta que se decida, no hay test qu
 | REP-COB-006 | Dar de baja a un estudiante con deuda la saca de Cobranza y del «Total por cobrar»: la deuda existe pero nadie la ve | ¿Mostrar a los deudores dados de baja (marcados) o impedir la baja con deuda pendiente? |
 | CAT-EST-011 | Un estudiante se puede registrar dos veces con el mismo nombre y grado: el cajero no sabe a cuál registrarle el consumo | ¿Rechazar el duplicado exacto o avisar antes de guardar? |
 | CAT-PRO-006 | Dos productos con el mismo nombre y distinto precio se ven iguales en el editor | ¿Rechazar nombres de producto repetidos? |
+| REG-LIS-007 | «3 ítem(s)» en la lista del sector (unidades) y «2 ítem(s)» en el resumen (productos) para el mismo estudiante | ¿Unificar el criterio o cambiar las etiquetas («3 unidades» / «2 productos»)? |
 | ACC-AXE-001 | — | ¿Agregar la dependencia `@axe-core/playwright`? |
 | (fechas) | `?fecha=0000-01-01` y `9999-12-31` se aceptan | ¿Limitar el rango de años (por ejemplo, 2020–2100)? |

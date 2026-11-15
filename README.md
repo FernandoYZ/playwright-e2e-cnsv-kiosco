@@ -17,7 +17,7 @@ Dos niveles, cada uno en su proyecto de Playwright:
 |-------|----------|------|-------|
 | **UI** | `edge-desktop`, `edge-mobile` | Autenticación | Redirección sin sesión, login, credenciales inválidas, usuario inexistente, cierre de sesión |
 | | | Permisos por rol | El editor accede a todo; el cajero vuelve al registro |
-| | | Registro de consumos | Flujo completo sector → estudiante → `+`/`−` → guardar; no baja de cero; bajar unidades ya guardadas; un producto en cero sale del día; todo en cero quita al estudiante del resumen; resumen del día |
+| | | Registro › Sectores, lista y editor | Sectores y pantalla de inicio del cajero; lista del sector (solo activos y de ese sector, buscador sin tildes, filtros por grado, unidades del día, selector de día, sector inexistente `404`); editor (`+`/`−` y cantidad escrita a mano, decimales, negativos y 1000 bloqueados, productos inactivos ocultos, día pasado, cancelar sin guardar, doble clic, domingo, estudiante inexistente `404`); resumen (totales por producto de todos los estudiantes, día vacío, selector de día) |
 | **API** | `api` | Consumos | Sin token CSRF se rechaza (`403`) y no escribe; la cantidad guardada es absoluta (2 y luego 3 deja 3; 3 y luego 1 deja 1); cero elimina el consumo; negativa o mayor a 999 se rechaza (`400`) sin cambiar lo guardado |
 | | | Permisos | El cajero no puede crear estudiantes ni productos |
 | | | Concurrencia | Dos cajeros guardan la misma celda a la vez (10 rondas): queda uno de los dos valores, sin errores; el mismo pago enviado 10 veces a la vez registra uno solo; 30 inicios de sesión simultáneos |
