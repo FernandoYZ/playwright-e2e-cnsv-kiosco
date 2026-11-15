@@ -3,12 +3,12 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 124 de 139 casos automatizados (89 %).
+**Cobertura:** 126 de 141 casos automatizados (89 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
 | AUTH | 27 | 25 | 0 | 2 | 0 |
-| REG | 38 | 36 | 0 | 0 | 2 |
+| REG | 40 | 38 | 0 | 0 | 2 |
 | INI | 9 | 9 | 0 | 0 | 0 |
 | PAG | 28 | 25 | 0 | 1 | 2 |
 | REP | 10 | 9 | 0 | 0 | 1 |
@@ -18,7 +18,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ACC | 1 | 0 | 0 | 0 | 1 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **139** | **124** | **0** | **6** | **9** |
+| **Total** | **141** | **126** | **0** | **6** | **9** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -128,6 +128,8 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG-ED-022 | El editor de un estudiante inexistente responde `404` | unhappy | API | P4 | ✅ |
 | REG-ED-023 | Si el precio de un producto cambió, al editar la celda se reprecian todas sus unidades (comportamiento heredado de Go) | unhappy | API | P1 | 📝 |
 | REG-ED-024 | Un consumo del domingo hace aparecer el domingo en la tabla semanal | happy | UI | P2 | ✅ |
+| REG-ED-025 | Lo consumido de un producto dado de baja aparece en «Histórico» y se puede reducir, con su precio de venta | happy | UI | P1 | ✅ |
+| REG-ED-026 | Lo consumido de un producto dado de baja no se puede aumentar (ni saltándose la interfaz) | unhappy | API | P1 | ✅ |
 
 ### Resumen del día · `/resumen/{sector}`
 
@@ -248,7 +250,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | CAT-PRO-001 | Dar de alta un producto lo muestra en el editor de consumos | happy | UI | P2 | ✅ |
 | CAT-PRO-002 | Un precio inválido (0, negativo, letras, `0.001`) se rechaza | unhappy | API | P1 | ✅ |
 | CAT-PRO-003 | El nombre es obligatorio y admite hasta 100 caracteres | unhappy | API | P2 | ✅ |
-| CAT-PRO-004 | Dar de baja un producto lo quita del editor y conserva los consumos ya registrados | happy | UI | P2 | ✅ |
+| CAT-PRO-004 | Dar de baja un producto ya no permite venderlo (sin «Agregar») y conserva los consumos ya registrados | happy | UI | P2 | ✅ |
 | CAT-PRO-005 | Reactivarlo lo devuelve al editor | happy | UI | P2 | ✅ |
 | CAT-PRO-006 | Se pueden crear dos productos con el mismo nombre y distinto precio: el editor los muestra iguales | unhappy | API | P2 | 📝 |
 
