@@ -3,14 +3,14 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 25 de 129 casos automatizados (19 %).
+**Cobertura:** 41 de 130 casos automatizados (32 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
 | AUTH | 27 | 10 | 0 | 17 | 0 |
 | REG | 36 | 13 | 1 | 21 | 1 |
 | INI | 7 | 0 | 0 | 7 | 0 |
-| PAG | 26 | 1 | 0 | 22 | 3 |
+| PAG | 27 | 17 | 0 | 7 | 3 |
 | REP | 8 | 0 | 0 | 8 | 0 |
 | CAT | 15 | 0 | 0 | 14 | 1 |
 | SEG | 5 | 0 | 0 | 5 | 0 |
@@ -18,7 +18,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ACC | 1 | 0 | 0 | 0 | 1 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **129** | **25** | **1** | **97** | **6** |
+| **Total** | **130** | **41** | **1** | **82** | **6** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -161,23 +161,24 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
 | PAG-GES-001 | El mismo formulario de pago enviado 10 veces a la vez registra un solo pago | unhappy | API | P1 | ✅ |
-| PAG-GES-002 | Registrar un abono lo muestra en los pagos de la semana | happy | UI | P1 | ⏳ |
-| PAG-GES-003 | El abono reduce la deuda del estudiante | happy | UI | P1 | ⏳ |
-| PAG-GES-004 | Eliminar un abono lo quita y la deuda vuelve a subir | happy | UI | P1 | ⏳ |
-| PAG-GES-005 | Un monto de 0 se rechaza sin registrar | unhappy | API | P1 | ⏳ |
-| PAG-GES-006 | Un monto negativo se rechaza sin registrar | unhappy | API | P1 | ⏳ |
-| PAG-GES-007 | Un monto que redondea a 0.00 (`0.001`) se rechaza (regresión del bug corregido en v1.0.1) | unhappy | API | P1 | ⏳ |
-| PAG-GES-008 | Un monto con coma decimal (`7,50`) se registra como 7.50 | happy | API | P1 | ⏳ |
-| PAG-GES-009 | Un monto con letras o símbolo de moneda (`S/ 5`) se rechaza | unhappy | API | P1 | ⏳ |
-| PAG-GES-010 | Un monto mayor a 100 000 se rechaza | unhappy | API | P1 | ⏳ |
-| PAG-GES-011 | Una fecha de pago inválida se rechaza | unhappy | API | P1 | ⏳ |
-| PAG-GES-012 | Reenviar un formulario ya usado (mismo token) no duplica el pago | unhappy | API | P1 | ⏳ |
-| PAG-GES-013 | Registrar sin token CSRF se rechaza y no escribe | unhappy | API | P3 | ⏳ |
-| PAG-GES-014 | Doble clic en «Registrar Abono» registra un solo pago | unhappy | UI | P1 | ⏳ |
-| PAG-GES-015 | Eliminar un pago que ya no existe no rompe la pantalla | unhappy | API | P2 | ⏳ |
-| PAG-GES-016 | Dos editores eliminando el mismo pago a la vez no producen errores | unhappy | API | P2 | ⏳ |
+| PAG-GES-002 | Registrar un abono lo muestra en los pagos de la semana | happy | UI | P1 | ✅ |
+| PAG-GES-003 | El abono reduce la deuda del estudiante | happy | UI | P1 | ✅ |
+| PAG-GES-004 | Eliminar un abono lo quita y la deuda vuelve a subir | happy | UI | P1 | ✅ |
+| PAG-GES-005 | Un monto de 0 se rechaza sin registrar | unhappy | API | P1 | ✅ |
+| PAG-GES-006 | Un monto negativo se rechaza sin registrar | unhappy | API | P1 | ✅ |
+| PAG-GES-007 | Un monto que redondea a 0.00 (`0.001`) se rechaza (regresión del bug corregido en v1.0.1) | unhappy | API | P1 | ✅ |
+| PAG-GES-008 | Un monto con coma decimal (`7,50`) se registra como 7.50 | happy | API | P1 | ✅ |
+| PAG-GES-009 | Un monto con letras o símbolo de moneda (`S/ 5`) se rechaza | unhappy | API | P1 | ✅ |
+| PAG-GES-010 | Un monto mayor a 100 000 se rechaza | unhappy | API | P1 | ✅ |
+| PAG-GES-011 | Una fecha de pago inválida se rechaza | unhappy | API | P1 | ✅ |
+| PAG-GES-012 | Reenviar un formulario ya usado (mismo token) no duplica el pago | unhappy | API | P1 | ✅ |
+| PAG-GES-013 | Registrar sin token CSRF se rechaza y no escribe | unhappy | API | P3 | ✅ |
+| PAG-GES-014 | Doble clic en «Registrar Abono» registra un solo pago | unhappy | UI | P1 | ✅ |
+| PAG-GES-015 | Eliminar un pago que ya no existe no rompe la pantalla | unhappy | API | P2 | ✅ |
+| PAG-GES-016 | Dos editores eliminando el mismo pago a la vez no producen errores | unhappy | API | P2 | ✅ |
 | PAG-GES-017 | Un monto con notación científica (`1e3`) hoy se acepta como 1000 | unhappy | API | P1 | 📝 |
 | PAG-GES-018 | Un monto con más de dos decimales (`1.999`) hoy se redondea a 2.00 en lugar de rechazarse | unhappy | API | P1 | 📝 |
+| PAG-GES-019 | Un monto inválido no gasta el formulario: corregido, se registra con el mismo token | unhappy | API | P1 | ✅ |
 
 ### Comprobante · `/comprobante/{id}`
 

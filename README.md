@@ -21,6 +21,7 @@ Dos niveles, cada uno en su proyecto de Playwright:
 | **API** | `api` | Consumos | Sin token CSRF se rechaza (`403`) y no escribe; la cantidad guardada es absoluta (2 y luego 3 deja 3; 3 y luego 1 deja 1); cero elimina el consumo; negativa o mayor a 999 se rechaza (`400`) sin cambiar lo guardado |
 | | | Permisos | El cajero no puede crear estudiantes ni productos |
 | | | Concurrencia | Dos cajeros guardan la misma celda a la vez (10 rondas): queda uno de los dos valores, sin errores; el mismo pago enviado 10 veces a la vez registra uno solo; 30 inicios de sesión simultáneos |
+| | | Pagos › Gestión | Registrar y eliminar abonos (el saldo baja y vuelve a subir); montos inválidos (0, negativo, `0.001`, letras, `S/ 5`, más de 100 000) y fecha inválida rechazados sin registrar; coma decimal aceptada; formulario reenviado, doble clic o 10 envíos a la vez → un solo pago; eliminar dos veces o desde dos sesiones a la vez sin errores; un monto inválido no gasta el formulario |
 | **Carga** | `perf` | Pico de 30 usuarios | 100 estudiantes ficticios con 3 semanas de consumos; 30 usuarios virtuales × 20 recorridos reales. Falla con cualquier error, p95 > 500 ms por pantalla o pico de memoria de la app > 100 MB |
 
 - **UI** corre en **Edge de escritorio** y en **Edge emulando un celular** (Pixel 7), porque la aplicación se usa sobre todo desde el teléfono.
