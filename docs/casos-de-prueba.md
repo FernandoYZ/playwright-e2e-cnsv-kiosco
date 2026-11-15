@@ -3,14 +3,14 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 41 de 130 casos automatizados (32 %).
+**Cobertura:** 47 de 131 casos automatizados (36 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
 | AUTH | 27 | 10 | 0 | 17 | 0 |
 | REG | 36 | 13 | 1 | 21 | 1 |
 | INI | 7 | 0 | 0 | 7 | 0 |
-| PAG | 27 | 17 | 0 | 7 | 3 |
+| PAG | 28 | 23 | 0 | 1 | 4 |
 | REP | 8 | 0 | 0 | 8 | 0 |
 | CAT | 15 | 0 | 0 | 14 | 1 |
 | SEG | 5 | 0 | 0 | 5 | 0 |
@@ -18,7 +18,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ACC | 1 | 0 | 0 | 0 | 1 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **130** | **41** | **1** | **82** | **6** |
+| **Total** | **131** | **47** | **1** | **76** | **7** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -184,14 +184,15 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
-| PAG-COM-001 | Total a pagar = deuda anterior + consumos de la semana − pagos de la semana | happy | UI | P1 | ⏳ |
-| PAG-COM-002 | Los montos coinciden con la tabla semanal | happy | UI | P1 | ⏳ |
-| PAG-COM-003 | Una semana sin movimientos muestra ceros | happy | UI | P2 | ⏳ |
-| PAG-COM-004 | El período de una semana dentro de un mes es correcto | happy | UI | P2 | ⏳ |
+| PAG-COM-001 | Total a pagar = deuda anterior + consumos de la semana − pagos de la semana | happy | UI | P1 | ✅ |
+| PAG-COM-002 | Los montos coinciden con la tabla semanal | happy | UI | P1 | ✅ |
+| PAG-COM-003 | Una semana sin movimientos muestra ceros | happy | UI | P2 | ✅ |
+| PAG-COM-004 | El período de una semana dentro de un mes es correcto | happy | UI | P2 | ✅ |
 | PAG-COM-005 | Una semana que cruza dos meses nombra ambos meses (planificado para v1.0.2) | happy | UI | P2 | 📝 |
-| PAG-COM-006 | Abierto desde Cobranza, «Volver» lleva a Cobranza | happy | UI | P4 | ⏳ |
-| PAG-COM-007 | Los botones de compartir y copiar están disponibles | happy | UI | P4 | ⏳ |
+| PAG-COM-006 | Abierto desde Cobranza, «Volver» lleva a Cobranza | happy | UI | P4 | ✅ |
+| PAG-COM-007 | Los botones de compartir y copiar están disponibles | happy | UI | P4 | ✅ |
 | PAG-COM-008 | Regresión visual del comprobante (captura comparada con la referencia) | happy | UI | P5 | ⏳ |
+| PAG-COM-009 | Un abono mayor a la deuda deja «Total a pagar: S/ -2.00» en el comprobante y «Deuda anterior» negativa la semana siguiente (la cuenta es correcta; la presentación confunde) | unhappy | UI | P1 | 📝 |
 
 ---
 
@@ -288,5 +289,6 @@ Comportamientos actuales que nadie definió. Hasta que se decida, no hay test qu
 | PAG-GES-018 | `1.999` se redondea a 2.00 | ¿Rechazar más de dos decimales? |
 | PAG-COM-005 | «30-5/Diciembre/2026» en una semana que cruza meses | Mostrar ambos meses (planificado para v1.0.2) |
 | CAT-EST-010 | Se aceptan saltos de línea y caracteres de control en nombres | ¿Rechazarlos? |
+| PAG-COM-009 | Pagar de más deja el total a pagar en negativo (`S/ -2.00`) en el comprobante que recibe la familia | ¿Mostrar «Saldo a favor: S/ 2.00» o no permitir abonos mayores a la deuda? |
 | ACC-AXE-001 | — | ¿Agregar la dependencia `@axe-core/playwright`? |
 | (fechas) | `?fecha=0000-01-01` y `9999-12-31` se aceptan | ¿Limitar el rango de años (por ejemplo, 2020–2100)? |
