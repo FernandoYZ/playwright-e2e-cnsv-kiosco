@@ -146,6 +146,27 @@ test.describe("Registro › Editor de consumos", () => {
     });
   });
 
+  test("[REG-ED-018] un estudiante dado de baja muestra el aviso y no permite guardar", async ({
+    page,
+    signIn,
+    api,
+    student,
+  }) => {
+    const editor = new ConsumoPage(page);
+
+    await test.step("1. Dar de baja al estudiante (por API)", async () => {
+      expect((await (await api("editor")).setStudentActive(student.id, false)).status()).toBe(303);
+    });
+    await test.step("2. Abrir su editor de consumos como cajero", async () => {
+      await signIn("cashier");
+      await page.goto(`/consumos/${student.id}?sector=${student.sector}`);
+    });
+    await test.step("3. Verificar: aviso de baja y «Guardar Cambios» deshabilitado", async () => {
+      await expect(page.getByText("Este estudiante está dado de baja")).toBeVisible();
+      await expect(editor.save).toBeDisabled();
+    });
+  });
+
   // Bug conocido: test.fail() espera que falle; Playwright avisa cuando la app lo corrija.
   test(
     "[REG-ED-006] el cajero que abre el editor sin sector ve el mensaje de guardado",

@@ -105,6 +105,41 @@ export class KioskApi {
     return html.split("<article").find((chunk) => chunk.includes(fullName)) ?? "";
   }
 
+  // ── Catálogos ──
+
+  /** Da de baja (false) o reactiva (true) a un estudiante. */
+  async setStudentActive(studentId: number, active: boolean): Promise<APIResponse> {
+    return this.post(`/estudiantes/${studentId}/estado`, { activo: active ? 1 : 0 });
+  }
+
+  async updateStudent(studentId: number, data: { nombres: string; apellidos: string; gradeId: number }) {
+    return this.post(`/estudiantes/${studentId}`, {
+      nombres: data.nombres,
+      apellidos: data.apellidos,
+      id_grado: data.gradeId,
+    });
+  }
+
+  /** Crea un producto y devuelve su id (leído de la lista de productos). */
+  async createProduct(name: string, price: string): Promise<number> {
+    const response = await this.post("/productos", { nombre: name, precio_unitario: price });
+    expect(response.status(), `crear producto ${name}`).toBe(303);
+    const id = await this.findProductId(name);
+    expect(id, `${name} en /productos`).not.toBeNull();
+    return id!;
+  }
+
+  /** Id del producto en /productos, o null si no aparece. */
+  async findProductId(name: string): Promise<number | null> {
+    const html = await this.html("/productos");
+    const match = html.match(new RegExp(`>${escapeRegExp(name)}</p>[\\s\\S]{0,1200}?/productos\\?editar=(\\d+)`));
+    return match ? Number(match[1]) : null;
+  }
+
+  async setProductActive(productId: number, active: boolean): Promise<APIResponse> {
+    return this.post(`/productos/${productId}/estado`, { activo: active ? 1 : 0 });
+  }
+
   /** Cierre del día (`/cierre?fecha=`): totales, sectores, productos y pagos de esa fecha. */
   async dayClose(date: string) {
     const html = await this.html(`/cierre?fecha=${date}`);
