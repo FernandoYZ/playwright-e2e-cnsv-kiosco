@@ -11,12 +11,18 @@ La suite automatiza **el producto**, no un ambiente: la misma suite corre contra
 
 ## Qué se prueba
 
-| Área | Casos |
-|------|-------|
-| Autenticación | Redirección sin sesión, login, credenciales inválidas, usuario inexistente, cierre de sesión |
-| Permisos por rol | El editor accede a todo; el cajero solo a registro y consumos |
+Dos niveles, cada uno en su proyecto de Playwright:
 
-Cada caso corre en **Edge de escritorio** y en **Edge emulando un celular** (Pixel 7), porque la aplicación se usa sobre todo desde el teléfono.
+| Nivel | Proyecto | Área | Casos |
+|-------|----------|------|-------|
+| **UI** | `edge-desktop`, `edge-mobile` | Autenticación | Redirección sin sesión, login, credenciales inválidas, usuario inexistente, cierre de sesión |
+| | | Permisos por rol | El editor accede a todo; el cajero vuelve al registro |
+| | | Registro de consumos | Flujo completo sector → estudiante → `+`/`−` → guardar; no baja de cero; resumen del día |
+| **API** | `api` | Consumos | Sin token CSRF se rechaza (`403`) y no escribe; guardar dos veces la misma celda deja la última cantidad, no la suma |
+| | | Permisos | El cajero no puede crear estudiantes ni productos |
+
+- **UI** corre en **Edge de escritorio** y en **Edge emulando un celular** (Pixel 7), porque la aplicación se usa sobre todo desde el teléfono.
+- **API** prueba las reglas del servidor por HTTP, sin navegador. La aplicación no expone JSON: son los mismos formularios que envía el navegador, con su token CSRF.
 
 ## Requisitos
 
@@ -77,10 +83,13 @@ Necesita dos archivos en `local/` (excluida de git):
 ```text
 playwright-e2e-cnsv-kiosco/
 ├── src/
+│   ├── api/            # KioskApi: cliente HTTP con sesión y CSRF
 │   ├── pages/          # Page Objects: localizadores y acciones por pantalla
-│   ├── fixtures/       # Fixtures de Playwright (loginPage, signIn por rol)
-│   └── data/           # Usuarios por ambiente
-├── tests/              # Specs por funcionalidad
+│   ├── fixtures/       # Fixtures: loginPage, signIn(rol), api(rol), student
+│   └── data/           # Usuarios por ambiente, sectores y productos
+├── tests/
+│   ├── ui/             # Specs de interfaz (Edge escritorio y celular)
+│   └── api/            # Specs HTTP (sin navegador)
 ├── scripts/
 │   └── start-app.sh    # Ambiente local en WSL
 ├── local/              # Binario y base plantilla (fuera de git)
@@ -92,6 +101,10 @@ playwright-e2e-cnsv-kiosco/
 | Page Object Model | Si cambia una pantalla, se corrige en un solo lugar |
 | Localizadores por rol y etiqueta (`getByRole`, `getByLabel`) | Prueban lo que ve el usuario y resisten cambios de estilos |
 | Fixture `signIn(role)` | Los tests declaran con qué rol empiezan, sin repetir el login |
+| Datos propios por test (fixture `student`) | Cada test crea por API un estudiante con nombre único: no depende de datos previos y corre en paralelo sin cruzarse |
+| *Arrange* por API, *act* y *assert* por UI | Preparar datos por HTTP tarda milisegundos; la UI se reserva para lo que se quiere probar |
+| Localizadores exactos | "Chaufa" no debe coincidir con "Chaufa especial": el modo estricto de Playwright lo detecta |
+| Proyecto `api` separado | Las reglas del servidor no dependen del dispositivo: corren una sola vez |
 | Etiqueta `@smoke` | Separa lo seguro para cualquier ambiente de lo que modifica datos |
 | Base nueva por ejecución | Resultados deterministas, sin depender de corridas anteriores |
 | Traces y capturas solo al fallar | Diagnóstico completo sin inflar los resultados |
