@@ -20,9 +20,14 @@ Dos niveles, cada uno en su proyecto de Playwright:
 | | | Registro de consumos | Flujo completo sector → estudiante → `+`/`−` → guardar; no baja de cero; bajar unidades ya guardadas; un producto en cero sale del día; todo en cero quita al estudiante del resumen; resumen del día |
 | **API** | `api` | Consumos | Sin token CSRF se rechaza (`403`) y no escribe; la cantidad guardada es absoluta (2 y luego 3 deja 3; 3 y luego 1 deja 1); cero elimina el consumo; negativa o mayor a 999 se rechaza (`400`) sin cambiar lo guardado |
 | | | Permisos | El cajero no puede crear estudiantes ni productos |
+| | | Concurrencia | Dos cajeros guardan la misma celda a la vez (10 rondas): queda uno de los dos valores, sin errores; el mismo pago enviado 10 veces a la vez registra uno solo; 30 inicios de sesión simultáneos |
+| **Carga** | `perf` | Pico de 30 usuarios | 100 estudiantes ficticios con 3 semanas de consumos; 30 usuarios virtuales × 20 recorridos reales. Falla con cualquier error, p95 > 500 ms por pantalla o pico de memoria de la app > 100 MB |
 
 - **UI** corre en **Edge de escritorio** y en **Edge emulando un celular** (Pixel 7), porque la aplicación se usa sobre todo desde el teléfono.
 - **API** prueba las reglas del servidor por HTTP, sin navegador. La aplicación no expone JSON: son los mismos formularios que envía el navegador, con su token CSRF.
+- **Carga** mide tiempos de respuesta y memoria; solo corre en el ambiente local y con su propio comando.
+- **Logs:** en el ambiente local, la ejecución falla si la aplicación registró un `ERROR` o un `panic` (`.run/app.log`), aunque la interfaz lo haya disimulado.
+- **Bugs conocidos** (`@bug`): el test describe el comportamiento correcto y está marcado con `test.fail()`. Cuenta como correcto mientras el bug exista y avisa cuando se corrige.
 
 ## Requisitos
 
@@ -41,8 +46,9 @@ pnpm report         # abre el reporte HTML
 
 | Script | Uso |
 |--------|-----|
-| `pnpm test` | Toda la suite |
+| `pnpm test` | Toda la suite funcional (UI y API), sin la de carga |
 | `pnpm test:smoke` | Solo `@smoke` |
+| `pnpm test:perf` | Carga y memoria con 30 usuarios (solo local, ~40 s) |
 | `pnpm test:ui` | Modo interactivo de Playwright |
 | `pnpm test:headed` | Con el navegador visible |
 | `pnpm report` | Reporte HTML de la última ejecución |
@@ -89,7 +95,9 @@ playwright-e2e-cnsv-kiosco/
 │   └── data/           # Usuarios por ambiente, sectores y productos
 ├── tests/
 │   ├── ui/             # Specs de interfaz (Edge escritorio y celular)
-│   └── api/            # Specs HTTP (sin navegador)
+│   ├── api/            # Specs HTTP (sin navegador), incluida la concurrencia
+│   └── perf/           # Carga y memoria
+├── src/global-teardown.ts  # Revisa el log de la app al terminar
 ├── scripts/
 │   └── start-app.sh    # Ambiente local en WSL
 ├── local/              # Binario y base plantilla (fuera de git)
