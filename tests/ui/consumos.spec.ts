@@ -113,6 +113,21 @@ test.describe("Registro de consumos", () => {
     await expect(page.getByRole("article").filter({ hasText: student.fullName })).toHaveCount(0);
   });
 
+  // Bug conocido: test.fail() espera que falle; Playwright avisa cuando la app lo corrija.
+  test(
+    "el cajero que abre el editor sin sector ve el mensaje de guardado",
+    { tag: "@bug", annotation: { type: "bug", description: "cnsv-kiosco: url_volver redirige a Inicio (/), que el cajero no puede ver; rebota a /registro y se pierde el mensaje" } },
+    async ({ page, signIn, student }) => {
+      test.fail();
+      const editor = new ConsumoPage(page);
+      await signIn("cashier");
+      await page.goto(`/consumos/${student.id}`);
+      await editor.add(gelatina.name);
+      await editor.save.click();
+      await expect(new RegistroPage(page).savedMessage).toBeVisible({ timeout: 5_000 });
+    },
+  );
+
   test("el resumen del día muestra lo registrado por estudiante", async ({ page, signIn, api, student }) => {
     // Arrange por API, verificación por UI.
     const cashier = await api("cashier");
