@@ -1,0 +1,291 @@
+# Catálogo de casos de prueba
+
+Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
+
+<!-- resumen:inicio -->
+**Cobertura:** 25 de 129 casos automatizados (19 %).
+
+| Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
+|--------|------:|---:|---:|---:|---:|
+| AUTH | 27 | 10 | 0 | 17 | 0 |
+| REG | 36 | 13 | 1 | 21 | 1 |
+| INI | 7 | 0 | 0 | 7 | 0 |
+| PAG | 26 | 1 | 0 | 22 | 3 |
+| REP | 8 | 0 | 0 | 8 | 0 |
+| CAT | 15 | 0 | 0 | 14 | 1 |
+| SEG | 5 | 0 | 0 | 5 | 0 |
+| PWA | 2 | 0 | 0 | 2 | 0 |
+| ACC | 1 | 0 | 0 | 0 | 1 |
+| VIS | 1 | 0 | 0 | 1 | 0 |
+| PERF | 1 | 1 | 0 | 0 | 0 |
+| **Total** | **129** | **25** | **1** | **97** | **6** |
+<!-- resumen:fin -->
+
+**Estado:** ✅ automatizado · ⏳ pendiente · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
+**Tipo:** *happy* (el camino esperado) · *unhappy* (entradas inválidas, errores, abusos).
+**Prioridad:** P1 dinero · P2 gestión de datos · P3 seguridad · P4 navegación · P5 calidad visual y accesibilidad.
+
+---
+
+## Auth
+
+### Login · `/login`
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| AUTH-LOG-001 | Sin sesión, cualquier pantalla redirige al login | happy | UI | P3 | ✅ |
+| AUTH-LOG-002 | El editor inicia sesión y llega al inicio | happy | UI | P3 | ✅ |
+| AUTH-LOG-003 | Credenciales incorrectas muestran el error y no abren sesión | unhappy | UI | P3 | ✅ |
+| AUTH-LOG-004 | Un usuario inexistente recibe el mismo mensaje (no revela usuarios) | unhappy | UI | P3 | ✅ |
+| AUTH-LOG-005 | 30 usuarios iniciando sesión a la vez entran todos | happy | API | P3 | ✅ |
+| AUTH-LOG-006 | El usuario con espacios alrededor inicia sesión igual | happy | UI | P4 | ⏳ |
+| AUTH-LOG-007 | Usuario o clave vacíos: el formulario no se envía | unhappy | UI | P4 | ⏳ |
+| AUTH-LOG-008 | Cinco intentos fallidos bloquean el login 15 minutos aunque la clave sea correcta (con una IP propia vía `X-Forwarded-For` para no bloquear al resto de la suite) | unhappy | API | P3 | ⏳ |
+| AUTH-LOG-009 | Una clave con caracteres especiales (`%`, `&`, `=`, `"`) funciona | happy | API | P3 | ⏳ |
+| AUTH-LOG-010 | Un login sin token CSRF muestra el aviso de seguridad y no abre sesión | unhappy | UI | P3 | ⏳ |
+
+### Cerrar sesión
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| AUTH-OUT-001 | Cerrar sesión vuelve al login (editor, desde Inicio) | happy | UI | P3 | ✅ |
+| AUTH-OUT-002 | El cajero cierra sesión con «Salir» desde el Registro | happy | UI | P3 | ⏳ |
+| AUTH-OUT-003 | Después de cerrar sesión, el botón Atrás del navegador no muestra datos | unhappy | UI | P3 | ⏳ |
+| AUTH-OUT-004 | `GET /logout` (un enlace o imagen en otro sitio) no cierra la sesión: `405` | unhappy | API | P3 | ⏳ |
+| AUTH-OUT-005 | `POST /logout` sin token CSRF no cierra la sesión: `403` | unhappy | API | P3 | ⏳ |
+
+### Permisos
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| AUTH-PER-001 | El editor puede abrir Cobranza | happy | UI | P2 | ✅ |
+| AUTH-PER-002 | El cajero no puede abrir Cobranza y vuelve al Registro | unhappy | UI | P2 | ✅ |
+| AUTH-PER-003 | El cajero no puede crear estudiantes | unhappy | API | P2 | ✅ |
+| AUTH-PER-004 | El cajero no puede crear productos | unhappy | API | P2 | ✅ |
+| AUTH-PER-005 | El cajero no ve enlaces a Inicio, Cobranza ni Cierre | unhappy | UI | P2 | ⏳ |
+| AUTH-PER-006 | El cajero no puede abrir el comprobante ni la gestión de pagos | unhappy | API | P2 | ⏳ |
+| AUTH-PER-007 | El cajero no puede abrir el Cierre del día | unhappy | API | P2 | ⏳ |
+| AUTH-PER-008 | El cajero no puede eliminar un pago | unhappy | API | P1 | ⏳ |
+| AUTH-PER-009 | El cajero puede ver la lista de productos, sin opciones de edición | happy | UI | P2 | ⏳ |
+
+### Sesión
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| AUTH-SES-001 | Una cookie de sesión alterada lleva al login y se borra | unhappy | API | P3 | ⏳ |
+| AUTH-SES-002 | Una sesión cerrada en otra pestaña pide login en el siguiente clic | unhappy | UI | P3 | ⏳ |
+| AUTH-SES-003 | La sesión vence a las 24 horas (requiere manipular el reloj del navegador) | unhappy | UI | P5 | ⏳ |
+
+---
+
+## Registro
+
+### Sectores · `/registro`
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| REG-SEC-001 | Muestra los dos sectores con los grados que agrupa cada uno | happy | UI | P4 | ⏳ |
+| REG-SEC-002 | El cajero llega al Registro después de iniciar sesión | happy | UI | P4 | ⏳ |
+
+### Lista del sector · `/registro/{sector}`
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| REG-LIS-001 | Lista los estudiantes activos del sector, y solo de ese sector | happy | UI | P2 | ⏳ |
+| REG-LIS-002 | Un estudiante dado de baja no aparece | unhappy | UI | P2 | ⏳ |
+| REG-LIS-003 | El buscador filtra por nombre y actualiza «encontrados» | happy | UI | P4 | ⏳ |
+| REG-LIS-004 | Cada estudiante muestra los ítems registrados del día | happy | UI | P2 | ⏳ |
+| REG-LIS-005 | El selector de día cambia la fecha de trabajo | happy | UI | P4 | ⏳ |
+| REG-LIS-006 | Un sector inexistente responde `404` | unhappy | API | P4 | ⏳ |
+
+### Editor de consumos · `/consumos/{id}`
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| REG-ED-001 | El cajero registra consumos y vuelve a la lista del sector | happy | UI | P1 | ✅ |
+| REG-ED-002 | Quitar unidades no baja de cero | unhappy | UI | P1 | ✅ |
+| REG-ED-003 | Bajar las unidades de un producto ya guardado deja la nueva cantidad | happy | UI | P1 | ✅ |
+| REG-ED-004 | Dejar un producto en cero lo quita del día y conserva los demás | happy | UI | P1 | ✅ |
+| REG-ED-005 | Dejar todos los productos en cero quita al estudiante del resumen del día | happy | UI | P1 | ✅ |
+| REG-ED-006 | El cajero que abre el editor sin sector ve el mensaje de guardado (hoy rebota a `/registro` y se pierde) | happy | UI | P2 | 🐞 |
+| REG-ED-007 | Guardar sin token CSRF se rechaza y no escribe | unhappy | API | P3 | ✅ |
+| REG-ED-008 | Guardar dos veces la misma celda deja la última cantidad, no la suma | happy | API | P1 | ✅ |
+| REG-ED-009 | Bajar la cantidad guardada reemplaza el valor | happy | API | P1 | ✅ |
+| REG-ED-010 | Cantidad cero elimina el consumo del día | happy | API | P1 | ✅ |
+| REG-ED-011 | Una cantidad negativa se rechaza y no cambia lo guardado | unhappy | API | P1 | ✅ |
+| REG-ED-012 | Una cantidad mayor a 999 se rechaza y no cambia lo guardado | unhappy | API | P1 | ✅ |
+| REG-ED-013 | Dos cajeros guardando la misma celda a la vez dejan uno de los dos valores, sin errores | unhappy | API | P1 | ✅ |
+| REG-ED-014 | Escribir la cantidad a mano en el campo (sin los botones `+`/`−`) | happy | UI | P2 | ⏳ |
+| REG-ED-015 | Escribir letras o decimales en el campo de cantidad se rechaza | unhappy | UI | P1 | ⏳ |
+| REG-ED-016 | Escribir 1000 en el campo de cantidad se rechaza | unhappy | UI | P1 | ⏳ |
+| REG-ED-017 | Un producto dado de baja no aparece en el editor | unhappy | UI | P2 | ⏳ |
+| REG-ED-018 | Un estudiante dado de baja muestra el aviso y no permite guardar | unhappy | UI | P2 | ⏳ |
+| REG-ED-019 | Registrar consumos en un día pasado | happy | UI | P1 | ⏳ |
+| REG-ED-020 | «Cancelar y Volver» no guarda los cambios | unhappy | UI | P2 | ⏳ |
+| REG-ED-021 | Doble clic en «Guardar Cambios» guarda una sola vez | unhappy | UI | P1 | ⏳ |
+| REG-ED-022 | El editor de un estudiante inexistente responde `404` | unhappy | API | P4 | ⏳ |
+| REG-ED-023 | Si el precio de un producto cambió, al editar la celda se reprecian todas sus unidades (comportamiento heredado de Go) | unhappy | API | P1 | 📝 |
+| REG-ED-024 | Un consumo del domingo hace aparecer el domingo en la tabla semanal | happy | UI | P2 | ⏳ |
+
+### Resumen del día · `/resumen/{sector}`
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| REG-RES-001 | El resumen del día muestra lo registrado por estudiante | happy | UI | P1 | ✅ |
+| REG-RES-002 | «Total por producto» suma lo de todos los estudiantes del día | happy | UI | P1 | ⏳ |
+| REG-RES-003 | Un día sin consumos muestra «Sin consumos registrados» | happy | UI | P4 | ⏳ |
+| REG-RES-004 | El selector de día muestra el resumen de otro día | happy | UI | P4 | ⏳ |
+
+---
+
+## Inicio
+
+### Tabla semanal · `/`
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| INI-SEM-001 | Muestra los consumos de cada día de la semana por estudiante del grado | happy | UI | P1 | ⏳ |
+| INI-SEM-002 | La deuda anterior suma las semanas previas menos sus pagos | happy | UI | P1 | ⏳ |
+| INI-SEM-003 | Los pagos de la semana se restan del total | happy | UI | P1 | ⏳ |
+| INI-SEM-004 | El total de la fila es la suma de los días | happy | UI | P1 | ⏳ |
+| INI-SEM-005 | Semana anterior y siguiente navegan correctamente | happy | UI | P4 | ⏳ |
+| INI-SEM-006 | El filtro por grado muestra solo ese grado | happy | UI | P4 | ⏳ |
+| INI-SEM-007 | El domingo aparece solo si tiene consumos | happy | UI | P4 | ⏳ |
+
+---
+
+## Pagos
+
+### Gestión de pagos · `/pagos/{id}`
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| PAG-GES-001 | El mismo formulario de pago enviado 10 veces a la vez registra un solo pago | unhappy | API | P1 | ✅ |
+| PAG-GES-002 | Registrar un abono lo muestra en los pagos de la semana | happy | UI | P1 | ⏳ |
+| PAG-GES-003 | El abono reduce la deuda del estudiante | happy | UI | P1 | ⏳ |
+| PAG-GES-004 | Eliminar un abono lo quita y la deuda vuelve a subir | happy | UI | P1 | ⏳ |
+| PAG-GES-005 | Un monto de 0 se rechaza sin registrar | unhappy | API | P1 | ⏳ |
+| PAG-GES-006 | Un monto negativo se rechaza sin registrar | unhappy | API | P1 | ⏳ |
+| PAG-GES-007 | Un monto que redondea a 0.00 (`0.001`) se rechaza (regresión del bug corregido en v1.0.1) | unhappy | API | P1 | ⏳ |
+| PAG-GES-008 | Un monto con coma decimal (`7,50`) se registra como 7.50 | happy | API | P1 | ⏳ |
+| PAG-GES-009 | Un monto con letras o símbolo de moneda (`S/ 5`) se rechaza | unhappy | API | P1 | ⏳ |
+| PAG-GES-010 | Un monto mayor a 100 000 se rechaza | unhappy | API | P1 | ⏳ |
+| PAG-GES-011 | Una fecha de pago inválida se rechaza | unhappy | API | P1 | ⏳ |
+| PAG-GES-012 | Reenviar un formulario ya usado (mismo token) no duplica el pago | unhappy | API | P1 | ⏳ |
+| PAG-GES-013 | Registrar sin token CSRF se rechaza y no escribe | unhappy | API | P3 | ⏳ |
+| PAG-GES-014 | Doble clic en «Registrar Abono» registra un solo pago | unhappy | UI | P1 | ⏳ |
+| PAG-GES-015 | Eliminar un pago que ya no existe no rompe la pantalla | unhappy | API | P2 | ⏳ |
+| PAG-GES-016 | Dos editores eliminando el mismo pago a la vez no producen errores | unhappy | API | P2 | ⏳ |
+| PAG-GES-017 | Un monto con notación científica (`1e3`) hoy se acepta como 1000 | unhappy | API | P1 | 📝 |
+| PAG-GES-018 | Un monto con más de dos decimales (`1.999`) hoy se redondea a 2.00 en lugar de rechazarse | unhappy | API | P1 | 📝 |
+
+### Comprobante · `/comprobante/{id}`
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| PAG-COM-001 | Total a pagar = deuda anterior + consumos de la semana − pagos de la semana | happy | UI | P1 | ⏳ |
+| PAG-COM-002 | Los montos coinciden con la tabla semanal | happy | UI | P1 | ⏳ |
+| PAG-COM-003 | Una semana sin movimientos muestra ceros | happy | UI | P2 | ⏳ |
+| PAG-COM-004 | El período de una semana dentro de un mes es correcto | happy | UI | P2 | ⏳ |
+| PAG-COM-005 | Una semana que cruza dos meses nombra ambos meses (planificado para v1.0.2) | happy | UI | P2 | 📝 |
+| PAG-COM-006 | Abierto desde Cobranza, «Volver» lleva a Cobranza | happy | UI | P4 | ⏳ |
+| PAG-COM-007 | Los botones de compartir y copiar están disponibles | happy | UI | P4 | ⏳ |
+| PAG-COM-008 | Regresión visual del comprobante (captura comparada con la referencia) | happy | UI | P5 | ⏳ |
+
+---
+
+## Reportes
+
+### Cobranza · `/cobranza`
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| REP-COB-001 | Solo aparecen los estudiantes con deuda | happy | UI | P1 | ⏳ |
+| REP-COB-002 | Están ordenados de mayor a menor deuda | happy | UI | P1 | ⏳ |
+| REP-COB-003 | Quien paga toda su deuda sale de la lista | happy | UI | P1 | ⏳ |
+| REP-COB-004 | El mensaje para compartir incluye el nombre y el monto | happy | UI | P2 | ⏳ |
+
+### Cierre del día · `/cierre`
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| REP-CIE-001 | «Vendido» es la suma de los consumos del día | happy | UI | P1 | ⏳ |
+| REP-CIE-002 | «Cobrado» es la suma de los pagos del día | happy | UI | P1 | ⏳ |
+| REP-CIE-003 | El desglose por sector y producto suma lo mismo que el total | happy | UI | P1 | ⏳ |
+| REP-CIE-004 | Un día sin movimientos muestra ceros | happy | UI | P2 | ⏳ |
+
+---
+
+## Catálogos
+
+### Estudiantes · `/estudiantes`
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| CAT-EST-001 | Dar de alta un estudiante lo muestra en la lista de su sector | happy | UI | P2 | ⏳ |
+| CAT-EST-002 | Nombres y apellidos son obligatorios | unhappy | UI | P2 | ⏳ |
+| CAT-EST-003 | Más de 100 caracteres se rechaza | unhappy | API | P2 | ⏳ |
+| CAT-EST-004 | Tildes, ñ, apóstrofes y guiones se guardan y se muestran bien | happy | UI | P2 | ⏳ |
+| CAT-EST-005 | Cambiar de grado lo mueve de sector | happy | UI | P2 | ⏳ |
+| CAT-EST-006 | Dar de baja lo saca del Registro | happy | UI | P2 | ⏳ |
+| CAT-EST-007 | Reactivarlo lo devuelve al Registro | happy | UI | P2 | ⏳ |
+| CAT-EST-008 | Un grado inexistente se rechaza | unhappy | API | P2 | ⏳ |
+| CAT-EST-009 | Dar de baja a un estudiante mientras un cajero le registra consumos no produce errores | unhappy | API | P2 | ⏳ |
+| CAT-EST-010 | Saltos de línea o caracteres de control en el nombre hoy se aceptan | unhappy | API | P2 | 📝 |
+
+### Productos · `/productos`
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| CAT-PRO-001 | Dar de alta un producto lo muestra en el editor de consumos | happy | UI | P2 | ⏳ |
+| CAT-PRO-002 | Un precio inválido (0, negativo, letras, `0.001`) se rechaza | unhappy | API | P1 | ⏳ |
+| CAT-PRO-003 | El nombre es obligatorio y admite hasta 100 caracteres | unhappy | API | P2 | ⏳ |
+| CAT-PRO-004 | Dar de baja un producto lo quita del editor y conserva los consumos ya registrados | happy | UI | P2 | ⏳ |
+| CAT-PRO-005 | Reactivarlo lo devuelve al editor | happy | UI | P2 | ⏳ |
+
+---
+
+## Seguridad (transversal)
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| SEG-XSS-001 | Un estudiante llamado `<script>…</script>` se muestra escapado en Registro, editor, resumen, comprobante y cobranza | unhappy | UI | P3 | ⏳ |
+| SEG-XSS-002 | Un producto con HTML en el nombre se muestra escapado | unhappy | UI | P3 | ⏳ |
+| SEG-COO-001 | La cookie de sesión es `HttpOnly` y `SameSite=Lax` | happy | API | P3 | ⏳ |
+| SEG-CAB-001 | Las páginas se sirven con `Cache-Control: no-store` y los estáticos versionados con caché larga | happy | API | P3 | ⏳ |
+| SEG-URL-001 | Un `?fecha=` hostil (`<script>`, inyección SQL, emoji) no rompe ninguna pantalla ni se refleja | unhappy | API | P3 | ⏳ |
+
+---
+
+## PWA y calidad
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| PWA-INS-001 | El manifest y el service worker están disponibles (app instalable) | happy | API | P4 | ⏳ |
+| PWA-INS-002 | Los íconos de la app responden con imágenes PNG | happy | API | P4 | ⏳ |
+| ACC-AXE-001 | Login, Registro y editor sin violaciones graves de accesibilidad (requiere `@axe-core/playwright`) | happy | UI | P5 | 📝 |
+| VIS-MOV-001 | En celular ninguna pantalla tiene desplazamiento horizontal ni elementos cortados | happy | UI | P5 | ⏳ |
+
+---
+
+## Rendimiento (baja prioridad)
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| PERF-CAR-001 | 30 usuarios a la vez: sin errores, p95 bajo 500 ms y memoria de la app bajo 100 MB | happy | API | P5 | ✅ |
+
+---
+
+## Decisiones pendientes (📝)
+
+Comportamientos actuales que nadie definió. Hasta que se decida, no hay test que los fije:
+
+| Caso | Hoy | A decidir |
+|------|-----|-----------|
+| REG-ED-023 | Editar una celda reprecia todas sus unidades al precio vigente | ¿Respetar el precio de cada unidad registrada? |
+| PAG-GES-017 | `1e3` se acepta como 1000 | ¿Rechazar la notación científica? |
+| PAG-GES-018 | `1.999` se redondea a 2.00 | ¿Rechazar más de dos decimales? |
+| PAG-COM-005 | «30-5/Diciembre/2026» en una semana que cruza meses | Mostrar ambos meses (planificado para v1.0.2) |
+| CAT-EST-010 | Se aceptan saltos de línea y caracteres de control en nombres | ¿Rechazarlos? |
+| ACC-AXE-001 | — | ¿Agregar la dependencia `@axe-core/playwright`? |
+| (fechas) | `?fecha=0000-01-01` y `9999-12-31` se aceptan | ¿Limitar el rango de años (por ejemplo, 2020–2100)? |
