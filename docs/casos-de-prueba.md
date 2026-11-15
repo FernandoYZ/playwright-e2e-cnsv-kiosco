@@ -3,13 +3,13 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 56 de 133 casos automatizados (42 %).
+**Cobertura:** 63 de 133 casos automatizados (47 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
 | AUTH | 27 | 10 | 0 | 17 | 0 |
 | REG | 36 | 13 | 1 | 21 | 1 |
-| INI | 7 | 0 | 0 | 7 | 0 |
+| INI | 7 | 7 | 0 | 0 | 0 |
 | PAG | 28 | 23 | 0 | 1 | 4 |
 | REP | 10 | 9 | 0 | 0 | 1 |
 | CAT | 15 | 0 | 0 | 14 | 1 |
@@ -18,7 +18,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ACC | 1 | 0 | 0 | 0 | 1 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **133** | **56** | **1** | **68** | **8** |
+| **Total** | **133** | **63** | **1** | **61** | **8** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -144,13 +144,13 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
-| INI-SEM-001 | Muestra los consumos de cada día de la semana por estudiante del grado | happy | UI | P1 | ⏳ |
-| INI-SEM-002 | La deuda anterior suma las semanas previas menos sus pagos | happy | UI | P1 | ⏳ |
-| INI-SEM-003 | Los pagos de la semana se restan del total | happy | UI | P1 | ⏳ |
-| INI-SEM-004 | El total de la fila es la suma de los días | happy | UI | P1 | ⏳ |
-| INI-SEM-005 | Semana anterior y siguiente navegan correctamente | happy | UI | P4 | ⏳ |
-| INI-SEM-006 | El filtro por grado muestra solo ese grado | happy | UI | P4 | ⏳ |
-| INI-SEM-007 | El domingo aparece solo si tiene consumos | happy | UI | P4 | ⏳ |
+| INI-SEM-001 | Muestra los consumos de cada día (productos y total del día) en la fila del estudiante | happy | UI | P1 | ✅ |
+| INI-SEM-002 | La deuda anterior suma las semanas previas menos sus pagos | happy | UI | P1 | ✅ |
+| INI-SEM-003 | Solo los pagos de la semana se restan del total (un abono de otra semana no cuenta) | happy | UI | P1 | ✅ |
+| INI-SEM-004 | El subtotal es la suma de los días y el total = subtotal + deuda anterior − pagos | happy | UI | P1 | ✅ |
+| INI-SEM-005 | Semana anterior y siguiente navegan correctamente | happy | UI | P4 | ✅ |
+| INI-SEM-006 | El filtro por grado muestra solo ese grado | happy | UI | P4 | ✅ |
+| INI-SEM-007 | El domingo aparece solo si tiene consumos | happy | UI | P4 | ✅ |
 
 ---
 

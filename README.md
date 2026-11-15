@@ -25,6 +25,7 @@ Dos niveles, cada uno en su proyecto de Playwright:
 | | | Pagos › Comprobante | Total a pagar = deuda anterior + consumos − pagos (6.50 + 4.00 − 1.50 = 9.00), con los mismos montos que la tabla semanal; semana sin movimientos en cero; período de la semana; «Volver» a Cobranza; botón «Copiar» |
 | | | Reportes › Cobranza | Solo deudores, de mayor a menor deuda; quien paga todo o tiene saldo a favor no aparece; mensaje para la familia con nombre, grado y monto |
 | | | Reportes › Cierre del día | Vendido y cobrado del día, desglose por sector y producto (cada caso en un día propio para totales exactos); un día sin movimientos en cero |
+| | | Inicio › Tabla semanal | Consumos de cada día en la fila; deuda anterior de varias semanas menos sus pagos; solo los pagos de la semana restan; subtotal = suma de los días y total = subtotal + deuda − pagos; navegación entre semanas; filtro por grado; el domingo aparece solo con consumos |
 | **Carga** | `perf` | Pico de 30 usuarios | 100 estudiantes ficticios con 3 semanas de consumos; 30 usuarios virtuales × 20 recorridos reales. Falla con cualquier error, p95 > 500 ms por pantalla o pico de memoria de la app > 100 MB |
 
 - **UI** corre en **Edge de escritorio** y en **Edge emulando un celular** (Pixel 7), porque la aplicación se usa sobre todo desde el teléfono.
