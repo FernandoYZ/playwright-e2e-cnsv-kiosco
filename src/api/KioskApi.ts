@@ -1,0 +1,119 @@
+import { expect, request, type APIRequestContext, type APIResponse } from "@playwright/test";
+import type { User } from "../data/users";
+import { sectorOf, type Sector } from "../data/catalog";
+
+export type Student = {
+  id: number;
+  nombres: string;
+  apellidos: string;
+  gradeId: number;
+  sector: Sector;
+  /** Como lo muestra la app: "Apellidos, Nombres". */
+  fullName: string;
+};
+
+type FormFields = Record<string, string | number>;
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Cliente HTTP de la app: hace los mismos GET y POST que el navegador.
+ * La app no tiene API JSON; todo son formularios protegidos con CSRF.
+ */
+export class KioskApi {
+  private constructor(readonly http: APIRequestContext) {}
+
+  /** Abre una sesión con el usuario indicado. */
+  static async signIn(baseURL: string, user: User): Promise<KioskApi> {
+    const http = await request.newContext({ baseURL });
+    await http.get("/login"); // entrega la cookie CSRF
+    const api = new KioskApi(http);
+    const response = await api.post("/login", { usuario: user.username, password: user.password });
+    expect(response.status(), `login de ${user.username}`).toBe(303);
+    expect(response.headers().location, `login de ${user.username}`).not.toContain("/login");
+    return api;
+  }
+
+  async dispose() {
+    await this.http.dispose();
+  }
+
+  /** Token CSRF vigente (cookie kiosco_csrf). */
+  async csrfToken(): Promise<string> {
+    const { cookies } = await this.http.storageState();
+    const token = cookies.find((c) => c.name === "kiosco_csrf")?.value;
+    if (!token) throw new Error("no hay cookie kiosco_csrf: ¿se visitó alguna página antes?");
+    return token;
+  }
+
+  /** POST de formulario sin seguir redirecciones. Con `csrf: false` omite el token. */
+  async post(path: string, fields: FormFields, { csrf = true } = {}): Promise<APIResponse> {
+    const form = csrf ? { csrf_token: await this.csrfToken(), ...fields } : fields;
+    return this.http.post(path, { form, maxRedirects: 0 });
+  }
+
+  async html(path: string): Promise<string> {
+    const response = await this.http.get(path);
+    expect(response.ok(), `GET ${path}`).toBeTruthy();
+    return response.text();
+  }
+
+  /** Crea un estudiante activo y devuelve su id (leído de la lista de su sector). */
+  async createStudent(data: { nombres: string; apellidos: string; gradeId: number }): Promise<Student> {
+    const response = await this.post("/estudiantes", {
+      nombres: data.nombres,
+      apellidos: data.apellidos,
+      id_grado: data.gradeId,
+    });
+    expect(response.status(), "crear estudiante").toBe(303);
+
+    const sector = sectorOf(data.gradeId);
+    const id = await this.findStudentId(sector, data.apellidos, data.nombres);
+    expect(id, `${data.apellidos}, ${data.nombres} en /registro/${sector}`).not.toBeNull();
+    return { ...data, id: id!, sector, fullName: `${data.apellidos}, ${data.nombres}` };
+  }
+
+  /** Id del estudiante en la lista de su sector, o null si no aparece. */
+  async findStudentId(sector: Sector, apellidos: string, nombres: string): Promise<number | null> {
+    const html = await this.html(`/registro/${sector}`);
+    const name = escapeRegExp(`${apellidos} ${nombres}`);
+    const match = html.match(new RegExp(`data-name="${name}"[^>]*href="/consumos/(\\d+)`));
+    return match ? Number(match[1]) : null;
+  }
+
+  /** Fecha del día según el servidor (la que el editor usa por defecto). */
+  async today(studentId: number): Promise<string> {
+    const html = await this.html(`/consumos/${studentId}`);
+    const match = html.match(/name="fecha" value="(\d{4}-\d{2}-\d{2})"/);
+    if (!match) throw new Error("el editor no tiene fecha");
+    return match[1];
+  }
+
+  /** Cantidades del día por nombre de producto, tal como las muestra el editor. */
+  async quantities(studentId: number, date: string): Promise<Record<string, number>> {
+    const html = await this.html(`/consumos/${studentId}?fecha=${date}`);
+    const result: Record<string, number> = {};
+    for (const m of html.matchAll(/value="(\d+)"[^>]*aria-label="Cantidad de ([^"]+)"/g)) {
+      result[m[2]] = Number(m[1]);
+    }
+    return result;
+  }
+
+  /** Guarda las cantidades del día (valores absolutos) por nombre de producto. */
+  async saveConsumption(
+    studentId: number,
+    date: string,
+    byProduct: Record<string, number>,
+    { csrf = true } = {},
+  ): Promise<APIResponse> {
+    const html = await this.html(`/consumos/${studentId}?fecha=${date}`);
+    const fields: FormFields = { fecha: date };
+    for (const [product, quantity] of Object.entries(byProduct)) {
+      const pattern = new RegExp(`name="cantidad_(\\d+)"[^>]*aria-label="Cantidad de ${escapeRegExp(product)}"`);
+      const match = html.match(pattern);
+      if (!match) throw new Error(`producto no disponible en el editor: ${product}`);
+      fields[`cantidad_${match[1]}`] = quantity;
+    }
+    return this.post(`/consumos/${studentId}`, fields, { csrf });
+  }
+}

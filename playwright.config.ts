@@ -21,9 +21,11 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "edge-desktop", use: { ...devices["Desktop Edge"], channel: "msedge" } },
+    // Reglas del servidor por HTTP: no dependen del navegador ni del dispositivo.
+    { name: "api", testDir: "tests/api" },
+    { name: "edge-desktop", testDir: "tests/ui", use: { ...devices["Desktop Edge"], channel: "msedge" } },
     // La app se usa sobre todo desde el celular (PWA).
-    { name: "edge-mobile", use: { ...devices["Pixel 7"], channel: "msedge" } },
+    { name: "edge-mobile", testDir: "tests/ui", use: { ...devices["Pixel 7"], channel: "msedge" } },
   ],
   webServer: isLocal
     ? {
