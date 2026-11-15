@@ -17,8 +17,8 @@ Dos niveles, cada uno en su proyecto de Playwright:
 |-------|----------|------|-------|
 | **UI** | `edge-desktop`, `edge-mobile` | Autenticación | Redirección sin sesión, login, credenciales inválidas, usuario inexistente, cierre de sesión |
 | | | Permisos por rol | El editor accede a todo; el cajero vuelve al registro |
-| | | Registro de consumos | Flujo completo sector → estudiante → `+`/`−` → guardar; no baja de cero; resumen del día |
-| **API** | `api` | Consumos | Sin token CSRF se rechaza (`403`) y no escribe; guardar dos veces la misma celda deja la última cantidad, no la suma |
+| | | Registro de consumos | Flujo completo sector → estudiante → `+`/`−` → guardar; no baja de cero; bajar unidades ya guardadas; un producto en cero sale del día; todo en cero quita al estudiante del resumen; resumen del día |
+| **API** | `api` | Consumos | Sin token CSRF se rechaza (`403`) y no escribe; la cantidad guardada es absoluta (2 y luego 3 deja 3; 3 y luego 1 deja 1); cero elimina el consumo; negativa o mayor a 999 se rechaza (`400`) sin cambiar lo guardado |
 | | | Permisos | El cajero no puede crear estudiantes ni productos |
 
 - **UI** corre en **Edge de escritorio** y en **Edge emulando un celular** (Pixel 7), porque la aplicación se usa sobre todo desde el teléfono.
