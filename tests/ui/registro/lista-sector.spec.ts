@@ -1,6 +1,7 @@
 import { expect, test } from "../../../src/fixtures";
 import { RegistroPage } from "../../../src/pages/RegistroPage";
 import { products } from "../../../src/data/catalog";
+import { uniqueSuffix } from "../../../src/data/unique";
 
 const { gelatina, chaufa } = products;
 
@@ -35,7 +36,7 @@ test.describe("Registro › Lista del sector", () => {
     api,
   }) => {
     const registro = new RegistroPage(page);
-    const sufijo = Date.now().toString(36).toUpperCase();
+    const sufijo = uniqueSuffix().toUpperCase();
     const apellidos = `Ñáñez Búsqueda ${sufijo}`;
 
     await test.step("1. Registrar un estudiante con tildes en el apellido (por API)", async () => {

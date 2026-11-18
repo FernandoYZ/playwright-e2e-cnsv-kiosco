@@ -1,5 +1,6 @@
 import { expect, test } from "../../../src/fixtures";
 import { sectorOf } from "../../../src/data/catalog";
+import { uniqueSuffix } from "../../../src/data/unique";
 
 test.describe("Auth › Permisos (API)", () => {
   test("[AUTH-PER-006] el cajero no puede abrir el comprobante ni la gestión de pagos", async ({ api, student }) => {
@@ -46,7 +47,7 @@ test.describe("Auth › Permisos (API)", () => {
 
   test("[AUTH-PER-003] el cajero no puede crear estudiantes", async ({ api }) => {
     const cashier = await api("cashier");
-    const apellidos = `E2E Sin Permiso ${Date.now().toString(36).toUpperCase()}`;
+    const apellidos = `E2E Sin Permiso ${uniqueSuffix().toUpperCase()}`;
 
     await test.step("1. Enviar el alta de un estudiante como cajero", async () => {
       const response = await cashier.post("/estudiantes", { nombres: "Bloqueado", apellidos, id_grado: 3 });
@@ -61,7 +62,7 @@ test.describe("Auth › Permisos (API)", () => {
 
   test("[AUTH-PER-004] el cajero no puede crear productos", async ({ api }) => {
     const cashier = await api("cashier");
-    const nombre = `E2E Producto ${Date.now().toString(36).toUpperCase()}`;
+    const nombre = `E2E Producto ${uniqueSuffix().toUpperCase()}`;
 
     await test.step("1. Enviar el alta de un producto como cajero", async () => {
       const response = await cashier.post("/productos", { nombre, precio_unitario: "9.90" });

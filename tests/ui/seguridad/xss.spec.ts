@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../../src/fixtures";
 import { products } from "../../../src/data/catalog";
+import { uniqueName, uniqueSuffix } from "../../../src/data/unique";
 
 // Si el HTML no se escapara, estas cargas ejecutarían JavaScript (window.__xss) y crearían una imagen rota.
 const PAYLOAD_ESTUDIANTE = "<img src=x onerror=window.__xss=1>";
@@ -22,7 +23,7 @@ test.describe("Seguridad › XSS", () => {
   }) => {
     const editor = await api("editor");
     const cashier = await api("cashier");
-    const apellidos = `E2E XSS ${Date.now().toString(36).toUpperCase()}`;
+    const apellidos = `E2E XSS ${uniqueSuffix().toUpperCase()}`;
     const dialogs: string[] = [];
     page.on("dialog", (dialog) => {
       dialogs.push(dialog.message());
@@ -67,7 +68,7 @@ test.describe("Seguridad › XSS", () => {
   }) => {
     const editor = await api("editor");
     const cashier = await api("cashier");
-    const nombre = `E2E ${PAYLOAD_PRODUCTO} ${Date.now().toString(36)}`;
+    const nombre = uniqueName(PAYLOAD_PRODUCTO);
     let productId = 0;
     const today = await cashier.today(student.id);
 

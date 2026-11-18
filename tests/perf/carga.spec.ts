@@ -4,6 +4,7 @@ import { expect, test } from "../../src/fixtures";
 import { KioskApi, type Student } from "../../src/api/KioskApi";
 import { products } from "../../src/data/catalog";
 import { users } from "../../src/data/users";
+import { uniqueSuffix } from "../../src/data/unique";
 
 // Pico de uso: 30 personas a la vez. Solo en el ambiente local: nunca contra producción.
 const VIRTUAL_USERS = 30;
@@ -54,7 +55,7 @@ test("[PERF-CAR-001] 30 usuarios a la vez: sin errores, p95 bajo presupuesto y m
 
   // ── Volumen de datos: estudiantes ficticios con consumos de ~3 semanas ──
   const seeder = await KioskApi.signIn(baseURL!, users.editor);
-  const suffix = Date.now().toString(36).toUpperCase();
+  const suffix = uniqueSuffix().toUpperCase();
   const students: Student[] = [];
   for (let i = 0; i < STUDENTS; i++) {
     students.push(

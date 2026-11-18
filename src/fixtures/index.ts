@@ -2,6 +2,7 @@ import { test as base, expect } from "@playwright/test";
 import { KioskApi, type Student } from "../api/KioskApi";
 import { LoginPage } from "../pages/LoginPage";
 import { users, type Role } from "../data/users";
+import { uniqueSuffix } from "../data/unique";
 
 type Fixtures = {
   loginPage: LoginPage;
@@ -14,13 +15,6 @@ type Fixtures = {
   /** Crea más estudiantes únicos (por API) en el grado indicado (por defecto 3, sector menor). */
   newStudent: (gradeId?: number) => Promise<Student>;
 };
-
-let counter = 0;
-/** Nombre único entre workers y ejecuciones, para que los tests en paralelo no se crucen. */
-function uniqueSuffix(workerIndex: number) {
-  counter += 1;
-  return `${Date.now().toString(36)}${workerIndex}${counter}`.toUpperCase();
-}
 
 export const test = base.extend<Fixtures>({
   loginPage: async ({ page }, use) => {
@@ -49,12 +43,12 @@ export const test = base.extend<Fixtures>({
     await use(await newStudent(3)); // 1ro de Secundaria, sector menor
   },
 
-  newStudent: async ({ api }, use, testInfo) => {
+  newStudent: async ({ api }, use) => {
     await use(async (gradeId = 3) => {
       const editor = await api("editor");
       return editor.createStudent({
         nombres: "Estudiante",
-        apellidos: `E2E ${uniqueSuffix(testInfo.workerIndex)}`,
+        apellidos: `E2E ${uniqueSuffix().toUpperCase()}`,
         gradeId,
       });
     });

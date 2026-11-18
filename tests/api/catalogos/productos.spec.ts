@@ -1,5 +1,5 @@
 import { expect, test } from "../../../src/fixtures";
-import { uniqueName } from "../../../src/data/unique";
+import { uniqueName, uniqueSuffix } from "../../../src/data/unique";
 
 test.describe("Catálogos › Productos (API)", () => {
   test("[CAT-PRO-002] un precio inválido se rechaza sin crear el producto", async ({ api }) => {
@@ -36,7 +36,7 @@ test.describe("Catálogos › Productos (API)", () => {
       expect(await response.text()).toContain("El campo «Nombre» admite como máximo 100 caracteres.");
     });
     await test.step("3. Nombre de exactamente 100 caracteres: aceptado", async () => {
-      const nombre = `E2E ${Date.now().toString(36)}`.padEnd(100, "x");
+      const nombre = `E2E ${uniqueSuffix()}`.padEnd(100, "x");
       expect((await editor.post("/productos", { nombre, precio_unitario: "1.00" })).status()).toBe(303);
       expect(await editor.findProductId(nombre)).not.toBeNull();
     });

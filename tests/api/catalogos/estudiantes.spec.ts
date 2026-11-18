@@ -1,5 +1,6 @@
 import { expect, test } from "../../../src/fixtures";
 import { products } from "../../../src/data/catalog";
+import { uniqueSuffix } from "../../../src/data/unique";
 
 test.describe("Catálogos › Estudiantes (API)", () => {
   test("[CAT-EST-003] más de 100 caracteres se rechaza", async ({ api }) => {
@@ -18,7 +19,7 @@ test.describe("Catálogos › Estudiantes (API)", () => {
 
   test("[CAT-EST-008] un grado inexistente se rechaza", async ({ api }) => {
     const editor = await api("editor");
-    const apellidos = `E2E Grado ${Date.now().toString(36).toUpperCase()}`;
+    const apellidos = `E2E Grado ${uniqueSuffix().toUpperCase()}`;
 
     for (const [n, grado] of ["99", "0", "abc"].entries()) {
       await test.step(`${n + 1}. Registrar con grado «${grado}»: rechazado`, async () => {
