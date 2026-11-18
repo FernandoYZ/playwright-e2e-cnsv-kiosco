@@ -1,15 +1,17 @@
 import type { Locator, Page } from "@playwright/test";
+import { BasePage } from "./BasePage";
 import { CatalogRow } from "./catalogRow";
 
 /** Gestión de estudiantes (`/estudiantes`): alta, edición y baja. */
-export class EstudiantesPage {
+export class EstudiantesPage extends BasePage {
   readonly newLastName: Locator;
   readonly newFirstName: Locator;
   readonly newGrade: Locator;
   readonly register: Locator;
   private readonly rows: CatalogRow;
 
-  constructor(private readonly page: Page) {
+  constructor(page: Page) {
+    super(page);
     this.newLastName = page.locator("#new-last");
     this.newFirstName = page.locator("#new-first");
     this.newGrade = page.locator("#new-grade");
@@ -19,10 +21,6 @@ export class EstudiantesPage {
 
   async goto(query = "") {
     await this.page.goto(`/estudiantes${query}`);
-  }
-
-  message(text: string): Locator {
-    return this.page.getByText(text);
   }
 
   async create(data: { apellidos: string; nombres: string; gradeName: string }) {

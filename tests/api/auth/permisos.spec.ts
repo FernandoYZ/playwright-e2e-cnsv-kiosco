@@ -1,6 +1,13 @@
+import type { APIResponse } from "@playwright/test";
 import { expect, test } from "../../../src/fixtures";
 import { sectorOf } from "../../../src/data/catalog";
 import { uniqueSuffix } from "../../../src/data/unique";
+
+/** Sin permiso de edición, la app redirige al Registro sin hacer nada. */
+function expectBouncedToRegistro(response: APIResponse) {
+  expect(response.status()).toBe(303);
+  expect(response.headers().location).toBe("/registro");
+}
 
 test.describe("Auth › Permisos (API)", () => {
   test("[AUTH-PER-006] el cajero no puede abrir el comprobante ni la gestión de pagos", async ({ api, student }) => {
@@ -9,8 +16,7 @@ test.describe("Auth › Permisos (API)", () => {
     for (const [n, ruta] of [`/comprobante/${student.id}`, `/pagos/${student.id}`].entries()) {
       await test.step(`${n + 1}. Abrir ${ruta}: vuelve al Registro`, async () => {
         const response = await cashier.http.get(ruta, { maxRedirects: 0 });
-        expect(response.status()).toBe(303);
-        expect(response.headers().location).toBe("/registro");
+        expectBouncedToRegistro(response);
       });
     }
   });
@@ -20,8 +26,7 @@ test.describe("Auth › Permisos (API)", () => {
 
     await test.step("1. Abrir /cierre: vuelve al Registro", async () => {
       const response = await cashier.http.get("/cierre", { maxRedirects: 0 });
-      expect(response.status()).toBe(303);
-      expect(response.headers().location).toBe("/registro");
+      expectBouncedToRegistro(response);
     });
   });
 
@@ -36,9 +41,8 @@ test.describe("Auth › Permisos (API)", () => {
       [id] = await editor.paymentIds(student.id, date);
     });
     await test.step("2. Intentar eliminarlo como cajero: vuelve al Registro", async () => {
-      const response = await cashier.post(`/pagos/${student.id}/${id}/eliminar`, { semana: date });
-      expect(response.status()).toBe(303);
-      expect(response.headers().location).toBe("/registro");
+      const response = await cashier.deletePayment(student.id, id, date);
+      expectBouncedToRegistro(response);
     });
     await test.step("3. Verificar: el pago sigue registrado", async () => {
       expect(await editor.paymentIds(student.id, date)).toEqual([id]);
@@ -51,8 +55,7 @@ test.describe("Auth › Permisos (API)", () => {
 
     await test.step("1. Enviar el alta de un estudiante como cajero", async () => {
       const response = await cashier.post("/estudiantes", { nombres: "Bloqueado", apellidos, id_grado: 3 });
-      expect(response.status()).toBe(303);
-      expect(response.headers().location).toBe("/registro");
+      expectBouncedToRegistro(response);
     });
     await test.step("2. Verificar (como editor): el estudiante no existe", async () => {
       const editor = await api("editor");
@@ -66,8 +69,7 @@ test.describe("Auth › Permisos (API)", () => {
 
     await test.step("1. Enviar el alta de un producto como cajero", async () => {
       const response = await cashier.post("/productos", { nombre, precio_unitario: "9.90" });
-      expect(response.status()).toBe(303);
-      expect(response.headers().location).toBe("/registro");
+      expectBouncedToRegistro(response);
     });
     await test.step("2. Verificar (como editor): el producto no existe", async () => {
       const editor = await api("editor");

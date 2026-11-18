@@ -1,14 +1,16 @@
 import type { Locator, Page } from "@playwright/test";
+import { BasePage } from "./BasePage";
 import { CatalogRow } from "./catalogRow";
 
 /** Catálogo de productos (`/productos`): alta, edición y baja. */
-export class ProductosPage {
+export class ProductosPage extends BasePage {
   readonly newName: Locator;
   readonly newPrice: Locator;
   readonly add: Locator;
   private readonly rows: CatalogRow;
 
-  constructor(private readonly page: Page) {
+  constructor(page: Page) {
+    super(page);
     this.newName = page.locator("#new-name");
     this.newPrice = page.locator("#new-price");
     this.add = page.getByRole("button", { name: "Agregar al Catálogo" });
@@ -17,10 +19,6 @@ export class ProductosPage {
 
   async goto() {
     await this.page.goto("/productos");
-  }
-
-  message(text: string): Locator {
-    return this.page.getByText(text);
   }
 
   async create(name: string, price: string) {

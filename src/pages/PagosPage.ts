@@ -1,14 +1,16 @@
 import type { Locator, Page } from "@playwright/test";
+import { BasePage } from "./BasePage";
 
 /** Gestión de pagos de un estudiante en una semana (`/pagos/{id}`). */
-export class PagosPage {
+export class PagosPage extends BasePage {
   readonly amount: Locator;
   readonly submit: Locator;
   readonly currentBalance: Locator;
   readonly deleteButtons: Locator;
   readonly emptyHistory: Locator;
 
-  constructor(private readonly page: Page) {
+  constructor(page: Page) {
+    super(page);
     this.amount = page.getByLabel("Monto");
     this.submit = page.getByRole("button", { name: "Registrar Abono" });
     // El importe que acompaña a la etiqueta «Saldo actual».
@@ -19,10 +21,6 @@ export class PagosPage {
 
   async goto(studentId: number, date?: string) {
     await this.page.goto(`/pagos/${studentId}${date ? `?fecha=${date}` : ""}`);
-  }
-
-  message(text: string): Locator {
-    return this.page.getByText(text);
   }
 
   /** Fila del histórico con ese importe (por ejemplo «S/ 1.50»). */

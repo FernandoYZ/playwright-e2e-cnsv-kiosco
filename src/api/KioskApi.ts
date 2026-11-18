@@ -229,6 +229,11 @@ export class KioskApi {
     return [...html.matchAll(new RegExp(`/pagos/${studentId}/(\\d+)/eliminar`, "g"))].map((m) => Number(m[1]));
   }
 
+  /** Elimina un pago; `week` es una fecha de la semana en que está listado. */
+  async deletePayment(studentId: number, paymentId: number, week: string): Promise<APIResponse> {
+    return this.post(`/pagos/${studentId}/${paymentId}/eliminar`, { semana: week });
+  }
+
   /** Pagos listados para el estudiante en la semana de `date` (uno por botón de eliminar). */
   async paymentCount(studentId: number, date: string): Promise<number> {
     return (await this.paymentIds(studentId, date)).length;
