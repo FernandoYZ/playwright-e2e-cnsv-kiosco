@@ -2,6 +2,7 @@ import { expect, test } from "../../../src/fixtures";
 import type { KioskApi, Student } from "../../../src/api/KioskApi";
 import { ComprobantePage } from "../../../src/pages/ComprobantePage";
 import { products } from "../../../src/data/catalog";
+import { TablaSemanalPage } from "../../../src/pages/TablaSemanalPage";
 
 const { gelatina, chaufa } = products;
 
@@ -68,9 +69,10 @@ test.describe("Pagos › Comprobante", () => {
       ];
     });
     await test.step("3. Verificar: la fila del estudiante en la tabla semanal muestra lo mismo", async () => {
-      await page.goto(`/?fecha=${SEMANA}&grado=${student.gradeId}`);
-      const cells = await page.getByRole("row").filter({ hasText: student.fullName }).getByRole("cell").allInnerTexts();
-      expect(cells.slice(-4).map((c) => c.trim())).toEqual(receipt);
+      const tabla = new TablaSemanalPage(page);
+      await tabla.goto(SEMANA, student.gradeId);
+      const { subtotal, previousDebt, payments, total } = await tabla.readRow(student.fullName);
+      expect([subtotal, previousDebt, payments, total]).toEqual(receipt);
     });
   });
 

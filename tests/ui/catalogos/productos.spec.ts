@@ -1,6 +1,7 @@
 import { expect, test } from "../../../src/fixtures";
 import { ProductosPage } from "../../../src/pages/ProductosPage";
 import { ConsumoPage } from "../../../src/pages/ConsumoPage";
+import { ResumenPage } from "../../../src/pages/ResumenPage";
 import { uniqueName } from "../../../src/data/unique";
 
 test.describe("Catálogos › Productos", () => {
@@ -59,8 +60,9 @@ test.describe("Catálogos › Productos", () => {
       await expect(consumo.quantity(nombre)).toHaveCount(0);
     });
     await test.step("4. Verificar: el consumo ya registrado sigue en el resumen del día", async () => {
-      await page.goto(`/resumen/${student.sector}?fecha=${date}`);
-      await expect(page.getByRole("article").filter({ hasText: student.fullName })).toContainText(nombre);
+      const resumen = new ResumenPage(page);
+      await resumen.goto(student.sector, date);
+      await expect(resumen.card(student.fullName)).toContainText(nombre);
     });
   });
 

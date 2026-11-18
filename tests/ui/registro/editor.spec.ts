@@ -3,6 +3,8 @@ import { ConsumoPage } from "../../../src/pages/ConsumoPage";
 import { RegistroPage } from "../../../src/pages/RegistroPage";
 import { products } from "../../../src/data/catalog";
 import { uniqueName } from "../../../src/data/unique";
+import { ResumenPage } from "../../../src/pages/ResumenPage";
+import { TablaSemanalPage } from "../../../src/pages/TablaSemanalPage";
 
 const { gelatina, chaufa } = products;
 
@@ -112,8 +114,9 @@ test.describe("Registro › Editor de consumos", () => {
       await expect(new RegistroPage(page).savedMessage).toBeVisible();
     });
     await test.step("3. Verificar: el resumen del día muestra solo la chaufa", async () => {
-      await page.goto(`/resumen/${student.sector}?fecha=${date}`);
-      const card = page.getByRole("article").filter({ hasText: student.fullName });
+      const resumen = new ResumenPage(page);
+      await resumen.goto(student.sector, date);
+      const card = resumen.card(student.fullName);
       await expect(card).toContainText(chaufa.name);
       await expect(card).not.toContainText(gelatina.name);
       await expect(card).toContainText("1 ítem(s)");
@@ -141,9 +144,10 @@ test.describe("Registro › Editor de consumos", () => {
       await expect(new RegistroPage(page).savedMessage).toBeVisible();
     });
     await test.step("3. Verificar: el estudiante ya no aparece en el resumen del día", async () => {
-      await page.goto(`/resumen/${student.sector}?fecha=${date}`);
-      await expect(page.getByRole("heading", { name: "Resumen del Día" })).toBeVisible();
-      await expect(page.getByRole("article").filter({ hasText: student.fullName })).toHaveCount(0);
+      const resumen = new ResumenPage(page);
+      await resumen.goto(student.sector, date);
+      await expect(resumen.heading).toBeVisible();
+      await expect(resumen.card(student.fullName)).toHaveCount(0);
     });
   });
 
@@ -236,8 +240,9 @@ test.describe("Registro › Editor de consumos", () => {
       await expect(new RegistroPage(page).savedMessage).toBeVisible();
     });
     await test.step("3. Verificar: el resumen de ese día muestra el consumo", async () => {
-      await page.goto(`/resumen/${student.sector}?fecha=${dia}`);
-      await expect(page.getByRole("article").filter({ hasText: student.fullName })).toContainText(gelatina.name);
+      const resumen = new ResumenPage(page);
+      await resumen.goto(student.sector, dia);
+      await expect(resumen.card(student.fullName)).toContainText(gelatina.name);
     });
   });
 
@@ -333,8 +338,9 @@ test.describe("Registro › Editor de consumos", () => {
     await test.step("2. Verificar: vuelve a la tabla semanal, que ahora muestra el domingo con el consumo", async () => {
       // Abierto desde la tabla (con grado), al guardar la app vuelve sola a la semana del consumo.
       await expect(page).toHaveURL(new RegExp(`fecha=${domingo}`));
-      await expect(page.locator("thead th", { hasText: "Dom 30/08" })).toBeVisible();
-      await expect(page.getByRole("row").filter({ hasText: student.fullName })).toContainText("S/ 1.50");
+      const tabla = new TablaSemanalPage(page);
+      await expect(tabla.dayHeaders.filter({ hasText: "Dom 30/08" })).toBeVisible();
+      await expect(tabla.row(student.fullName)).toContainText("S/ 1.50");
     });
   });
 
