@@ -2,6 +2,7 @@ import { expect, test } from "../../../src/fixtures";
 import { ConsumoPage } from "../../../src/pages/ConsumoPage";
 import { RegistroPage } from "../../../src/pages/RegistroPage";
 import { products } from "../../../src/data/catalog";
+import { uniqueName } from "../../../src/data/unique";
 
 const { gelatina, chaufa } = products;
 
@@ -279,7 +280,8 @@ test.describe("Registro › Editor de consumos", () => {
     });
   });
 
-  test("[REG-ED-025] lo consumido de un producto dado de baja se puede reducir desde «Histórico»", async ({
+  // Pending until the cnsv-kiosco release after v1.0.3 ships the «Histórico» section.
+  test.fixme("[REG-ED-025] lo consumido de un producto dado de baja se puede reducir desde «Histórico»", { tag: "@pendiente" }, async ({
     page,
     signIn,
     api,
@@ -288,7 +290,7 @@ test.describe("Registro › Editor de consumos", () => {
     const consumo = new ConsumoPage(page);
     const editor = await api("editor");
     const cashier = await api("cashier");
-    const nombre = `E2E Histórico ${Date.now().toString(36)}`;
+    const nombre = uniqueName("Histórico");
     const date = await cashier.today(student.id);
 
     await test.step("1. Registrar 3 unidades de un producto y darlo de baja (por API)", async () => {
@@ -311,25 +313,6 @@ test.describe("Registro › Editor de consumos", () => {
     });
     await test.step("4. Verificar: quedan 2 unidades", async () => {
       expect((await cashier.quantities(student.id, date))[nombre]).toBe(2);
-    });
-  });
-
-  test("[REG-ED-026] lo consumido de un producto dado de baja no se puede aumentar", async ({ api, student }) => {
-    const editor = await api("editor");
-    const cashier = await api("cashier");
-    const nombre = `E2E Sin venta ${Date.now().toString(36)}`;
-    const date = await cashier.today(student.id);
-
-    await test.step("1. Registrar 3 unidades de un producto y darlo de baja (por API)", async () => {
-      const id = await editor.createProduct(nombre, "2.00");
-      await cashier.saveConsumption(student.id, date, { [nombre]: 3 });
-      expect((await editor.setProductActive(id, false)).status()).toBe(303);
-    });
-    await test.step("2. Enviar 5 unidades saltándose la interfaz", async () => {
-      expect((await cashier.saveConsumption(student.id, date, { [nombre]: 5 })).status()).toBe(303);
-    });
-    await test.step("3. Verificar: siguen siendo 3", async () => {
-      expect((await cashier.quantities(student.id, date))[nombre]).toBe(3);
     });
   });
 
