@@ -10,6 +10,17 @@ export class ConsumoPage {
     this.save = page.getByRole("button", { name: "Guardar Cambios" });
   }
 
+  /**
+   * Abre el editor. Con `sector` (o `grado`), como lo enlaza la lista del sector, al
+   * guardar vuelve a esa lista; sin ellos vuelve a la tabla semanal.
+   */
+  async goto(studentId: number, query: { fecha?: string; sector?: string; grado?: number } = {}) {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) if (value !== undefined) params.set(key, String(value));
+    const search = params.toString();
+    await this.page.goto(`/consumos/${studentId}${search ? `?${search}` : ""}`);
+  }
+
   heading(fullName: string): Locator {
     return this.page.getByRole("heading", { level: 1, name: fullName });
   }

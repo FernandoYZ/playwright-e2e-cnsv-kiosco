@@ -23,7 +23,7 @@ test.describe("Catálogos › Productos", () => {
     });
     await test.step("3. Verificar: aparece en el editor de consumos y suma a su precio", async () => {
       const editor = new ConsumoPage(page);
-      await page.goto(`/consumos/${student.id}?sector=${student.sector}`);
+      await editor.goto(student.id, { sector: student.sector });
       await editor.add(nombre, 2);
       await expect(editor.total).toHaveText("5.00");
     });
@@ -53,9 +53,9 @@ test.describe("Catálogos › Productos", () => {
     });
     await test.step("3. Verificar: ya no se puede vender (sin «Agregar», y ausente en un día sin consumo)", async () => {
       const consumo = new ConsumoPage(page);
-      await page.goto(`/consumos/${student.id}?fecha=${date}&sector=${student.sector}`);
+      await consumo.goto(student.id, { fecha: date, sector: student.sector });
       await expect(consumo.addButton(nombre)).toHaveCount(0);
-      await page.goto(`/consumos/${student.id}?fecha=2026-10-01&sector=${student.sector}`);
+      await consumo.goto(student.id, { fecha: "2026-10-01", sector: student.sector });
       await expect(consumo.quantity(nombre)).toHaveCount(0);
     });
     await test.step("4. Verificar: el consumo ya registrado sigue en el resumen del día", async () => {
@@ -80,8 +80,9 @@ test.describe("Catálogos › Productos", () => {
       await expect(productos.message("Estado del producto actualizado")).toBeVisible();
     });
     await test.step("3. Verificar: vuelve a aparecer en el editor de consumos", async () => {
-      await page.goto(`/consumos/${student.id}?sector=${student.sector}`);
-      await expect(new ConsumoPage(page).quantity(nombre)).toHaveCount(1);
+      const consumo = new ConsumoPage(page);
+      await consumo.goto(student.id, { sector: student.sector });
+      await expect(consumo.quantity(nombre)).toHaveCount(1);
     });
   });
 });

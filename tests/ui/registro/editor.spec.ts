@@ -49,7 +49,7 @@ test.describe("Registro › Editor de consumos", () => {
     const editor = new ConsumoPage(page);
     await test.step("1. Abrir el editor del estudiante como cajero", async () => {
       await signIn("cashier");
-      await page.goto(`/consumos/${student.id}`);
+      await editor.goto(student.id);
     });
     await test.step("2. Agregar 1 gelatina y quitar 2", async () => {
       await editor.add(gelatina.name);
@@ -76,7 +76,7 @@ test.describe("Registro › Editor de consumos", () => {
     });
     await test.step("2. Abrir el editor desde el enlace del sector", async () => {
       await signIn("cashier");
-      await page.goto(`/consumos/${student.id}?fecha=${date}&sector=${student.sector}`);
+      await editor.goto(student.id, { fecha: date, sector: student.sector });
       await expect(editor.quantity(gelatina.name)).toHaveValue("3");
     });
     await test.step("3. Quitar 1 gelatina y guardar", async () => {
@@ -105,7 +105,7 @@ test.describe("Registro › Editor de consumos", () => {
     });
     await test.step("2. Abrir el editor, quitar las 2 gelatinas y guardar", async () => {
       await signIn("cashier");
-      await page.goto(`/consumos/${student.id}?fecha=${date}&sector=${student.sector}`);
+      await editor.goto(student.id, { fecha: date, sector: student.sector });
       await editor.remove(gelatina.name, 2);
       await expect(editor.total).toHaveText(chaufa.price.toFixed(2));
       await editor.save.click();
@@ -135,7 +135,7 @@ test.describe("Registro › Editor de consumos", () => {
     });
     await test.step("2. Abrir el editor, quitar la gelatina y guardar", async () => {
       await signIn("cashier");
-      await page.goto(`/consumos/${student.id}?fecha=${date}&sector=${student.sector}`);
+      await editor.goto(student.id, { fecha: date, sector: student.sector });
       await editor.remove(gelatina.name);
       await editor.save.click();
       await expect(new RegistroPage(page).savedMessage).toBeVisible();
@@ -157,7 +157,7 @@ test.describe("Registro › Editor de consumos", () => {
 
     await test.step("1. Abrir el editor del estudiante como cajero", async () => {
       await signIn("cashier");
-      await page.goto(`/consumos/${student.id}?sector=${student.sector}`);
+      await editor.goto(student.id, { sector: student.sector });
     });
     await test.step("2. Escribir 4 en la cantidad de gelatina", async () => {
       await editor.quantity(gelatina.name).fill("4");
@@ -176,7 +176,7 @@ test.describe("Registro › Editor de consumos", () => {
 
     await test.step("1. Abrir el editor del estudiante como cajero", async () => {
       await signIn("cashier");
-      await page.goto(`/consumos/${student.id}?sector=${student.sector}`);
+      await editor.goto(student.id, { sector: student.sector });
     });
     for (const [n, valor, regla] of [
       [2, "1.5", "stepMismatch"],
@@ -196,7 +196,7 @@ test.describe("Registro › Editor de consumos", () => {
 
     await test.step("1. Abrir el editor del estudiante como cajero", async () => {
       await signIn("cashier");
-      await page.goto(`/consumos/${student.id}?sector=${student.sector}`);
+      await editor.goto(student.id, { sector: student.sector });
     });
     await test.step("2. Escribir 1000 y guardar: el navegador bloquea el envío (máximo 999)", async () => {
       await editor.quantity(gelatina.name).fill("1000");
@@ -211,7 +211,7 @@ test.describe("Registro › Editor de consumos", () => {
 
     await test.step("1. Abrir el editor del estudiante como cajero", async () => {
       await signIn("cashier");
-      await page.goto(`/consumos/${student.id}?sector=${student.sector}`);
+      await editor.goto(student.id, { sector: student.sector });
       await expect(editor.quantity(gelatina.name)).toBeVisible();
     });
     await test.step("2. Verificar: los productos inactivos del catálogo no se ofrecen", async () => {
@@ -227,7 +227,7 @@ test.describe("Registro › Editor de consumos", () => {
 
     await test.step("1. Abrir el editor del estudiante para el martes 20/10/2026", async () => {
       await signIn("cashier");
-      await page.goto(`/consumos/${student.id}?fecha=${dia}&sector=${student.sector}`);
+      await editor.goto(student.id, { fecha: dia, sector: student.sector });
       await expect(page.getByText("martes, 20 de octubre de 2026")).toBeVisible();
     });
     await test.step("2. Agregar 1 gelatina y guardar", async () => {
@@ -246,7 +246,7 @@ test.describe("Registro › Editor de consumos", () => {
 
     await test.step("1. Abrir el editor, agregar 3 gelatinas y pulsar «Cancelar y Volver»", async () => {
       await signIn("cashier");
-      await page.goto(`/consumos/${student.id}?sector=${student.sector}`);
+      await editor.goto(student.id, { sector: student.sector });
       await editor.add(gelatina.name, 3);
       await page.getByRole("link", { name: "Cancelar y Volver" }).click();
       await expect(page).toHaveURL(new RegExp(`/registro/${student.sector}`));
@@ -267,7 +267,7 @@ test.describe("Registro › Editor de consumos", () => {
 
     await test.step("1. Abrir el editor y agregar 2 gelatinas", async () => {
       await signIn("cashier");
-      await page.goto(`/consumos/${student.id}?sector=${student.sector}`);
+      await editor.goto(student.id, { sector: student.sector });
       await editor.add(gelatina.name, 2);
     });
     await test.step("2. Hacer doble clic en «Guardar Cambios»", async () => {
@@ -300,7 +300,7 @@ test.describe("Registro › Editor de consumos", () => {
     });
     await test.step("2. Abrir el editor: aparece en «Histórico» con sus 3 unidades y sin «Agregar»", async () => {
       await signIn("cashier");
-      await page.goto(`/consumos/${student.id}?fecha=${date}&sector=${student.sector}`);
+      await consumo.goto(student.id, { fecha: date, sector: student.sector });
       await expect(page.getByText("Histórico", { exact: true })).toBeVisible();
       await expect(consumo.quantity(nombre)).toHaveValue("3");
       await expect(consumo.addButton(nombre)).toHaveCount(0);
@@ -326,7 +326,7 @@ test.describe("Registro › Editor de consumos", () => {
 
     await test.step("1. Registrar 1 gelatina el domingo 30/08/2026 desde el editor", async () => {
       await signIn("editor");
-      await page.goto(`/consumos/${student.id}?fecha=${domingo}&grado=${student.gradeId}`);
+      await editor.goto(student.id, { fecha: domingo, grado: student.gradeId });
       await editor.add(gelatina.name);
       await editor.save.click();
     });
@@ -351,7 +351,7 @@ test.describe("Registro › Editor de consumos", () => {
     });
     await test.step("2. Abrir su editor de consumos como cajero", async () => {
       await signIn("cashier");
-      await page.goto(`/consumos/${student.id}?sector=${student.sector}`);
+      await editor.goto(student.id, { sector: student.sector });
     });
     await test.step("3. Verificar: aviso de baja y «Guardar Cambios» deshabilitado", async () => {
       await expect(page.getByText("Este estudiante está dado de baja")).toBeVisible();
@@ -373,7 +373,7 @@ test.describe("Registro › Editor de consumos", () => {
       const editor = new ConsumoPage(page);
       await test.step("1. Abrir el editor sin el parámetro sector", async () => {
         await signIn("cashier");
-        await page.goto(`/consumos/${student.id}`);
+        await editor.goto(student.id);
       });
       await test.step("2. Agregar 1 gelatina y guardar", async () => {
         await editor.add(gelatina.name);
