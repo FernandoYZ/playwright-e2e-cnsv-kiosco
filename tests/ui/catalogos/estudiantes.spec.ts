@@ -2,14 +2,13 @@ import { expect, test } from "../../../src/fixtures";
 import { EstudiantesPage } from "../../../src/pages/EstudiantesPage";
 import { RegistroPage } from "../../../src/pages/RegistroPage";
 import { ConsumoPage } from "../../../src/pages/ConsumoPage";
-
-const unique = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`.toUpperCase();
+import { uniqueSuffix } from "../../../src/data/unique";
 
 test.describe("Catálogos › Estudiantes", () => {
   test("[CAT-EST-001] dar de alta un estudiante lo muestra en la lista de su sector", async ({ page, signIn }) => {
     const estudiantes = new EstudiantesPage(page);
     const registro = new RegistroPage(page);
-    const apellidos = `E2E Alta ${unique()}`;
+    const apellidos = `E2E Alta ${uniqueSuffix().toUpperCase()}`;
 
     await test.step("1. Registrar un estudiante en 1ro Secundaria como editor", async () => {
       await signIn("editor");
@@ -44,7 +43,7 @@ test.describe("Catálogos › Estudiantes", () => {
 
   test("[CAT-EST-004] tildes, ñ, apóstrofes y guiones se guardan y se muestran bien", async ({ page, signIn }) => {
     const estudiantes = new EstudiantesPage(page);
-    const apellidos = `Ñáñez D'Ángelo-Ruiz ${unique()}`;
+    const apellidos = `Ñáñez D'Ángelo-Ruiz ${uniqueSuffix().toUpperCase()}`;
     const fullName = `${apellidos}, José María`;
 
     await test.step("1. Registrar un estudiante con caracteres especiales", async () => {

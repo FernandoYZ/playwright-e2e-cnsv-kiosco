@@ -1,8 +1,7 @@
 import { expect, test } from "../../../src/fixtures";
 import { ProductosPage } from "../../../src/pages/ProductosPage";
 import { ConsumoPage } from "../../../src/pages/ConsumoPage";
-
-const uniqueName = (prefix: string) => `E2E ${prefix} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+import { uniqueName } from "../../../src/data/unique";
 
 test.describe("Catálogos › Productos", () => {
   test("[CAT-PRO-001] dar de alta un producto lo muestra en el editor de consumos", async ({

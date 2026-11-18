@@ -1,6 +1,5 @@
 import { expect, test } from "../../../src/fixtures";
-
-const uniqueName = (prefix: string) => `E2E ${prefix} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+import { uniqueName } from "../../../src/data/unique";
 
 test.describe("Catálogos › Productos (API)", () => {
   test("[CAT-PRO-002] un precio inválido se rechaza sin crear el producto", async ({ api }) => {
