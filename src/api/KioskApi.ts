@@ -29,6 +29,13 @@ const htmlUnescape = (text: string) =>
 /** Patrón de regex que encuentra un texto tal como aparece escapado en el HTML. */
 const inHtml = (text: string) => escapeRegExp(htmlEscape(text));
 
+/** Valores de todas las cabeceras Set-Cookie de una respuesta. */
+export const setCookies = (response: APIResponse): string[] =>
+  response
+    .headersArray()
+    .filter((h) => h.name.toLowerCase() === "set-cookie")
+    .map((h) => h.value);
+
 /**
  * Cliente HTTP de la app: hace los mismos GET y POST que el navegador.
  * La app no tiene API JSON; todo son formularios protegidos con CSRF.
@@ -134,7 +141,7 @@ export class KioskApi {
 
   /** Da de baja (false) o reactiva (true) a un estudiante. */
   async setStudentActive(studentId: number, active: boolean): Promise<APIResponse> {
-    return this.post(`/estudiantes/${studentId}/estado`, { activo: active ? 1 : 0 });
+    return this.setActive("estudiantes", studentId, active);
   }
 
   /** Crea un producto y devuelve su id (leído de la lista de productos). */
@@ -153,8 +160,13 @@ export class KioskApi {
     return match ? Number(match[1]) : null;
   }
 
+  /** Desactiva (false) o reactiva (true) un producto. */
   async setProductActive(productId: number, active: boolean): Promise<APIResponse> {
-    return this.post(`/productos/${productId}/estado`, { activo: active ? 1 : 0 });
+    return this.setActive("productos", productId, active);
+  }
+
+  private async setActive(catalog: "estudiantes" | "productos", id: number, active: boolean) {
+    return this.post(`/${catalog}/${id}/estado`, { activo: active ? 1 : 0 });
   }
 
   /** Cierre del día (`/cierre?fecha=`): totales, sectores, productos y pagos de esa fecha. */
@@ -219,8 +231,7 @@ export class KioskApi {
 
   /** Pagos listados para el estudiante en la semana de `date` (uno por botón de eliminar). */
   async paymentCount(studentId: number, date: string): Promise<number> {
-    const html = await this.html(`/pagos/${studentId}?fecha=${date}`);
-    return html.match(new RegExp(`/pagos/${studentId}/\\d+/eliminar`, "g"))?.length ?? 0;
+    return (await this.paymentIds(studentId, date)).length;
   }
 
   /** Preparación de un test: guarda las cantidades del día y exige que la app las acepte. */

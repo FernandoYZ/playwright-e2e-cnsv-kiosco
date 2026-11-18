@@ -1,5 +1,6 @@
 import { expect, test } from "../../../src/fixtures";
 import { request } from "@playwright/test";
+import { setCookies } from "../../../src/api/KioskApi";
 
 test.describe("Auth › Sesión (API)", () => {
   test("[AUTH-SES-001] una cookie de sesión alterada lleva al login y se borra", async ({ baseURL }) => {
@@ -16,10 +17,7 @@ test.describe("Auth › Sesión (API)", () => {
         expect(response.headers().location).toBe("/login");
       });
       await test.step("3. Verificar: la cookie falsificada se borra", async () => {
-        const deleted = response
-          .headersArray()
-          .filter((h) => h.name.toLowerCase() === "set-cookie")
-          .some((h) => h.value.startsWith("kiosco_session=;") && h.value.includes("Max-Age=0"));
+        const deleted = setCookies(response).some((v) => v.startsWith("kiosco_session=;") && v.includes("Max-Age=0"));
         expect(deleted).toBe(true);
       });
     } finally {

@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+import { CatalogRow } from "./catalogRow";
 
 /** Gestión de estudiantes (`/estudiantes`): alta, edición y baja. */
 export class EstudiantesPage {
@@ -6,12 +7,14 @@ export class EstudiantesPage {
   readonly newFirstName: Locator;
   readonly newGrade: Locator;
   readonly register: Locator;
+  private readonly rows: CatalogRow;
 
   constructor(private readonly page: Page) {
     this.newLastName = page.locator("#new-last");
     this.newFirstName = page.locator("#new-first");
     this.newGrade = page.locator("#new-grade");
     this.register = page.getByRole("button", { name: "Registrar Estudiante" });
+    this.rows = new CatalogRow(page, "Bajar");
   }
 
   async goto(query = "") {
@@ -29,13 +32,8 @@ export class EstudiantesPage {
     await this.register.click();
   }
 
-  /** Fila del estudiante: el contenedor más interno con su nombre y sus botones. */
   row(fullName: string): Locator {
-    return this.page
-      .locator("div")
-      .filter({ has: this.page.getByText(fullName, { exact: true }) })
-      .filter({ has: this.page.getByRole("button", { name: /^(Bajar|Activar)$/ }) })
-      .last();
+    return this.rows.row(fullName);
   }
 
   /** Formulario de edición abierto para un estudiante. */
@@ -44,11 +42,10 @@ export class EstudiantesPage {
   }
 
   async deactivate(fullName: string) {
-    this.page.once("dialog", (dialog) => dialog.accept());
-    await this.row(fullName).getByRole("button", { name: "Bajar" }).click();
+    await this.rows.deactivate(fullName);
   }
 
   async activate(fullName: string) {
-    await this.row(fullName).getByRole("button", { name: "Activar" }).click();
+    await this.rows.activate(fullName);
   }
 }

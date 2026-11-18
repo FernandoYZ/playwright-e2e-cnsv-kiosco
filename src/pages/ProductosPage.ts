@@ -1,15 +1,18 @@
 import type { Locator, Page } from "@playwright/test";
+import { CatalogRow } from "./catalogRow";
 
 /** Catálogo de productos (`/productos`): alta, edición y baja. */
 export class ProductosPage {
   readonly newName: Locator;
   readonly newPrice: Locator;
   readonly add: Locator;
+  private readonly rows: CatalogRow;
 
   constructor(private readonly page: Page) {
     this.newName = page.locator("#new-name");
     this.newPrice = page.locator("#new-price");
     this.add = page.getByRole("button", { name: "Agregar al Catálogo" });
+    this.rows = new CatalogRow(page, "Desactivar");
   }
 
   async goto() {
@@ -27,19 +30,14 @@ export class ProductosPage {
   }
 
   row(name: string): Locator {
-    return this.page
-      .locator("div")
-      .filter({ has: this.page.getByText(name, { exact: true }) })
-      .filter({ has: this.page.getByRole("button", { name: /^(Desactivar|Activar)$/ }) })
-      .last();
+    return this.rows.row(name);
   }
 
   async deactivate(name: string) {
-    this.page.once("dialog", (dialog) => dialog.accept());
-    await this.row(name).getByRole("button", { name: "Desactivar" }).click();
+    await this.rows.deactivate(name);
   }
 
   async activate(name: string) {
-    await this.row(name).getByRole("button", { name: "Activar" }).click();
+    await this.rows.activate(name);
   }
 }

@@ -1,5 +1,5 @@
 import { expect, test } from "../../../src/fixtures";
-import { KioskApi } from "../../../src/api/KioskApi";
+import { KioskApi, setCookies } from "../../../src/api/KioskApi";
 import { users } from "../../../src/data/users";
 
 test.describe("Seguridad › Cookies y cabeceras (API)", () => {
@@ -12,11 +12,7 @@ test.describe("Seguridad › Cookies y cabeceras (API)", () => {
         return response;
       });
       await test.step("2. Verificar: la cookie de sesión no es legible por JavaScript y no viaja entre sitios", async () => {
-        const session = login
-          .headersArray()
-          .filter((h) => h.name.toLowerCase() === "set-cookie")
-          .map((h) => h.value)
-          .find((v) => v.startsWith("kiosco_session="));
+        const session = setCookies(login).find((v) => v.startsWith("kiosco_session="));
         expect(session, "Set-Cookie de kiosco_session").toBeDefined();
         expect(session).toContain("HttpOnly");
         expect(session).toContain("SameSite=Lax");
