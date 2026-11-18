@@ -205,6 +205,12 @@ export class KioskApi {
     );
   }
 
+  /** Preparación de un test: registra un abono y exige que la app lo acepte. */
+  async recordPayment(studentId: number, amount: string, options: { token?: string; date?: string } = {}) {
+    const response = await this.pay(studentId, amount, options);
+    expect(response.status(), `abono de S/ ${amount} al estudiante ${studentId}`).toBe(303);
+  }
+
   /** Ids de los pagos listados en la semana de `date`. */
   async paymentIds(studentId: number, date: string): Promise<number[]> {
     const html = await this.html(`/pagos/${studentId}?fecha=${date}`);
@@ -215,6 +221,12 @@ export class KioskApi {
   async paymentCount(studentId: number, date: string): Promise<number> {
     const html = await this.html(`/pagos/${studentId}?fecha=${date}`);
     return html.match(new RegExp(`/pagos/${studentId}/\\d+/eliminar`, "g"))?.length ?? 0;
+  }
+
+  /** Preparación de un test: guarda las cantidades del día y exige que la app las acepte. */
+  async recordConsumption(studentId: number, date: string, byProduct: Record<string, number>) {
+    const response = await this.saveConsumption(studentId, date, byProduct);
+    expect(response.status(), `consumo del estudiante ${studentId} el ${date}`).toBe(303);
   }
 
   /** Guarda las cantidades del día (valores absolutos) por nombre de producto. */

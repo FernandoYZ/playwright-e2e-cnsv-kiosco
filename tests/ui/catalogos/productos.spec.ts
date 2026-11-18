@@ -44,7 +44,7 @@ test.describe("Catálogos › Productos", () => {
 
     await test.step("1. Crear el producto y registrar 2 unidades al estudiante (por API)", async () => {
       await editor.createProduct(nombre, "2.00");
-      await cashier.saveConsumption(student.id, date, { [nombre]: 2 });
+      await cashier.recordConsumption(student.id, date, { [nombre]: 2 });
     });
     await test.step("2. Desactivar el producto confirmando el diálogo", async () => {
       await signIn("editor");

@@ -69,7 +69,7 @@ test.describe("Registro › Lista del sector", () => {
     const date = await cashier.today(student.id);
 
     await test.step("1. Registrar 2 gelatinas y 1 chaufa hoy (por API)", async () => {
-      await cashier.saveConsumption(student.id, date, { [gelatina.name]: 2, [chaufa.name]: 1 });
+      await cashier.recordConsumption(student.id, date, { [gelatina.name]: 2, [chaufa.name]: 1 });
     });
     await test.step("2. Verificar: la fila del estudiante muestra «3 ítem(s)» (unidades)", async () => {
       await signIn("cashier");

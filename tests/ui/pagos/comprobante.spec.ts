@@ -16,10 +16,10 @@ const ESTA_SEMANA = { martes: "2026-10-13", miercoles: "2026-10-14" };
  * pagos de la semana S/ 1.50: total a pagar S/ 9.00.
  */
 async function arrangeWeek(cashier: KioskApi, editor: KioskApi, student: Student) {
-  await cashier.saveConsumption(student.id, SEMANA_ANTERIOR.martes, { [gelatina.name]: 4 });
-  expect((await editor.pay(student.id, "2.00", { date: SEMANA_ANTERIOR.miercoles })).status()).toBe(303);
-  await cashier.saveConsumption(student.id, ESTA_SEMANA.martes, { [gelatina.name]: 2, [chaufa.name]: 1 });
-  expect((await editor.pay(student.id, "1.50", { date: ESTA_SEMANA.miercoles })).status()).toBe(303);
+  await cashier.recordConsumption(student.id, SEMANA_ANTERIOR.martes, { [gelatina.name]: 4 });
+  await editor.recordPayment(student.id, "2.00", { date: SEMANA_ANTERIOR.miercoles });
+  await cashier.recordConsumption(student.id, ESTA_SEMANA.martes, { [gelatina.name]: 2, [chaufa.name]: 1 });
+  await editor.recordPayment(student.id, "1.50", { date: ESTA_SEMANA.miercoles });
 }
 
 test.describe("Pagos › Comprobante", () => {
@@ -125,7 +125,7 @@ test.describe("Pagos › Comprobante", () => {
     const comprobante = new ComprobantePage(page);
 
     await test.step("1. Registrar un abono de S/ 2.00 en una semana sin consumos (por API)", async () => {
-      expect((await (await api("editor")).pay(student.id, "2.00", { date: ESTA_SEMANA.miercoles })).status()).toBe(303);
+      await (await api("editor")).recordPayment(student.id, "2.00", { date: ESTA_SEMANA.miercoles });
     });
     await test.step("2. Verificar: el comprobante de esa semana dice «Saldo a favor: S/ 2.00»", async () => {
       await signIn("editor");

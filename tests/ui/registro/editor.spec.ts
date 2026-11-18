@@ -74,7 +74,7 @@ test.describe("Registro › Editor de consumos", () => {
     const date = await cashier.today(student.id);
 
     await test.step("1. Registrar 3 gelatinas (por API)", async () => {
-      await cashier.saveConsumption(student.id, date, { [gelatina.name]: 3 });
+      await cashier.recordConsumption(student.id, date, { [gelatina.name]: 3 });
     });
     await test.step("2. Abrir el editor desde el enlace del sector", async () => {
       await signIn("cashier");
@@ -103,7 +103,7 @@ test.describe("Registro › Editor de consumos", () => {
     const date = await cashier.today(student.id);
 
     await test.step("1. Registrar 2 gelatinas y 1 chaufa (por API)", async () => {
-      await cashier.saveConsumption(student.id, date, { [gelatina.name]: 2, [chaufa.name]: 1 });
+      await cashier.recordConsumption(student.id, date, { [gelatina.name]: 2, [chaufa.name]: 1 });
     });
     await test.step("2. Abrir el editor, quitar las 2 gelatinas y guardar", async () => {
       await signIn("cashier");
@@ -134,7 +134,7 @@ test.describe("Registro › Editor de consumos", () => {
     const date = await cashier.today(student.id);
 
     await test.step("1. Registrar 1 gelatina (por API)", async () => {
-      await cashier.saveConsumption(student.id, date, { [gelatina.name]: 1 });
+      await cashier.recordConsumption(student.id, date, { [gelatina.name]: 1 });
     });
     await test.step("2. Abrir el editor, quitar la gelatina y guardar", async () => {
       await signIn("cashier");
@@ -300,7 +300,7 @@ test.describe("Registro › Editor de consumos", () => {
 
     await test.step("1. Registrar 3 unidades de un producto y darlo de baja (por API)", async () => {
       const id = await editor.createProduct(nombre, "2.00");
-      await cashier.saveConsumption(student.id, date, { [nombre]: 3 });
+      await cashier.recordConsumption(student.id, date, { [nombre]: 3 });
       expect((await editor.setProductActive(id, false)).status()).toBe(303);
     });
     await test.step("2. Abrir el editor: aparece en «Histórico» con sus 3 unidades y sin «Agregar»", async () => {

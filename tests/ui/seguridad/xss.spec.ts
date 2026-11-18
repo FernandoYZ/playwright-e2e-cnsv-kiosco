@@ -33,8 +33,8 @@ test.describe("Seguridad › XSS", () => {
     const student = await test.step("1. Registrar un estudiante llamado «<img src=x onerror=…>» con consumo y un abono hoy", async () => {
       const created = await editor.createStudent({ nombres: PAYLOAD_ESTUDIANTE, apellidos, gradeId: 3 });
       const today = await cashier.today(created.id);
-      await cashier.saveConsumption(created.id, today, { [products.gelatina.name]: 2 });
-      expect((await editor.pay(created.id, "1.00", { date: today })).status()).toBe(303);
+      await cashier.recordConsumption(created.id, today, { [products.gelatina.name]: 2 });
+      await editor.recordPayment(created.id, "1.00", { date: today });
       return { ...created, today };
     });
 
@@ -74,7 +74,7 @@ test.describe("Seguridad › XSS", () => {
 
     await test.step("1. Crear el producto y registrar 1 unidad hoy (por API)", async () => {
       productId = await editor.createProduct(nombre, "1.00");
-      await cashier.saveConsumption(student.id, today, { [nombre]: 1 });
+      await cashier.recordConsumption(student.id, today, { [nombre]: 1 });
     });
     try {
       await test.step("2. Verificar las pantallas donde aparece el producto", async () => {

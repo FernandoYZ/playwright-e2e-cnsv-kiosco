@@ -19,8 +19,8 @@ test.describe("Inicio › Tabla semanal", () => {
     const cashier = await api("cashier");
 
     await test.step("1. Registrar 2 gelatinas el lunes y 1 chaufa el miércoles (por API)", async () => {
-      await cashier.saveConsumption(student.id, DIA.lunes, { [gelatina.name]: 2 });
-      await cashier.saveConsumption(student.id, DIA.miercoles, { [chaufa.name]: 1 });
+      await cashier.recordConsumption(student.id, DIA.lunes, { [gelatina.name]: 2 });
+      await cashier.recordConsumption(student.id, DIA.miercoles, { [chaufa.name]: 1 });
     });
     await test.step("2. Abrir la tabla semanal del grado como editor", async () => {
       await signIn("editor");
@@ -47,9 +47,9 @@ test.describe("Inicio › Tabla semanal", () => {
     const editor = await api("editor");
 
     await test.step("1. Hace dos semanas S/ 1.50; la semana pasada S/ 6.00 y un abono de S/ 2.00", async () => {
-      await cashier.saveConsumption(student.id, "2026-10-06", { [gelatina.name]: 1 });
-      await cashier.saveConsumption(student.id, "2026-10-13", { [gelatina.name]: 4 });
-      expect((await editor.pay(student.id, "2.00", { date: "2026-10-14" })).status()).toBe(303);
+      await cashier.recordConsumption(student.id, "2026-10-06", { [gelatina.name]: 1 });
+      await cashier.recordConsumption(student.id, "2026-10-13", { [gelatina.name]: 4 });
+      await editor.recordPayment(student.id, "2.00", { date: "2026-10-14" });
     });
     await test.step("2. Abrir la tabla semanal como editor", async () => {
       await signIn("editor");
@@ -71,9 +71,9 @@ test.describe("Inicio › Tabla semanal", () => {
     const editor = await api("editor");
 
     await test.step("1. S/ 3.00 de consumo, un abono de S/ 1.00 esta semana y otro de S/ 0.50 la siguiente", async () => {
-      await cashier.saveConsumption(student.id, DIA.lunes, { [gelatina.name]: 2 });
-      expect((await editor.pay(student.id, "1.00", { date: DIA.martes })).status()).toBe(303);
-      expect((await editor.pay(student.id, "0.50", { date: "2026-10-27" })).status()).toBe(303);
+      await cashier.recordConsumption(student.id, DIA.lunes, { [gelatina.name]: 2 });
+      await editor.recordPayment(student.id, "1.00", { date: DIA.martes });
+      await editor.recordPayment(student.id, "0.50", { date: "2026-10-27" });
     });
     await test.step("2. Abrir la tabla semanal como editor", async () => {
       await signIn("editor");
@@ -97,10 +97,10 @@ test.describe("Inicio › Tabla semanal", () => {
     const editor = await api("editor");
 
     await test.step("1. Lunes S/ 3.00, miércoles S/ 3.50, deuda anterior S/ 1.50 y un abono de S/ 2.00", async () => {
-      await cashier.saveConsumption(student.id, DIA.lunes, { [gelatina.name]: 2 });
-      await cashier.saveConsumption(student.id, DIA.miercoles, { [chaufa.name]: 1 });
-      await cashier.saveConsumption(student.id, "2026-10-13", { [gelatina.name]: 1 });
-      expect((await editor.pay(student.id, "2.00", { date: DIA.martes })).status()).toBe(303);
+      await cashier.recordConsumption(student.id, DIA.lunes, { [gelatina.name]: 2 });
+      await cashier.recordConsumption(student.id, DIA.miercoles, { [chaufa.name]: 1 });
+      await cashier.recordConsumption(student.id, "2026-10-13", { [gelatina.name]: 1 });
+      await editor.recordPayment(student.id, "2.00", { date: DIA.martes });
     });
     await test.step("2. Abrir la tabla semanal como editor", async () => {
       await signIn("editor");
@@ -180,7 +180,7 @@ test.describe("Inicio › Tabla semanal", () => {
       await expect(tabla.dayHeaders.last()).toHaveText(/^Sáb /);
     });
     await test.step("2. Registrar un consumo el domingo (por API)", async () => {
-      await cashier.saveConsumption(student.id, domingo, { [gelatina.name]: 1 });
+      await cashier.recordConsumption(student.id, domingo, { [gelatina.name]: 1 });
     });
     await test.step("3. Verificar: ahora aparece el domingo con su consumo", async () => {
       await page.reload();
@@ -216,7 +216,7 @@ test.describe("Inicio › Tabla semanal", () => {
     const tabla = new TablaSemanalPage(page);
 
     await test.step("1. Registrar una Salchipapa el lunes 19/10 (por API)", async () => {
-      await (await api("cashier")).saveConsumption(student.id, DIA.lunes, { [products.salchipapa.name]: 1 });
+      await (await api("cashier")).recordConsumption(student.id, DIA.lunes, { [products.salchipapa.name]: 1 });
     });
     await test.step("2. Abrir la semana", async () => {
       await signIn("editor");

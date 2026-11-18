@@ -32,7 +32,7 @@ test.describe("Auth › Permisos (API)", () => {
     let id = 0;
 
     await test.step("1. Registrar un abono (como editor)", async () => {
-      await editor.pay(student.id, "4.00");
+      await editor.recordPayment(student.id, "4.00");
       [id] = await editor.paymentIds(student.id, date);
     });
     await test.step("2. Intentar eliminarlo como cajero: vuelve al Registro", async () => {

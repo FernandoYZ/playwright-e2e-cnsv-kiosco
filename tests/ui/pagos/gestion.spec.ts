@@ -29,7 +29,7 @@ test.describe("Pagos › Gestión de pagos", () => {
     const today = await cashier.today(student.id);
 
     await test.step("1. Registrar 2 gelatinas en el día (S/ 3.00, por API)", async () => {
-      await cashier.saveConsumption(student.id, today, { [gelatina.name]: 2 });
+      await cashier.recordConsumption(student.id, today, { [gelatina.name]: 2 });
     });
     await test.step("2. Verificar: el saldo actual es S/ 3.00", async () => {
       await signIn("editor");
@@ -57,8 +57,8 @@ test.describe("Pagos › Gestión de pagos", () => {
     const today = await cashier.today(student.id);
 
     await test.step("1. Registrar S/ 3.00 de consumo y un abono de S/ 1.00 (por API)", async () => {
-      await cashier.saveConsumption(student.id, today, { [gelatina.name]: 2 });
-      expect((await editor.pay(student.id, "1.00")).status()).toBe(303);
+      await cashier.recordConsumption(student.id, today, { [gelatina.name]: 2 });
+      await editor.recordPayment(student.id, "1.00");
     });
     await test.step("2. Abrir la gestión de pagos: saldo S/ 2.00 y un abono", async () => {
       await signIn("editor");

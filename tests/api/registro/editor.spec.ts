@@ -62,7 +62,7 @@ test.describe("Registro › Editor de consumos (API)", () => {
     const date = await cashier.today(student.id);
 
     await test.step("1. Guardar 3 gelatinas y después 1", async () => {
-      await cashier.saveConsumption(student.id, date, { [gelatina.name]: 3 });
+      await cashier.recordConsumption(student.id, date, { [gelatina.name]: 3 });
       expect((await cashier.saveConsumption(student.id, date, { [gelatina.name]: 1 })).status()).toBe(303);
     });
     await test.step("2. Verificar: queda 1 gelatina", async () => {
@@ -75,7 +75,7 @@ test.describe("Registro › Editor de consumos (API)", () => {
     const date = await cashier.today(student.id);
 
     await test.step("1. Guardar 2 gelatinas y después 0", async () => {
-      await cashier.saveConsumption(student.id, date, { [gelatina.name]: 2 });
+      await cashier.recordConsumption(student.id, date, { [gelatina.name]: 2 });
       expect((await cashier.saveConsumption(student.id, date, { [gelatina.name]: 0 })).status()).toBe(303);
     });
     await test.step("2. Verificar: el editor muestra 0 y el estudiante sale del resumen", async () => {
@@ -89,7 +89,7 @@ test.describe("Registro › Editor de consumos (API)", () => {
     const date = await cashier.today(student.id);
 
     await test.step("1. Guardar 2 gelatinas", async () => {
-      await cashier.saveConsumption(student.id, date, { [gelatina.name]: 2 });
+      await cashier.recordConsumption(student.id, date, { [gelatina.name]: 2 });
     });
     await test.step("2. Intentar guardar -1 y verificar el rechazo (400)", async () => {
       const response = await cashier.saveConsumption(student.id, date, { [gelatina.name]: -1 });
@@ -106,7 +106,7 @@ test.describe("Registro › Editor de consumos (API)", () => {
     const date = await cashier.today(student.id);
 
     await test.step("1. Guardar 2 gelatinas", async () => {
-      await cashier.saveConsumption(student.id, date, { [gelatina.name]: 2 });
+      await cashier.recordConsumption(student.id, date, { [gelatina.name]: 2 });
     });
     await test.step("2. Intentar guardar 1000 y verificar el rechazo (400)", async () => {
       const response = await cashier.saveConsumption(student.id, date, { [gelatina.name]: 1000 });
@@ -149,7 +149,7 @@ test.describe("Registro › Editor de consumos (API)", () => {
 
     await test.step("1. Registrar 3 unidades de un producto y darlo de baja (por API)", async () => {
       const id = await editor.createProduct(nombre, "2.00");
-      await cashier.saveConsumption(student.id, date, { [nombre]: 3 });
+      await cashier.recordConsumption(student.id, date, { [nombre]: 3 });
       expect((await editor.setProductActive(id, false)).status()).toBe(303);
     });
     await test.step("2. Enviar 5 unidades saltándose la interfaz", async () => {

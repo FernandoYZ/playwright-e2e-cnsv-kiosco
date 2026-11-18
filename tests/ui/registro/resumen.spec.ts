@@ -18,8 +18,8 @@ test.describe("Registro › Resumen del día", () => {
     const [uno, otro] = [await newStudent(), await newStudent()];
 
     await test.step("1. Registrar 2 gelatinas a un estudiante y 3 a otro ese día", async () => {
-      await cashier.saveConsumption(uno.id, dia, { [gelatina.name]: 2 });
-      await cashier.saveConsumption(otro.id, dia, { [gelatina.name]: 3, [chaufa.name]: 1 });
+      await cashier.recordConsumption(uno.id, dia, { [gelatina.name]: 2 });
+      await cashier.recordConsumption(otro.id, dia, { [gelatina.name]: 3, [chaufa.name]: 1 });
     });
     await test.step("2. Abrir el resumen del sector menor de ese día", async () => {
       await signIn("cashier");
@@ -70,8 +70,7 @@ test.describe("Registro › Resumen del día", () => {
     const date = await cashier.today(student.id);
 
     await test.step("1. Registrar 2 gelatinas y 1 chaufa (por API)", async () => {
-      const saved = await cashier.saveConsumption(student.id, date, { [gelatina.name]: 2, [chaufa.name]: 1 });
-      expect(saved.status()).toBe(303);
+      await cashier.recordConsumption(student.id, date, { [gelatina.name]: 2, [chaufa.name]: 1 });
     });
     await test.step("2. Abrir el resumen del día como cajero", async () => {
       await signIn("cashier");

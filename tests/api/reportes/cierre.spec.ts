@@ -12,8 +12,8 @@ test.describe("Reportes › Cierre del día (API)", () => {
     const otro = await newStudent();
 
     await test.step("1. Registrar S/ 3.00 y S/ 3.50 de consumo a dos estudiantes ese día", async () => {
-      await cashier.saveConsumption(student.id, day, { [gelatina.name]: 2 });
-      await cashier.saveConsumption(otro.id, day, { [chaufa.name]: 1 });
+      await cashier.recordConsumption(student.id, day, { [gelatina.name]: 2 });
+      await cashier.recordConsumption(otro.id, day, { [chaufa.name]: 1 });
     });
     await test.step("2. Verificar: el cierre del día vende S/ 6.50", async () => {
       expect((await (await api("editor")).dayClose(day)).sold).toBe("S/ 6.50");
@@ -30,8 +30,8 @@ test.describe("Reportes › Cierre del día (API)", () => {
     const otro = await newStudent();
 
     await test.step("1. Registrar abonos de S/ 2.00 y S/ 1.50 de dos estudiantes con esa fecha", async () => {
-      expect((await editor.pay(student.id, "2.00", { date: day })).status()).toBe(303);
-      expect((await editor.pay(otro.id, "1.50", { date: day })).status()).toBe(303);
+      await editor.recordPayment(student.id, "2.00", { date: day });
+      await editor.recordPayment(otro.id, "1.50", { date: day });
     });
     await test.step("2. Verificar: cobrado S/ 3.50 y ambos pagos en la lista del día", async () => {
       const cierre = await editor.dayClose(day);
@@ -51,8 +51,8 @@ test.describe("Reportes › Cierre del día (API)", () => {
     const mayor = await newStudent(6); // 4to de Secundaria
 
     await test.step("1. Registrar 2 gelatinas (sector menor) y 1 chaufa (sector mayor) ese día", async () => {
-      await cashier.saveConsumption(menor.id, day, { [gelatina.name]: 2 });
-      await cashier.saveConsumption(mayor.id, day, { [chaufa.name]: 1 });
+      await cashier.recordConsumption(menor.id, day, { [gelatina.name]: 2 });
+      await cashier.recordConsumption(mayor.id, day, { [chaufa.name]: 1 });
     });
     await test.step("2. Verificar: S/ 3.00 en el menor, S/ 3.50 en el mayor y S/ 6.50 vendidos", async () => {
       const cierre = await (await api("editor")).dayClose(day);

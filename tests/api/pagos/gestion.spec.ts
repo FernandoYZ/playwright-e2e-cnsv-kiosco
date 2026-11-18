@@ -138,7 +138,7 @@ test.describe("Pagos › Gestión de pagos (API)", () => {
     let id = 0;
 
     await test.step("1. Registrar y eliminar un abono", async () => {
-      await editor.pay(student.id, "3.00");
+      await editor.recordPayment(student.id, "3.00");
       [id] = await editor.paymentIds(student.id, date);
       expect((await editor.post(`/pagos/${student.id}/${id}/eliminar`, { semana: date })).status()).toBe(303);
     });
@@ -156,7 +156,7 @@ test.describe("Pagos › Gestión de pagos (API)", () => {
     const { date } = await first.paymentForm(student.id);
 
     await test.step("1. Registrar un abono", async () => {
-      await first.pay(student.id, "3.00");
+      await first.recordPayment(student.id, "3.00");
     });
     await test.step("2. Eliminarlo desde dos sesiones a la vez: uno lo elimina, el otro recibe 404", async () => {
       const [id] = await first.paymentIds(student.id, date);

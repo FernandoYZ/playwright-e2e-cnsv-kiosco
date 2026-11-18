@@ -11,7 +11,7 @@ test.describe("Reportes › Cobranza", () => {
     const sinDeuda = await newStudent();
 
     await test.step("1. Registrar S/ 3.00 de consumo a un estudiante; el otro, sin movimientos", async () => {
-      await cashier.saveConsumption(student.id, await cashier.today(student.id), { [gelatina.name]: 2 });
+      await cashier.recordConsumption(student.id, await cashier.today(student.id), { [gelatina.name]: 2 });
     });
     await test.step("2. Abrir Cobranza como editor", async () => {
       await signIn("editor");
@@ -35,9 +35,9 @@ test.describe("Reportes › Cobranza", () => {
 
     await test.step("1. Registrar deudas de S/ 1.50, S/ 6.00 y S/ 3.00 (en ese orden)", async () => {
       const today = await cashier.today(poca.id);
-      await cashier.saveConsumption(poca.id, today, { [gelatina.name]: 1 });
-      await cashier.saveConsumption(mucha.id, today, { [gelatina.name]: 4 });
-      await cashier.saveConsumption(media.id, today, { [gelatina.name]: 2 });
+      await cashier.recordConsumption(poca.id, today, { [gelatina.name]: 1 });
+      await cashier.recordConsumption(mucha.id, today, { [gelatina.name]: 4 });
+      await cashier.recordConsumption(media.id, today, { [gelatina.name]: 2 });
     });
     await test.step("2. Abrir Cobranza como editor", async () => {
       await signIn("editor");
@@ -58,13 +58,13 @@ test.describe("Reportes › Cobranza", () => {
     const editor = await api("editor");
 
     await test.step("1. Registrar S/ 3.00 de consumo y verificar que aparece en Cobranza", async () => {
-      await cashier.saveConsumption(student.id, await cashier.today(student.id), { [gelatina.name]: 2 });
+      await cashier.recordConsumption(student.id, await cashier.today(student.id), { [gelatina.name]: 2 });
       await signIn("editor");
       await cobranza.goto();
       await expect(cobranza.card(student.fullName)).toHaveCount(1);
     });
     await test.step("2. Registrar un abono de S/ 3.00 (por API)", async () => {
-      expect((await editor.pay(student.id, "3.00")).status()).toBe(303);
+      await editor.recordPayment(student.id, "3.00");
     });
     await test.step("3. Verificar: ya no aparece en Cobranza", async () => {
       await page.reload();
@@ -82,7 +82,7 @@ test.describe("Reportes › Cobranza", () => {
     const cashier = await api("cashier");
 
     await test.step("1. Registrar S/ 3.00 de consumo (por API)", async () => {
-      await cashier.saveConsumption(student.id, await cashier.today(student.id), { [gelatina.name]: 2 });
+      await cashier.recordConsumption(student.id, await cashier.today(student.id), { [gelatina.name]: 2 });
     });
     await test.step("2. Abrir Cobranza como editor", async () => {
       await signIn("editor");
@@ -109,8 +109,8 @@ test.describe("Reportes › Cobranza", () => {
     const editor = await api("editor");
 
     await test.step("1. Registrar S/ 3.00 de consumo y un abono de S/ 5.00 (por API)", async () => {
-      await cashier.saveConsumption(student.id, await cashier.today(student.id), { [gelatina.name]: 2 });
-      expect((await editor.pay(student.id, "5.00")).status()).toBe(303);
+      await cashier.recordConsumption(student.id, await cashier.today(student.id), { [gelatina.name]: 2 });
+      await editor.recordPayment(student.id, "5.00");
     });
     await test.step("2. Verificar: no aparece en Cobranza", async () => {
       await signIn("editor");

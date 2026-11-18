@@ -65,7 +65,7 @@ test("[PERF-CAR-001] 30 usuarios a la vez: sin errores, p95 bajo presupuesto y m
   const days = schoolDays(await seeder.today(students[0].id), SCHOOL_DAYS);
   for (const [i, student] of students.entries()) {
     for (const day of days) {
-      await seeder.saveConsumption(student.id, day, {
+      await seeder.recordConsumption(student.id, day, {
         [products.gelatina.name]: 1 + (i % 3),
         [products.chaufa.name]: i % 2,
       });
