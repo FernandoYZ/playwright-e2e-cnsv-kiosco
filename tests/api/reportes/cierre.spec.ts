@@ -54,14 +54,13 @@ test.describe("Reportes › Cierre del día (API)", () => {
       await cashier.recordConsumption(menor.id, day, { [gelatina.name]: 2 });
       await cashier.recordConsumption(mayor.id, day, { [chaufa.name]: 1 });
     });
-    await test.step("2. Verificar: S/ 3.00 en el menor, S/ 3.50 en el mayor y S/ 6.50 vendidos", async () => {
-      const cierre = await (await api("editor")).dayClose(day);
+    const cierre = await test.step("2. Abrir el cierre de ese día como editor", async () => (await api("editor")).dayClose(day));
+    await test.step("3. Verificar: S/ 3.00 en el menor, S/ 3.50 en el mayor y S/ 6.50 vendidos", async () => {
       expect(cierre.lowerSector).toBe("S/ 3.00");
       expect(cierre.upperSector).toBe("S/ 3.50");
       expect(cierre.sold).toBe("S/ 6.50");
     });
-    await test.step("3. Verificar: ventas por producto con unidades y totales", async () => {
-      const cierre = await (await api("editor")).dayClose(day);
+    await test.step("4. Verificar: ventas por producto con unidades y totales", async () => {
       expect(cierre.product(gelatina.name)).toEqual({ units: 2, total: "S/ 3.00" });
       expect(cierre.product(chaufa.name)).toEqual({ units: 1, total: "S/ 3.50" });
     });

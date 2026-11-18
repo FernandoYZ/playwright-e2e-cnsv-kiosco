@@ -143,7 +143,7 @@ test.describe("Registro › Editor de consumos", () => {
       await editor.save.click();
       await expect(new RegistroPage(page).savedMessage).toBeVisible();
       const cashier = await api("cashier");
-      expect((await cashier.quantities(student.id, await cashier.today(student.id)))[gelatina.name]).toBe(4);
+      expect((await cashier.todayQuantities(student.id))[gelatina.name]).toBe(4);
     });
   });
 
@@ -220,7 +220,7 @@ test.describe("Registro › Editor de consumos", () => {
     });
     await test.step("2. Verificar: no se guardó nada", async () => {
       const cashier = await api("cashier");
-      expect((await cashier.quantities(student.id, await cashier.today(student.id)))[gelatina.name]).toBe(0);
+      expect((await cashier.todayQuantities(student.id))[gelatina.name]).toBe(0);
     });
   });
 
@@ -243,7 +243,7 @@ test.describe("Registro › Editor de consumos", () => {
     });
     await test.step("3. Verificar: quedaron exactamente 2 gelatinas", async () => {
       const cashier = await api("cashier");
-      expect((await cashier.quantities(student.id, await cashier.today(student.id)))[gelatina.name]).toBe(2);
+      expect((await cashier.todayQuantities(student.id))[gelatina.name]).toBe(2);
     });
   });
 

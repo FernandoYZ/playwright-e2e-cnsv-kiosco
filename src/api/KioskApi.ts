@@ -131,6 +131,11 @@ export class KioskApi {
     return result;
   }
 
+  /** Cantidades de hoy (según el servidor) por nombre de producto. */
+  async todayQuantities(studentId: number): Promise<Record<string, number>> {
+    return this.quantities(studentId, await this.today(studentId));
+  }
+
   /** HTML de la tarjeta de un estudiante en el resumen del día ("" si no aparece). */
   async summaryCard(sector: Sector, date: string, fullName: string): Promise<string> {
     const html = await this.html(`/resumen/${sector}?fecha=${date}`);

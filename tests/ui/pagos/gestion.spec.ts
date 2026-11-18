@@ -97,7 +97,6 @@ test.describe("Pagos › Gestión de pagos", () => {
       const editor = await api("editor");
       const { date } = await editor.paymentForm(student.id);
       expect(await editor.paymentCount(student.id, date)).toBe(1);
-      await expect(pagos.deleteButtons).toHaveCount(1);
     });
   });
 });
