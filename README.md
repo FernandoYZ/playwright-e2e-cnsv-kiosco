@@ -11,31 +11,31 @@ La suite automatiza **el producto**, no un ambiente: la misma suite corre contra
 
 ## Qué se prueba
 
-Dos niveles, cada uno en su proyecto de Playwright:
+Tres niveles (UI, API y carga), cada uno en sus proyectos de Playwright:
 
-| Nivel | Proyecto | Área | Casos |
-|-------|----------|------|-------|
-| **UI** | `edge-desktop`, `edge-mobile` | Autenticación | Redirección sin sesión, login, credenciales inválidas, usuario inexistente, cierre de sesión |
-| | | Permisos por rol | El editor accede a todo; el cajero vuelve al registro |
-| | | Registro › Sectores, lista y editor | Sectores y pantalla de inicio del cajero; lista del sector (solo activos y de ese sector, buscador sin tildes, filtros por grado, unidades del día, selector de día, sector inexistente `404`); editor (`+`/`−` y cantidad escrita a mano, decimales, negativos y 1000 bloqueados, productos inactivos ocultos, día pasado, cancelar sin guardar, doble clic, domingo, estudiante inexistente `404`); resumen (totales por producto de todos los estudiantes, día vacío, selector de día) |
-| **API** | `api` | Consumos | Sin token CSRF se rechaza (`403`) y no escribe; la cantidad guardada es absoluta (2 y luego 3 deja 3; 3 y luego 1 deja 1); cero elimina el consumo; negativa o mayor a 999 se rechaza (`400`) sin cambiar lo guardado |
-| | | Permisos | El cajero no puede crear estudiantes ni productos |
-| | | Concurrencia | Dos cajeros guardan la misma celda a la vez (10 rondas): queda uno de los dos valores, sin errores; el mismo pago enviado 10 veces a la vez registra uno solo; 30 inicios de sesión simultáneos |
-| | | Pagos › Gestión | Registrar y eliminar abonos (el saldo baja y vuelve a subir); montos inválidos (0, negativo, `0.001`, letras, `S/ 5`, más de 100 000) y fecha inválida rechazados sin registrar; coma decimal aceptada; formulario reenviado, doble clic o 10 envíos a la vez → un solo pago; eliminar dos veces o desde dos sesiones a la vez sin errores; un monto inválido no gasta el formulario |
-| | | Pagos › Comprobante | Total a pagar = deuda anterior + consumos − pagos (6.50 + 4.00 − 1.50 = 9.00), con los mismos montos que la tabla semanal; semana sin movimientos en cero; período de la semana; «Volver» a Cobranza; botón «Copiar» |
-| | | Reportes › Cobranza | Solo deudores, de mayor a menor deuda; quien paga todo o tiene saldo a favor no aparece; mensaje para la familia con nombre, grado y monto |
-| | | Reportes › Cierre del día | Vendido y cobrado del día, desglose por sector y producto (cada caso en un día propio para totales exactos); un día sin movimientos en cero |
-| | | Inicio › Tabla semanal | Consumos de cada día en la fila; deuda anterior de varias semanas menos sus pagos; solo los pagos de la semana restan; subtotal = suma de los días y total = subtotal + deuda − pagos; navegación entre semanas; filtro por grado; el domingo aparece solo con consumos |
-| | | Catálogos › Estudiantes | Alta (aparece en su sector); obligatorios y máximo 100 caracteres; tildes, ñ, apóstrofes y guiones; cambio de grado mueve de sector; baja y reactivación; grado inexistente rechazado; baja simultánea a un registro de consumo sin errores; el editor de un estudiante de baja no deja guardar |
-| | | Catálogos › Productos | Alta (aparece en el editor y suma a su precio); precios inválidos y nombres vacíos o de más de 100 caracteres rechazados; baja (sale del editor, el consumo registrado se conserva) y reactivación |
-| | | Seguridad | XSS: un estudiante y un producto llamados `<img src=x onerror=…>` se muestran escapados en 9 y 5 pantallas (sin JS, sin etiqueta inyectada, sin diálogos); cookie de sesión `HttpOnly` y `SameSite=Lax` (y `Secure` en HTTPS); páginas `no-store` y estáticos versionados inmutables; `?fecha=` hostil sin errores ni reflejo; bloqueo por intentos por IP (`429`); logout solo por `POST` con CSRF; cookie de sesión alterada; sesión cerrada en otra pestaña; botón Atrás tras el logout; permisos del cajero en comprobante, pagos, cierre y eliminación de pagos |
-| **Carga** | `perf` | Pico de 30 usuarios | 100 estudiantes ficticios con 3 semanas de consumos; 30 usuarios virtuales × 20 recorridos reales. Falla con cualquier error, p95 > 500 ms por pantalla o pico de memoria de la app > 100 MB |
+| Área | Nivel | Casos |
+|------|-------|-------|
+| Autenticación | UI · API | Redirección sin sesión, login, credenciales inválidas, usuario inexistente, cierre de sesión |
+| Permisos por rol | UI · API | El editor accede a todo; el cajero vuelve al registro; por HTTP, el cajero no puede crear estudiantes ni productos |
+| Registro › Sectores, lista y editor | UI · API | Sectores y pantalla de inicio del cajero; lista del sector (solo activos y de ese sector, buscador sin tildes, filtros por grado, unidades del día, selector de día, sector inexistente `404`); editor (`+`/`−` y cantidad escrita a mano, decimales, negativos y 1000 bloqueados, productos inactivos ocultos, día pasado, cancelar sin guardar, doble clic, domingo, estudiante inexistente `404`); resumen (totales por producto de todos los estudiantes, día vacío, selector de día) |
+| Consumos | API | Sin token CSRF se rechaza (`403`) y no escribe; la cantidad guardada es absoluta (2 y luego 3 deja 3; 3 y luego 1 deja 1); cero elimina el consumo; negativa o mayor a 999 se rechaza (`400`) sin cambiar lo guardado |
+| Concurrencia | API | Dos cajeros guardan la misma celda a la vez (10 rondas): queda uno de los dos valores, sin errores; el mismo pago enviado 10 veces a la vez registra uno solo; 30 inicios de sesión simultáneos |
+| Pagos › Gestión | UI · API | Registrar y eliminar abonos (el saldo baja y vuelve a subir); montos inválidos (0, negativo, `0.001`, letras, `S/ 5`, más de 100 000) y fecha inválida rechazados sin registrar; coma decimal aceptada; formulario reenviado, doble clic o 10 envíos a la vez → un solo pago; eliminar dos veces o desde dos sesiones a la vez sin errores; un monto inválido no gasta el formulario |
+| Pagos › Comprobante | UI | Total a pagar = deuda anterior + consumos − pagos (6.50 + 4.00 − 1.50 = 9.00), con los mismos montos que la tabla semanal; semana sin movimientos en cero; período de la semana; «Volver» a Cobranza; botón «Copiar» |
+| Reportes › Cobranza | UI | Solo deudores, de mayor a menor deuda; quien paga todo o tiene saldo a favor no aparece; mensaje para la familia con nombre, grado y monto |
+| Reportes › Cierre del día | UI · API | Vendido y cobrado del día, desglose por sector y producto (cada caso en un día propio para totales exactos); un día sin movimientos en cero |
+| Inicio › Tabla semanal | UI | Consumos de cada día en la fila; deuda anterior de varias semanas menos sus pagos; solo los pagos de la semana restan; subtotal = suma de los días y total = subtotal + deuda − pagos; navegación entre semanas; filtro por grado; el domingo aparece solo con consumos |
+| Catálogos › Estudiantes | UI · API | Alta (aparece en su sector); obligatorios y máximo 100 caracteres; tildes, ñ, apóstrofes y guiones; cambio de grado mueve de sector; baja y reactivación; grado inexistente rechazado; baja simultánea a un registro de consumo sin errores; el editor de un estudiante de baja no deja guardar |
+| Catálogos › Productos | UI · API | Alta (aparece en el editor y suma a su precio); precios inválidos y nombres vacíos o de más de 100 caracteres rechazados; baja (sale del editor, el consumo registrado se conserva) y reactivación |
+| Seguridad | UI (XSS) · API | XSS: un estudiante y un producto llamados `<img src=x onerror=…>` se muestran escapados en 9 y 5 pantallas (sin JS, sin etiqueta inyectada, sin diálogos); cookie de sesión `HttpOnly` y `SameSite=Lax` (y `Secure` en HTTPS); páginas `no-store` y estáticos versionados inmutables; `?fecha=` hostil sin errores ni reflejo; bloqueo por intentos por IP (`429`); logout solo por `POST` con CSRF; cookie de sesión alterada; sesión cerrada en otra pestaña; botón Atrás tras el logout; permisos del cajero en comprobante, pagos, cierre y eliminación de pagos |
+| Pico de 30 usuarios | Carga | 100 estudiantes ficticios con 3 semanas de consumos; 30 usuarios virtuales × 20 recorridos reales. Falla con cualquier error, p95 > 500 ms por pantalla o pico de memoria de la app > 100 MB |
 
-- **UI** corre en **Edge de escritorio** y en **Edge emulando un celular** (Pixel 7), porque la aplicación se usa sobre todo desde el teléfono.
-- **API** prueba las reglas del servidor por HTTP, sin navegador. La aplicación no expone JSON: son los mismos formularios que envía el navegador, con su token CSRF.
-- **Carga** mide tiempos de respuesta y memoria; solo corre en el ambiente local y con su propio comando.
+- **UI** (proyectos `edge-desktop` y `edge-mobile`) corre en **Edge de escritorio** y en **Edge emulando un celular** (Pixel 7), porque la aplicación se usa sobre todo desde el teléfono.
+- **API** (proyecto `api`) prueba las reglas del servidor por HTTP, sin navegador. La aplicación no expone JSON: son los mismos formularios que envía el navegador, con su token CSRF.
+- **Carga** (proyecto `perf`) mide tiempos de respuesta y memoria; solo corre en el ambiente local y con su propio comando.
 - **Logs:** en el ambiente local, la ejecución falla si la aplicación registró un `ERROR` o un `panic` (`.run/app.log`), aunque la interfaz lo haya disimulado.
 - **Bugs conocidos** (`@bug`): el test describe el comportamiento correcto y está marcado con `test.fail()`. Cuenta como correcto mientras el bug exista y avisa cuando se corrige.
+- **Pendientes de release** (`@pendiente`): el test ya está escrito para algo que la versión publicada de la app todavía no trae; queda con `test.fixme()` hasta esa release. La suite se corre siempre contra la release oficial.
 
 ## Requisitos
 
@@ -61,10 +61,12 @@ pnpm report         # abre el reporte HTML
 | `pnpm test:headed` | Con el navegador visible |
 | `pnpm report` | Reporte HTML de la última ejecución |
 | `pnpm typecheck` | Verificación de tipos |
+| `pnpm catalogo` | Recalcula el resumen de cobertura del catálogo |
+| `pnpm catalogo:check` | Falla si el catálogo y la suite no coinciden |
 
 ### Casos por módulo, página e ID
 
-El plan completo está en [`docs/casos-de-prueba.md`](docs/casos-de-prueba.md): todos los casos por módulo y página, con su tipo (*happy*/*unhappy*), nivel, prioridad y estado (automatizado, pendiente, bug conocido o por definir), y un resumen de cobertura. `pnpm catalogo` recalcula ese resumen; `pnpm catalogo:check` falla si el catálogo y la suite no coinciden (un caso marcado como automatizado sin test, o un test sin fila).
+El plan completo está en [`docs/casos-de-prueba.md`](docs/casos-de-prueba.md): todos los casos por módulo y página, con su tipo (*happy*/*unhappy*), nivel, prioridad y estado (automatizado, pendiente, bug conocido o por definir), y un resumen de cobertura. `pnpm catalogo` recalcula ese resumen; `pnpm catalogo:check` falla si el catálogo y la suite no coinciden (un caso marcado como automatizado sin test, un test sin fila, o un test `@pendiente` cuya fila no esté como pendiente).
 
 Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` (por ejemplo, `REG-ED-003`: Registro › Editor de consumos, caso 3), único entre UI y API, y sus pasos numerados con `test.step`: el reporte HTML se lee como un caso de prueba manual.
 
@@ -76,9 +78,14 @@ pnpm exec playwright test tests/ui/registro # una carpeta
 
 | Prefijo | Módulo › Página |
 |---------|-----------------|
-| `AUTH-LOG` · `AUTH-OUT` · `AUTH-PER` | Auth › Login · Cerrar sesión · Permisos |
-| `REG-ED` · `REG-RES` | Registro › Editor de consumos · Resumen del día |
-| `PAG-GES` | Pagos › Gestión de pagos |
+| `AUTH-LOG` · `AUTH-OUT` · `AUTH-PER` · `AUTH-SES` | Auth › Login · Cerrar sesión · Permisos · Sesión |
+| `REG-SEC` · `REG-LIS` · `REG-ED` · `REG-RES` | Registro › Sectores · Lista del sector · Editor de consumos · Resumen del día |
+| `INI-SEM` | Inicio › Tabla semanal |
+| `PAG-GES` · `PAG-COM` | Pagos › Gestión de pagos · Comprobante |
+| `REP-COB` · `REP-CIE` | Reportes › Cobranza · Cierre del día |
+| `CAT-EST` · `CAT-PRO` | Catálogos › Estudiantes · Productos |
+| `SEG-XSS` · `SEG-COO` · `SEG-CAB` · `SEG-URL` | Seguridad › XSS · Cookies · Cabeceras · URLs hostiles |
+| `PWA-INS` · `ACC-AXE` · `VIS-MOV` | PWA y calidad (pendientes o por definir) |
 | `PERF-CAR` | Rendimiento › Carga |
 
 ## Ambientes
@@ -106,7 +113,7 @@ Necesita dos archivos en `local/` (excluida de git):
 
 | Archivo | Qué es |
 |---------|--------|
-| `local/cnsv-kiosco` | Binario de Linux de la aplicación |
+| `local/cnsv-kiosco` | Binario de Linux de la aplicación: el de la **release oficial** (su `sha256` debe coincidir con el publicado) |
 | `local/database.db` | Base plantilla con usuarios de prueba |
 
 `scripts/start-app.sh` copia la plantilla a `.run/` y levanta la aplicación en `http://127.0.0.1:3299` sobre esa copia. La plantilla nunca se modifica, así que **cada ejecución empieza con datos limpios**.
@@ -118,15 +125,18 @@ playwright-e2e-cnsv-kiosco/
 ├── src/
 │   ├── api/            # KioskApi: cliente HTTP con sesión y CSRF
 │   ├── pages/          # Page Objects: localizadores y acciones por pantalla
-│   ├── fixtures/       # Fixtures: loginPage, signIn(rol), api(rol), student
-│   └── data/           # Usuarios por ambiente, sectores y productos
+│   ├── fixtures/       # Fixtures: loginPage, signIn(rol), api(rol), student, newStudent
+│   ├── data/           # Usuarios por ambiente, sectores, productos y nombres únicos
+│   └── global-teardown.ts  # Revisa el log de la app al terminar
 ├── tests/
 │   ├── ui/<módulo>/<página>.spec.ts   # Interfaz (Edge escritorio y celular)
 │   ├── api/<módulo>/<página>.spec.ts  # HTTP (sin navegador), incluida la concurrencia
 │   └── perf/           # Carga y memoria
-├── src/global-teardown.ts  # Revisa el log de la app al terminar
+├── docs/
+│   └── casos-de-prueba.md    # Catálogo de casos y resumen de cobertura
 ├── scripts/
-│   └── start-app.sh    # Ambiente local en WSL
+│   ├── start-app.sh          # Ambiente local en WSL
+│   └── catalogo-resumen.mjs  # pnpm catalogo / catalogo:check
 ├── local/              # Binario y base plantilla (fuera de git)
 └── playwright.config.ts
 ```
@@ -136,8 +146,8 @@ playwright-e2e-cnsv-kiosco/
 | Page Object Model | Si cambia una pantalla, se corrige en un solo lugar |
 | Localizadores por rol y etiqueta (`getByRole`, `getByLabel`) | Prueban lo que ve el usuario y resisten cambios de estilos |
 | Fixture `signIn(role)` | Los tests declaran con qué rol empiezan, sin repetir el login |
-| Datos propios por test (fixture `student`) | Cada test crea por API un estudiante con nombre único: no depende de datos previos y corre en paralelo sin cruzarse |
-| *Arrange* por API, *act* y *assert* por UI | Preparar datos por HTTP tarda milisegundos; la UI se reserva para lo que se quiere probar |
+| Datos propios por test (fixtures `student` y `newStudent`) | Cada test crea por API un estudiante con nombre único: no depende de datos previos y corre en paralelo sin cruzarse |
+| *Arrange* por API, *act* y *assert* por UI | Preparar datos por HTTP tarda milisegundos; la UI se reserva para lo que se quiere probar. `recordConsumption` y `recordPayment` fallan en ese mismo paso si la app no guardó |
 | Localizadores exactos | "Chaufa" no debe coincidir con "Chaufa especial": el modo estricto de Playwright lo detecta |
 | Proyecto `api` separado | Las reglas del servidor no dependen del dispositivo: corren una sola vez |
 | Etiqueta `@smoke` | Separa lo seguro para cualquier ambiente de lo que modifica datos |
