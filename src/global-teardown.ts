@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 
-export const APP_LOG = ".run/app.log";
+const APP_LOG = ".run/app.log";
 
 /** Líneas del log de la app con un error interno o un panic (sin colores ANSI). */
-export function serverErrors(log: string): string[] {
+function serverErrors(log: string): string[] {
   return log
     .split("\n")
     .map((line) => line.replace(/\x1b\[[0-9;]*m/g, ""))

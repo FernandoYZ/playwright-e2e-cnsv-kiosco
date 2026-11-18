@@ -64,7 +64,7 @@ export class KioskApi {
   }
 
   /** Token CSRF vigente (cookie kiosco_csrf). */
-  async csrfToken(): Promise<string> {
+  private async csrfToken(): Promise<string> {
     const { cookies } = await this.http.storageState();
     const token = cookies.find((c) => c.name === "kiosco_csrf")?.value;
     if (!token) throw new Error("no hay cookie kiosco_csrf: ¿se visitó alguna página antes?");
@@ -135,14 +135,6 @@ export class KioskApi {
   /** Da de baja (false) o reactiva (true) a un estudiante. */
   async setStudentActive(studentId: number, active: boolean): Promise<APIResponse> {
     return this.post(`/estudiantes/${studentId}/estado`, { activo: active ? 1 : 0 });
-  }
-
-  async updateStudent(studentId: number, data: { nombres: string; apellidos: string; gradeId: number }) {
-    return this.post(`/estudiantes/${studentId}`, {
-      nombres: data.nombres,
-      apellidos: data.apellidos,
-      id_grado: data.gradeId,
-    });
   }
 
   /** Crea un producto y devuelve su id (leído de la lista de productos). */
