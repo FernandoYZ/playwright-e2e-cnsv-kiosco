@@ -123,34 +123,6 @@ test.describe("Registro › Editor de consumos", () => {
     });
   });
 
-  test("[REG-ED-005] dejar todos los productos en cero quita al estudiante del resumen del día", async ({
-    page,
-    signIn,
-    api,
-    student,
-  }) => {
-    const editor = new ConsumoPage(page);
-    const cashier = await api("cashier");
-    const date = await cashier.today(student.id);
-
-    await test.step("1. Registrar 1 gelatina (por API)", async () => {
-      await cashier.recordConsumption(student.id, date, { [gelatina.name]: 1 });
-    });
-    await test.step("2. Abrir el editor, quitar la gelatina y guardar", async () => {
-      await signIn("cashier");
-      await editor.goto(student.id, { fecha: date, sector: student.sector });
-      await editor.remove(gelatina.name);
-      await editor.save.click();
-      await expect(new RegistroPage(page).savedMessage).toBeVisible();
-    });
-    await test.step("3. Verificar: el estudiante ya no aparece en el resumen del día", async () => {
-      const resumen = new ResumenPage(page);
-      await resumen.goto(student.sector, date);
-      await expect(resumen.heading).toBeVisible();
-      await expect(resumen.card(student.fullName)).toHaveCount(0);
-    });
-  });
-
   test("[REG-ED-014] escribir la cantidad a mano actualiza el total y se guarda", async ({
     page,
     signIn,
@@ -175,7 +147,11 @@ test.describe("Registro › Editor de consumos", () => {
     });
   });
 
-  test("[REG-ED-015] una cantidad decimal o negativa escrita a mano no se envía", async ({ page, signIn, student }) => {
+  test("[REG-ED-015] una cantidad decimal, negativa o mayor a 999 escrita a mano no se envía", async ({
+    page,
+    signIn,
+    student,
+  }) => {
     const editor = new ConsumoPage(page);
 
     await test.step("1. Abrir el editor del estudiante como cajero", async () => {
@@ -185,6 +161,7 @@ test.describe("Registro › Editor de consumos", () => {
     for (const [n, valor, regla] of [
       [2, "1.5", "stepMismatch"],
       [3, "-1", "rangeUnderflow"],
+      [4, "1000", "rangeOverflow"],
     ] as const) {
       await test.step(`${n}. Escribir «${valor}» y guardar: el navegador bloquea el envío`, async () => {
         await editor.quantity(gelatina.name).fill(valor);
@@ -193,21 +170,6 @@ test.describe("Registro › Editor de consumos", () => {
         await expect(editor.quantity(gelatina.name)).toHaveJSProperty(`validity.${regla}`, true);
       });
     }
-  });
-
-  test("[REG-ED-016] escribir 1000 en la cantidad no se envía", async ({ page, signIn, student }) => {
-    const editor = new ConsumoPage(page);
-
-    await test.step("1. Abrir el editor del estudiante como cajero", async () => {
-      await signIn("cashier");
-      await editor.goto(student.id, { sector: student.sector });
-    });
-    await test.step("2. Escribir 1000 y guardar: el navegador bloquea el envío (máximo 999)", async () => {
-      await editor.quantity(gelatina.name).fill("1000");
-      await editor.save.click();
-      await expect(page).toHaveURL(new RegExp(`/consumos/${student.id}`));
-      await expect(editor.quantity(gelatina.name)).toHaveJSProperty("validity.rangeOverflow", true);
-    });
   });
 
   test("[REG-ED-017] un producto dado de baja no aparece en el editor", async ({ page, signIn, student }) => {

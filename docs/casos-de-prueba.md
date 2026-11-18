@@ -3,12 +3,12 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 124 de 141 casos automatizados (88 %).
+**Cobertura:** 121 de 138 casos automatizados (88 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
 | AUTH | 27 | 25 | 0 | 2 | 0 |
-| REG | 40 | 36 | 0 | 2 | 2 |
+| REG | 37 | 33 | 0 | 2 | 2 |
 | INI | 9 | 9 | 0 | 0 | 0 |
 | PAG | 28 | 25 | 0 | 1 | 2 |
 | REP | 10 | 9 | 0 | 0 | 1 |
@@ -18,7 +18,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ACC | 1 | 0 | 0 | 0 | 1 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **141** | **124** | **0** | **8** | **9** |
+| **Total** | **138** | **121** | **0** | **8** | **9** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -92,7 +92,6 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
 | REG-LIS-001 | Lista los estudiantes activos del sector, y solo de ese sector | happy | UI | P2 | ✅ |
-| REG-LIS-002 | Un estudiante dado de baja no aparece | unhappy | API | P2 | ✅ |
 | REG-LIS-003 | El buscador filtra por nombre (sin distinguir tildes) y actualiza «encontrados» | happy | UI | P4 | ✅ |
 | REG-LIS-004 | Cada estudiante muestra las unidades registradas en el día («3 ítem(s)» por 2 gelatinas y 1 chaufa) | happy | UI | P2 | ✅ |
 | REG-LIS-005 | El selector de día cambia la fecha de trabajo | happy | UI | P4 | ✅ |
@@ -108,7 +107,6 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG-ED-002 | Quitar unidades no baja de cero | unhappy | UI | P1 | ✅ |
 | REG-ED-003 | Bajar las unidades de un producto ya guardado deja la nueva cantidad | happy | UI | P1 | ✅ |
 | REG-ED-004 | Dejar un producto en cero lo quita del día y conserva los demás | happy | UI | P1 | ✅ |
-| REG-ED-005 | Dejar todos los productos en cero quita al estudiante del resumen del día | happy | UI | P1 | ✅ |
 | REG-ED-006 | El cajero que abre el editor sin sector vuelve a la lista de su sector con el mensaje de guardado (regresión del bug corregido en cnsv-kiosco `65acf3e`) | happy | UI | P2 | ✅ |
 | REG-ED-007 | Guardar sin token CSRF se rechaza y no escribe | unhappy | API | P3 | ✅ |
 | REG-ED-008 | Guardar dos veces la misma celda deja la última cantidad, no la suma | happy | API | P1 | ✅ |
@@ -118,8 +116,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG-ED-012 | Una cantidad mayor a 999 se rechaza y no cambia lo guardado | unhappy | API | P1 | ✅ |
 | REG-ED-013 | Dos cajeros guardando la misma celda a la vez dejan uno de los dos valores, sin errores | unhappy | API | P1 | ✅ |
 | REG-ED-014 | Escribir la cantidad a mano actualiza el total y se guarda | happy | UI | P2 | ✅ |
-| REG-ED-015 | Una cantidad decimal o negativa escrita a mano no se envía | unhappy | UI | P1 | ✅ |
-| REG-ED-016 | Escribir 1000 en el campo de cantidad no se envía (máximo 999) | unhappy | UI | P1 | ✅ |
+| REG-ED-015 | Una cantidad decimal, negativa o mayor a 999 escrita a mano no se envía | unhappy | UI | P1 | ✅ |
 | REG-ED-017 | Un producto dado de baja no aparece en el editor | unhappy | UI | P2 | ✅ |
 | REG-ED-018 | Un estudiante dado de baja muestra el aviso y no permite guardar | unhappy | UI | P2 | ✅ |
 | REG-ED-019 | Registrar consumos en un día pasado | happy | UI | P1 | ✅ |
@@ -284,6 +281,18 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
 | PERF-CAR-001 | 30 usuarios a la vez: sin errores, p95 bajo 500 ms y memoria de la app bajo 100 MB | happy | API | P5 | ✅ |
+
+---
+
+## IDs retirados
+
+Casos que se quitaron por repetir lo que ya prueba otro. Sus IDs no se reutilizan:
+
+| Caso | Lo cubre |
+|------|----------|
+| REG-ED-005 | REG-ED-004 (guardar un producto en cero desde la UI) y REG-ED-010 (todo en cero saca al estudiante del resumen) |
+| REG-ED-016 | REG-ED-015, que ahora incluye 1000 (máximo 999) |
+| REG-LIS-002 | CAT-EST-006 (dar de baja lo saca del Registro de su sector) |
 
 ---
 
