@@ -3,11 +3,11 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 126 de 147 casos automatizados (86 %).
+**Cobertura:** 127 de 148 casos automatizados (86 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
-| AUTH | 27 | 25 | 0 | 2 | 0 |
+| AUTH | 28 | 26 | 0 | 2 | 0 |
 | REG | 38 | 33 | 0 | 5 | 0 |
 | INI | 10 | 10 | 0 | 0 | 0 |
 | PAG | 31 | 27 | 0 | 4 | 0 |
@@ -19,7 +19,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ACC | 1 | 0 | 1 | 0 | 0 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **147** | **126** | **1** | **20** | **0** |
+| **Total** | **148** | **127** | **1** | **20** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -76,6 +76,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | AUTH-SES-001 | Una cookie de sesión alterada lleva al login y se borra | unhappy | API | P3 | ✅ |
 | AUTH-SES-002 | Una sesión cerrada en otra pestaña pide login en el siguiente clic | unhappy | UI | P3 | ✅ |
 | AUTH-SES-003 | La sesión vence a las 24 horas (requiere manipular el reloj del navegador) | unhappy | UI | P5 | ⏳ |
+| AUTH-SES-004 | Iniciar sesión desde un navegador que ya trae la sesión de otro (por ejemplo, plantada) entrega una cookie nueva con los permisos del que entra; la anterior no los gana | unhappy | API | P3 | ✅ |
 
 ---
 
