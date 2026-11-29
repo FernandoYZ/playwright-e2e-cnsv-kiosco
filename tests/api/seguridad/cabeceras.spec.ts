@@ -56,4 +56,21 @@ test.describe("Seguridad › Cookies y cabeceras (API)", () => {
       });
     }
   });
+
+  // Pendiente hasta la release de cnsv-kiosco que limite las fechas a 2020–2100 (decisión del 2026-11-29).
+  test.fixme("[SEG-URL-002] un ?fecha= fuera de 2020–2100 se trata como inválido: se ignora al mostrar y se rechaza al guardar", { tag: "@pendiente" }, async ({
+    api,
+    student,
+  }) => {
+    const cashier = await api("cashier");
+    const today = await cashier.today(student.id);
+
+    for (const [n, fecha] of ["0000-01-01", "2019-12-31", "2101-01-01", "9999-12-31"].entries()) {
+      await test.step(`${n + 1}. Con «${fecha}»: el editor abre en la fecha de hoy y guardar se rechaza`, async () => {
+        const html = await cashier.html(`/consumos/${student.id}?fecha=${fecha}`);
+        expect(html.match(/name="fecha" value="([^"]+)"/)?.[1]).toBe(today);
+        expect((await cashier.post(`/consumos/${student.id}`, { fecha })).status()).toBe(400);
+      });
+    }
+  });
 });

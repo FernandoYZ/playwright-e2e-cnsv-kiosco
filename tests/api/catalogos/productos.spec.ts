@@ -41,4 +41,24 @@ test.describe("Catálogos › Productos (API)", () => {
       expect(await editor.findProductId(nombre)).not.toBeNull();
     });
   });
+
+  // Pendiente hasta la release de cnsv-kiosco que rechace nombres repetidos (decisión del 2026-11-29).
+  test.fixme("[CAT-PRO-006] un producto con el mismo nombre que otro activo se rechaza, sin distinguir mayúsculas ni espacios", { tag: "@pendiente" }, async ({
+    api,
+  }) => {
+    const editor = await api("editor");
+    const nombre = uniqueName("Repetido");
+
+    await test.step("1. Crear el producto a S/ 1.00", async () => {
+      await editor.createProduct(nombre, "1.00");
+    });
+    await test.step("2. Crear otro con el mismo nombre en minúsculas, con espacios y otro precio: se rechaza", async () => {
+      const response = await editor.post("/productos", { nombre: `  ${nombre.toLowerCase()}  `, precio_unitario: "2.00" });
+      expect(response.status()).toBe(400);
+    });
+    await test.step("3. Verificar: hay un solo producto con ese nombre", async () => {
+      const html = await editor.html("/productos");
+      expect(html.toLowerCase().split(`>${nombre.toLowerCase()}</p>`).length - 1).toBe(1);
+    });
+  });
 });

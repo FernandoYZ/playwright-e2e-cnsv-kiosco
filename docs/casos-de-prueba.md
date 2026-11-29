@@ -217,7 +217,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REP-COB-003 | Quien paga toda su deuda sale de la lista | happy | UI | P1 | ✅ |
 | REP-COB-004 | El mensaje para compartir incluye el nombre, el grado y el monto | happy | UI | P2 | ✅ |
 | REP-COB-005 | Un estudiante con saldo a favor no aparece | happy | UI | P1 | ✅ |
-| REP-COB-006 | Un estudiante dado de baja con deuda sigue en Cobranza marcado «Dado de baja» y su deuda suma en el «Total por cobrar» | unhappy | API | P1 | ⏳ |
+| REP-COB-006 | Un estudiante dado de baja con deuda sigue en Cobranza marcado «Dado de baja» y su deuda suma en el «Total por cobrar» | unhappy | UI | P1 | ⏳ |
 | REP-COB-007 | El «Total por cobrar» es la suma de las deudas de las tarjetas (un saldo a favor no le resta), «N con deuda» es su cantidad, y lo mismo al filtrar por grado | happy | UI | P1 | ✅ |
 
 ### Cierre del día · `/cierre`

@@ -165,6 +165,11 @@ export class KioskApi {
     return match ? Number(match[1]) : null;
   }
 
+  /** Cambia el nombre y el precio de un producto (formulario «Guardar Cambios»). */
+  async updateProduct(productId: number, name: string, price: string): Promise<APIResponse> {
+    return this.post(`/productos/${productId}`, { nombre: name, precio_unitario: price });
+  }
+
   /** Desactiva (false) o reactiva (true) un producto. */
   async setProductActive(productId: number, active: boolean): Promise<APIResponse> {
     return this.setActive("productos", productId, active);

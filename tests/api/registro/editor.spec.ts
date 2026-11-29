@@ -181,4 +181,34 @@ test.describe("Registro › Editor de consumos (API)", () => {
       expect((await cashier.quantities(student.id, today))[gelatina.name]).toBe(1);
     });
   });
+
+  // Pendiente hasta la release de cnsv-kiosco que conserve el precio de cada unidad (decisión del 2026-11-29).
+  test.fixme("[REG-ED-023] al editar una celda, las unidades ya registradas conservan su precio y solo las nuevas toman el vigente", { tag: "@pendiente" }, async ({
+    api,
+    student,
+  }) => {
+    const editor = await api("editor");
+    const cashier = await api("cashier");
+    const nombre = uniqueName("Precio");
+    const semana = "2026-10-12"; // lunes
+    const martes = "2026-10-13";
+    const subtotal = async () =>
+      (await editor.html(`/comprobante/${student.id}?fecha=${semana}`)).match(/Subtotal semana:<\/span><span[^>]*>(S\/ [\d.]+)</)?.[1];
+
+    await test.step("1. Registrar 2 unidades a S/ 2.00 (S/ 4.00, por API)", async () => {
+      const id = await editor.createProduct(nombre, "2.00");
+      await cashier.recordConsumption(student.id, martes, { [nombre]: 2 });
+      expect(await subtotal()).toBe("S/ 4.00");
+      expect((await editor.updateProduct(id, nombre, "3.00")).status()).toBe(303);
+    });
+    await test.step("2. Con el precio ya en S/ 3.00, verificar: lo registrado no cambia", async () => {
+      expect(await subtotal()).toBe("S/ 4.00");
+    });
+    await test.step("3. Subir la celda a 3 unidades", async () => {
+      await cashier.recordConsumption(student.id, martes, { [nombre]: 3 });
+    });
+    await test.step("4. Verificar: 2 × S/ 2.00 + 1 × S/ 3.00 = S/ 7.00, no 3 × S/ 3.00", async () => {
+      expect(await subtotal()).toBe("S/ 7.00");
+    });
+  });
 });

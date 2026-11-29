@@ -211,4 +211,22 @@ test.describe("Pagos › Gestión de pagos (API)", () => {
       expect(await editor.paymentCount(student.id, today)).toBe(1);
     });
   });
+
+  // Pendientes hasta la release de cnsv-kiosco que valide el formato del monto (decisión del 2026-11-29).
+  for (const { id, caso, monto } of [
+    { id: "PAG-GES-017", caso: "un monto con notación científica se rechaza sin registrar", monto: "1e3" },
+    { id: "PAG-GES-018", caso: "un monto con más de dos decimales se rechaza sin registrar", monto: "1.999" },
+  ]) {
+    test.fixme(`[${id}] ${caso}`, { tag: "@pendiente" }, async ({ api, student }) => {
+      const editor = await api("editor");
+      const { date } = await editor.paymentForm(student.id);
+
+      await test.step(`1. Registrar un abono de «${monto}»: se rechaza`, async () => {
+        expect((await editor.pay(student.id, monto)).status()).toBe(400);
+      });
+      await test.step("2. Verificar: no se registró ningún pago", async () => {
+        expect(await editor.paymentCount(student.id, date)).toBe(0);
+      });
+    });
+  }
 });

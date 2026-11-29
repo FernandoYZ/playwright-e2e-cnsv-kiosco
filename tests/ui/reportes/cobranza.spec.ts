@@ -161,4 +161,32 @@ test.describe("Reportes › Cobranza", () => {
       await expectTotalMatchesCards();
     });
   });
+
+  // Pendiente hasta la release de cnsv-kiosco que mantenga en Cobranza a los dados de baja (decisión del 2026-11-29).
+  test.fixme("[REP-COB-006] un estudiante dado de baja con deuda sigue en Cobranza, marcado «Dado de baja», y su deuda suma en el total", { tag: "@pendiente" }, async ({
+    page,
+    signIn,
+    api,
+    student,
+  }) => {
+    const cobranza = new CobranzaPage(page);
+    const cashier = await api("cashier");
+
+    await test.step("1. Registrar S/ 3.00 de consumo y dar de baja al estudiante (por API)", async () => {
+      await cashier.recordConsumption(student.id, await cashier.today(student.id), { [gelatina.name]: 2 });
+      expect((await (await api("editor")).setStudentActive(student.id, false)).status()).toBe(303);
+    });
+    await test.step("2. Abrir Cobranza como editor", async () => {
+      await signIn("editor");
+      await cobranza.goto();
+    });
+    await test.step("3. Verificar: sigue con su deuda y marcado «Dado de baja»", async () => {
+      await expect(cobranza.card(student.fullName)).toContainText("S/ 3.00");
+      await expect(cobranza.card(student.fullName)).toContainText("Dado de baja");
+    });
+    await test.step("4. Verificar: el «Total por cobrar» es la suma de las tarjetas, incluida la suya", async () => {
+      const sum = (await cobranza.cardAmountsInCents()).reduce((a, b) => a + b, 0);
+      expect(toCents(await cobranza.total.innerText())).toBe(sum);
+    });
+  });
 });

@@ -1,5 +1,6 @@
 import { expect, test } from "../../../src/fixtures";
 import { RegistroPage } from "../../../src/pages/RegistroPage";
+import { ResumenPage } from "../../../src/pages/ResumenPage";
 import { products } from "../../../src/data/catalog";
 import { uniqueSuffix } from "../../../src/data/unique";
 
@@ -117,6 +118,34 @@ test.describe("Registro › Lista del sector", () => {
       await registro.gradePill("").click();
       await expect(registro.student(primero.fullName)).toBeVisible();
       await expect(registro.student(segundo.fullName)).toBeVisible();
+    });
+  });
+
+  // Pendiente hasta la release de cnsv-kiosco que cambie las etiquetas (decisión del 2026-11-29).
+  test.fixme("[REG-LIS-007] la lista del sector cuenta «unidades» y el resumen del día «productos»", { tag: "@pendiente" }, async ({
+    page,
+    signIn,
+    api,
+    student,
+  }) => {
+    const registro = new RegistroPage(page);
+    const cashier = await api("cashier");
+    const date = await cashier.today(student.id);
+
+    await test.step("1. Registrar 2 gelatinas y 1 chaufa hoy (por API)", async () => {
+      await cashier.recordConsumption(student.id, date, { [gelatina.name]: 2, [chaufa.name]: 1 });
+    });
+    await test.step("2. Verificar: la lista del sector dice «3 unidades»", async () => {
+      await signIn("cashier");
+      await page.goto(`/registro/menor?fecha=${date}`);
+      await expect(registro.student(student.fullName)).toContainText("3 unidades");
+      await expect(registro.student(student.fullName)).not.toContainText("ítem(s)");
+    });
+    await test.step("3. Verificar: el resumen del día dice «2 productos»", async () => {
+      const resumen = new ResumenPage(page);
+      await resumen.goto("menor", date);
+      await expect(resumen.card(student.fullName)).toContainText("2 productos");
+      await expect(resumen.card(student.fullName)).not.toContainText("ítem(s)");
     });
   });
 });

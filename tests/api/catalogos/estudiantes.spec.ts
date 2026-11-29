@@ -50,4 +50,46 @@ test.describe("Catálogos › Estudiantes (API)", () => {
       });
     }
   });
+
+  // Pendiente hasta la release de cnsv-kiosco que limpie los nombres (decisión del 2026-11-29).
+  test.fixme("[CAT-EST-010] un nombre con saltos de línea o caracteres de control se rechaza; los espacios de los extremos se recortan", { tag: "@pendiente" }, async ({
+    api,
+  }) => {
+    const editor = await api("editor");
+    const apellidos = `E2E Limpio ${uniqueSuffix().toUpperCase()}`;
+
+    for (const [n, [caso, nombres]] of [
+      ["un salto de línea", "Ana\nMaría"],
+      ["un tabulador", "Ana\tMaría"],
+      ["un carácter de control", "Ana\u0007María"],
+    ].entries()) {
+      await test.step(`${n + 1}. Registrar un nombre con ${caso}: se rechaza`, async () => {
+        expect((await editor.post("/estudiantes", { nombres, apellidos, id_grado: 3 })).status()).toBe(400);
+      });
+    }
+    await test.step("4. Registrar «  Ana  » con espacios en los extremos: se acepta recortado", async () => {
+      expect((await editor.post("/estudiantes", { nombres: "  Ana  ", apellidos: `  ${apellidos}  `, id_grado: 3 })).status()).toBe(303);
+      expect(await editor.findStudentId("menor", apellidos, "Ana")).not.toBeNull();
+    });
+  });
+
+  // Pendiente hasta la release de cnsv-kiosco que rechace duplicados (decisión del 2026-11-29).
+  test.fixme("[CAT-EST-011] un estudiante con el mismo nombre y grado que otro se rechaza, sin distinguir mayúsculas ni espacios", { tag: "@pendiente" }, async ({
+    api,
+  }) => {
+    const editor = await api("editor");
+    const apellidos = `E2E Duplicado ${uniqueSuffix().toUpperCase()}`;
+
+    await test.step("1. Registrar al estudiante", async () => {
+      expect((await editor.post("/estudiantes", { nombres: "Ana", apellidos, id_grado: 3 })).status()).toBe(303);
+    });
+    await test.step("2. Registrarlo otra vez en minúsculas y con espacios: se rechaza", async () => {
+      const response = await editor.post("/estudiantes", { nombres: " ana ", apellidos: ` ${apellidos.toLowerCase()} `, id_grado: 3 });
+      expect(response.status()).toBe(400);
+    });
+    await test.step("3. Verificar: hay un solo estudiante con ese nombre", async () => {
+      const html = await editor.html("/estudiantes");
+      expect(html.toLowerCase().split(apellidos.toLowerCase()).length - 1).toBe(1);
+    });
+  });
 });
