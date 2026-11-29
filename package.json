@@ -9,7 +9,7 @@
     "test:perf": "playwright test --project perf --reporter=list",
     "test:smoke": "playwright test --grep @smoke",
     "test:ui": "playwright test --ui",
-    "test:headed": "playwright test --headed",
+    "test:headed": "playwright test --headed --grep-invert @perf",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit",
     "catalogo": "node scripts/catalogo-resumen.mjs",
