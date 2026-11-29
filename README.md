@@ -85,7 +85,8 @@ pnpm exec playwright test tests/ui/registro # una carpeta
 | `REP-COB` · `REP-CIE` | Reportes › Cobranza · Cierre del día |
 | `CAT-EST` · `CAT-PRO` | Catálogos › Estudiantes · Productos |
 | `SEG-XSS` · `SEG-COO` · `SEG-CAB` · `SEG-URL` | Seguridad › XSS · Cookies · Cabeceras · URLs hostiles |
-| `PWA-INS` · `ACC-AXE` · `VIS-MOV` | PWA y calidad (pendientes o por definir) |
+| `ACC-AXE` | Calidad › Accesibilidad (con `@axe-core/playwright`) |
+| `PWA-INS` · `VIS-MOV` | PWA y calidad visual (pendientes) |
 | `PERF-CAR` | Rendimiento › Carga |
 
 ## Ambientes

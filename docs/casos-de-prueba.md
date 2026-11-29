@@ -15,10 +15,10 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | CAT | 17 | 14 | 0 | 3 | 0 |
 | SEG | 6 | 5 | 0 | 1 | 0 |
 | PWA | 2 | 0 | 0 | 2 | 0 |
-| ACC | 1 | 0 | 0 | 1 | 0 |
+| ACC | 1 | 0 | 1 | 0 | 0 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **139** | **121** | **0** | **18** | **0** |
+| **Total** | **139** | **121** | **1** | **17** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -272,7 +272,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 |----|------|------|-------|-----------|--------|
 | PWA-INS-001 | El manifest y el service worker están disponibles (app instalable) | happy | API | P4 | ⏳ |
 | PWA-INS-002 | Los íconos de la app responden con imágenes PNG | happy | API | P4 | ⏳ |
-| ACC-AXE-001 | Login, Registro y editor sin violaciones de accesibilidad `serious` ni `critical` (con `@axe-core/playwright`) | happy | UI | P5 | ⏳ |
+| ACC-AXE-001 | Login, Registro y editor sin violaciones de accesibilidad `serious` ni `critical` (con `@axe-core/playwright`). Hoy falla el contraste de la paleta estilo iOS (`#007aff`, `#8e8e93`, `#99a1af`) | happy | UI | P5 | 🐞 |
 | VIS-MOV-001 | En celular ninguna pantalla tiene desplazamiento horizontal ni elementos cortados | happy | UI | P5 | ⏳ |
 
 ---
