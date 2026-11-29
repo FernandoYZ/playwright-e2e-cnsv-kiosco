@@ -88,9 +88,9 @@ pnpm exec playwright test tests/ui/registro # una carpeta
 | `SEG-XSS` · `SEG-COO` · `SEG-CAB` · `SEG-URL` | Seguridad › XSS · Cookies · Cabeceras · URLs hostiles |
 | `ACC-AXE` | Calidad › Accesibilidad (con `@axe-core/playwright`) |
 | `PWA-INS` · `VIS-MOV` | PWA (instalación, íconos, sin conexión) · Calidad › Celular (sin scroll horizontal) |
+| `PERF-CAR` | Rendimiento › Carga |
 
 La regresión visual de la nota de venta (`PAG-COM-008`) compara contra capturas de referencia en `tests/ui/pagos/comprobante.spec.ts-snapshots/`, una por proyecto y sistema operativo (`-win32`). Si el diseño cambia a propósito, se regeneran con `pnpm exec playwright test -g "PAG-COM-008" --update-snapshots` y se revisan antes de commitearlas.
-| `PERF-CAR` | Rendimiento › Carga |
 
 ## Ambientes
 

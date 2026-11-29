@@ -46,12 +46,18 @@ export class KioskApi {
   /** Abre una sesión con el usuario indicado. */
   static async signIn(baseURL: string, user: User): Promise<KioskApi> {
     const http = await request.newContext({ baseURL });
-    await http.get("/login"); // entrega la cookie CSRF
-    const api = new KioskApi(http);
-    const response = await api.post("/login", { usuario: user.username, password: user.password });
-    expect(response.status(), `login de ${user.username}`).toBe(303);
-    expect(response.headers().location, `login de ${user.username}`).not.toContain("/login");
-    return api;
+    try {
+      await http.get("/login"); // entrega la cookie CSRF
+      const api = new KioskApi(http);
+      const response = await api.post("/login", { usuario: user.username, password: user.password });
+      expect(response.status(), `login de ${user.username}`).toBe(303);
+      expect(response.headers().location, `login de ${user.username}`).not.toContain("/login");
+      return api;
+    } catch (error) {
+      // Si el login falla, nadie recibe el cliente para cerrarlo: se cierra aquí.
+      await http.dispose();
+      throw error;
+    }
   }
 
   /** Cliente sin sesión (ya cargó /login y tiene la cookie CSRF), con cabeceras opcionales. */
