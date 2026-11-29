@@ -3,7 +3,7 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 126 de 146 casos automatizados (86 %).
+**Cobertura:** 126 de 147 casos automatizados (86 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
@@ -13,13 +13,13 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | PAG | 31 | 27 | 0 | 4 | 0 |
 | REP | 11 | 10 | 0 | 1 | 0 |
 | CAT | 17 | 14 | 0 | 3 | 0 |
-| FLU | 1 | 1 | 0 | 0 | 0 |
+| FLU | 2 | 1 | 0 | 1 | 0 |
 | SEG | 6 | 5 | 0 | 1 | 0 |
 | PWA | 2 | 0 | 0 | 2 | 0 |
 | ACC | 1 | 0 | 1 | 0 | 0 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **146** | **126** | **1** | **19** | **0** |
+| **Total** | **147** | **126** | **1** | **20** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -265,6 +265,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
 | FLU-CON-001 | Un consumo que registra el cajero en el editor y un abono del editor cuadran en el resumen del día, la tabla semanal, Cobranza, la gestión de pagos y el comprobante | happy | UI | P1 | ✅ |
+| FLU-ZON-001 | «Hoy» es el día de Perú aunque el servidor esté en otra zona horaria: el editor abre en la fecha de Perú y el abono propone el lunes de esa semana (levanta una instancia extra con `TZ` hostil; solo local) | unhappy | API | P1 | ⏳ |
 
 ---
 
@@ -329,3 +330,4 @@ No queda ningún comportamiento por definir (📝). Estas decisiones, tomadas el
 | ACC-AXE-001 | — | Se agrega `@axe-core/playwright`; falla solo con violaciones `serious` o `critical` |
 | SEG-URL-002 | `?fecha=0000-01-01` y `9999-12-31` se aceptan | Se limita `?fecha=` a 2020–2100 |
 | REG-ED-027 · PAG-GES-021 | Se aceptan consumos y abonos con fecha futura; Cobranza ya los cuenta (deuda y «Último pago») mientras Pagos y el comprobante de la semana no | Se rechazan: consumos y abonos solo hasta hoy |
+| FLU-ZON-001 | «Hoy» sale de la zona horaria del servidor: en uno en UTC, de 19:00 a 24:00 de Perú todo se registra en el día siguiente | La app usa siempre `America/Lima` |

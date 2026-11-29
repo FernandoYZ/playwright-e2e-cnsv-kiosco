@@ -84,7 +84,7 @@ pnpm exec playwright test tests/ui/registro # una carpeta
 | `PAG-GES` · `PAG-COM` | Pagos › Gestión de pagos · Comprobante |
 | `REP-COB` · `REP-CIE` | Reportes › Cobranza · Cierre del día |
 | `CAT-EST` · `CAT-PRO` | Catálogos › Estudiantes · Productos |
-| `FLU-CON` | Flujos › Consumo de punta a punta (cajero y editor, todas las vistas) |
+| `FLU-CON` · `FLU-ZON` | Flujos › Consumo de punta a punta · Zona horaria |
 | `SEG-XSS` · `SEG-COO` · `SEG-CAB` · `SEG-URL` | Seguridad › XSS · Cookies · Cabeceras · URLs hostiles |
 | `ACC-AXE` | Calidad › Accesibilidad (con `@axe-core/playwright`) |
 | `PWA-INS` · `VIS-MOV` | PWA y calidad visual (pendientes) |
