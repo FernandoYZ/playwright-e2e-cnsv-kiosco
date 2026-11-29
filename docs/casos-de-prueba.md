@@ -3,11 +3,11 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 127 de 148 casos automatizados (86 %).
+**Cobertura:** 127 de 149 casos automatizados (85 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
-| AUTH | 28 | 26 | 0 | 2 | 0 |
+| AUTH | 29 | 26 | 0 | 3 | 0 |
 | REG | 38 | 33 | 0 | 5 | 0 |
 | INI | 10 | 10 | 0 | 0 | 0 |
 | PAG | 31 | 27 | 0 | 4 | 0 |
@@ -19,7 +19,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ACC | 1 | 0 | 1 | 0 | 0 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **148** | **127** | **1** | **20** | **0** |
+| **Total** | **149** | **127** | **1** | **21** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -54,6 +54,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | AUTH-OUT-003 | Después de cerrar sesión, el botón Atrás del navegador no muestra datos | unhappy | UI | P3 | ✅ |
 | AUTH-OUT-004 | `GET /logout` (un enlace o imagen en otro sitio) no cierra la sesión: `405` | unhappy | API | P3 | ✅ |
 | AUTH-OUT-005 | `POST /logout` sin token CSRF no cierra la sesión: `403` | unhappy | API | P3 | ✅ |
+| AUTH-OUT-006 | Una cookie de sesión copiada antes de cerrar sesión ya no sirve después: lleva al login | unhappy | API | P3 | ⏳ |
 
 ### Permisos
 
@@ -332,3 +333,4 @@ No queda ningún comportamiento por definir (📝). Estas decisiones, tomadas el
 | SEG-URL-002 | `?fecha=0000-01-01` y `9999-12-31` se aceptan | Se limita `?fecha=` a 2020–2100 |
 | REG-ED-027 · PAG-GES-021 | Se aceptan consumos y abonos con fecha futura; Cobranza ya los cuenta (deuda y «Último pago») mientras Pagos y el comprobante de la semana no | Se rechazan: consumos y abonos solo hasta hoy |
 | FLU-ZON-001 | «Hoy» sale de la zona horaria del servidor: en uno en UTC, de 19:00 a 24:00 de Perú todo se registra en el día siguiente | La app usa siempre `America/Lima` |
+| AUTH-OUT-006 | Cerrar sesión solo borra la cookie del navegador; una copia sigue valiendo hasta 24 h (la sesión no se guarda en el servidor) | Cerrar sesión invalida la cookie en el servidor |
