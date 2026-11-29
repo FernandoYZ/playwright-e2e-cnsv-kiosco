@@ -3,14 +3,14 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 121 de 139 casos automatizados (87 %).
+**Cobertura:** 124 de 142 casos automatizados (87 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
 | AUTH | 27 | 25 | 0 | 2 | 0 |
 | REG | 37 | 33 | 0 | 4 | 0 |
-| INI | 9 | 9 | 0 | 0 | 0 |
-| PAG | 28 | 25 | 0 | 3 | 0 |
+| INI | 10 | 10 | 0 | 0 | 0 |
+| PAG | 30 | 27 | 0 | 3 | 0 |
 | REP | 10 | 9 | 0 | 1 | 0 |
 | CAT | 17 | 14 | 0 | 3 | 0 |
 | SEG | 6 | 5 | 0 | 1 | 0 |
@@ -18,7 +18,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ACC | 1 | 0 | 1 | 0 | 0 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **139** | **121** | **1** | **17** | **0** |
+| **Total** | **142** | **124** | **1** | **17** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -154,6 +154,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | INI-SEM-007 | El domingo aparece solo si tiene consumos | happy | UI | P4 | ✅ |
 | INI-SEM-008 | En el celular cada celda muestra su día (el encabezado sale de la pantalla al bajar); en desktop no | happy | UI | P3 | ✅ |
 | INI-SEM-009 | El nombre de un producto no se parte a mitad de palabra en la celda del día («Salchipapa» en una sola línea) | happy | UI | P3 | ✅ |
+| INI-SEM-010 | Un saldo a favor se muestra «S/ 2.00 a favor» en verde, y la semana siguiente lo arrastra en «D Ante», nunca un monto negativo | happy | UI | P1 | ✅ |
 
 ---
 
@@ -182,6 +183,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | PAG-GES-017 | Un monto con notación científica (`1e3`) se rechaza sin registrar | unhappy | API | P1 | ⏳ |
 | PAG-GES-018 | Un monto con más de dos decimales (`1.999`) se rechaza sin registrar | unhappy | API | P1 | ⏳ |
 | PAG-GES-019 | Un monto inválido no gasta el formulario: corregido, se registra con el mismo token | unhappy | API | P1 | ✅ |
+| PAG-GES-020 | Pagar de más muestra el saldo actual «S/ 2.00 a favor» en verde, nunca un monto negativo | happy | UI | P1 | ✅ |
 
 ### Comprobante · `/comprobante/{id}`
 
@@ -196,6 +198,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | PAG-COM-007 | Los botones de compartir y copiar están disponibles | happy | UI | P4 | ✅ |
 | PAG-COM-008 | Regresión visual del comprobante (captura comparada con la referencia) | happy | UI | P5 | ⏳ |
 | PAG-COM-009 | Pagar de más muestra «Saldo a favor: S/ 2.00» en el comprobante y «Saldo a favor anterior: - S/ 2.00» la semana siguiente, nunca un monto negativo | unhappy | UI | P1 | ✅ |
+| PAG-COM-010 | Una semana que cruza de año nombra ambos años («28/Diciembre/2026-2/Enero/2027») y arrastra la deuda del año anterior | happy | UI | P1 | ✅ |
 ---
 
 ## Reportes

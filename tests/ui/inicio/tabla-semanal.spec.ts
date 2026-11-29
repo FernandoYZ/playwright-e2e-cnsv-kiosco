@@ -9,6 +9,33 @@ const SEMANA = "2026-10-19";
 const DIA = { lunes: "2026-10-19", martes: "2026-10-20", miercoles: "2026-10-21" };
 
 test.describe("Inicio › Tabla semanal", () => {
+  test("[INI-SEM-010] un saldo a favor se muestra «a favor» y la semana siguiente lo arrastra", async ({
+    page,
+    signIn,
+    api,
+    student,
+  }) => {
+    const tabla = new TablaSemanalPage(page);
+
+    await test.step("1. Registrar un abono de S/ 2.00 el miércoles 14/10, sin consumos (por API)", async () => {
+      await (await api("editor")).recordPayment(student.id, "2.00", { date: "2026-10-14" });
+    });
+    await test.step("2. Abrir la semana del lunes 12/10 en el grado del estudiante", async () => {
+      await signIn("editor");
+      await tabla.goto("2026-10-12", student.gradeId);
+    });
+    await test.step("3. Verificar: el total de la fila es «S/ 2.00 a favor», en verde", async () => {
+      expect((await tabla.readRow(student.fullName)).total).toMatch(/^S\/ 2\.00 a favor$/i);
+      await expect(tabla.row(student.fullName).getByRole("cell").last()).toHaveClass(/green/);
+    });
+    await test.step("4. Verificar: la semana siguiente (19/10) lo arrastra como deuda anterior a favor", async () => {
+      await tabla.goto(SEMANA, student.gradeId);
+      const row = await tabla.readRow(student.fullName);
+      expect(row.previousDebt).toMatch(/^S\/ 2\.00 a favor$/i);
+      expect(row.total).toMatch(/^S\/ 2\.00 a favor$/i);
+    });
+  });
+
   test("[INI-SEM-001] muestra los consumos de cada día en la fila del estudiante", async ({
     page,
     signIn,

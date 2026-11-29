@@ -5,6 +5,23 @@ import { products } from "../../../src/data/catalog";
 const { gelatina } = products;
 
 test.describe("Pagos › Gestión de pagos", () => {
+  test("[PAG-GES-020] pagar de más muestra el saldo actual «a favor», en verde", async ({ page, signIn, api, student }) => {
+    const pagos = new PagosPage(page);
+
+    await test.step("1. Registrar un abono de S/ 2.00 en una semana sin consumos (por API)", async () => {
+      await (await api("editor")).recordPayment(student.id, "2.00", { date: "2026-10-14" });
+    });
+    await test.step("2. Abrir la gestión de pagos de esa semana como editor", async () => {
+      await signIn("editor");
+      await pagos.goto(student.id, "2026-10-12");
+    });
+    await test.step("3. Verificar: el saldo actual dice «S/ 2.00 a favor», en verde y sin montos negativos", async () => {
+      await expect(pagos.currentBalance).toHaveText("S/ 2.00 a favor");
+      await expect(pagos.currentBalance).toHaveClass(/green/);
+      await expect(page.getByText("S/ -2.00")).toHaveCount(0);
+    });
+  });
+
   test("[PAG-GES-002] registrar un abono lo muestra en los pagos de la semana", async ({ page, signIn, student }) => {
     const pagos = new PagosPage(page);
 

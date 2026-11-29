@@ -142,6 +142,35 @@ test.describe("Pagos › Comprobante", () => {
     });
   });
 
+  test("[PAG-COM-010] una semana que cruza de año nombra ambos años y arrastra la deuda del año anterior", async ({
+    page,
+    signIn,
+    api,
+    student,
+  }) => {
+    const comprobante = new ComprobantePage(page);
+    const previousDebt = 2 * gelatina.price;
+    const subtotal = chaufa.price;
+
+    await test.step("1. Registrar 2 gelatinas el martes 22/12/2026 y 1 chaufa el sábado 02/01/2027 (por API)", async () => {
+      const cashier = await api("cashier");
+      await cashier.recordConsumption(student.id, "2026-12-22", { [gelatina.name]: 2 });
+      await cashier.recordConsumption(student.id, "2027-01-02", { [chaufa.name]: 1 });
+    });
+    await test.step("2. Abrir el comprobante de la semana del lunes 28/12/2026", async () => {
+      await signIn("editor");
+      await comprobante.goto(student.id, "2026-12-28");
+    });
+    await test.step("3. Verificar: el período nombra los dos años", async () => {
+      await expect(comprobante.period).toHaveText("28/Diciembre/2026-2/Enero/2027");
+    });
+    await test.step("4. Verificar: la deuda de 2026 pasa como deuda anterior y el consumo de 2027 suma en la semana", async () => {
+      await expect(comprobante.previousDebt).toHaveText(`S/ ${previousDebt.toFixed(2)}`);
+      await expect(comprobante.subtotal).toHaveText(`S/ ${subtotal.toFixed(2)}`);
+      await expect(comprobante.total).toHaveText(`S/ ${(previousDebt + subtotal).toFixed(2)}`);
+    });
+  });
+
   test("[PAG-COM-006] abierto desde Cobranza, «Volver» lleva a Cobranza", async ({ page, signIn, student }) => {
     const comprobante = new ComprobantePage(page);
 
