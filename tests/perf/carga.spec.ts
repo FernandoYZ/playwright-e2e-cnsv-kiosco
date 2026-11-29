@@ -16,7 +16,7 @@ const MEMORY_BUDGET_MB = 100;
 
 test.skip(!!process.env.BASE_URL, "la prueba de carga solo corre contra el ambiente local");
 
-type Sample = { route: string; ms: number; status: number };
+type Sample = { route: string; ms: number; status: number; expected: number };
 
 /** Memoria del proceso de la app en WSL: VmRSS (actual) y VmHWM (pico), en MB. */
 function appMemoryMb(): { rss: number; peak: number } {
@@ -42,10 +42,11 @@ function schoolDays(today: string, count: number): string[] {
   return days;
 }
 
-async function timed(samples: Sample[], route: string, request: () => Promise<{ status(): number }>) {
+/** Mide una petición; cualquier status distinto del esperado cuenta como error (rápido pero incorrecto sigue siendo un defecto). */
+async function timed(samples: Sample[], route: string, expected: number, request: () => Promise<{ status(): number }>) {
   const start = performance.now();
   const response = await request();
-  samples.push({ route, ms: performance.now() - start, status: response.status() });
+  samples.push({ route, ms: performance.now() - start, status: response.status(), expected });
 }
 
 test("[PERF-CAR-001] 30 usuarios a la vez: sin errores, p95 bajo presupuesto y memoria acotada", { tag: "@perf" }, async ({
@@ -84,17 +85,18 @@ test("[PERF-CAR-001] 30 usuarios a la vez: sin errores, p95 bajo presupuesto y m
     clients.map(async (client, vu) => {
       for (let it = 0; it < ITERATIONS; it++) {
         if (vu % 2 === 0) {
-          const student = students[(vu * ITERATIONS + it) % STUDENTS];
-          await timed(samples, "GET /registro/{sector}", () => client.http.get(`/registro/menor?fecha=${today}`));
-          await timed(samples, "GET /consumos/{id}", () => client.http.get(`/consumos/${student.id}?fecha=${today}&sector=menor`));
-          await timed(samples, "POST /consumos/{id}", () =>
+          // Cada cajero (vu/2: 0..14) toma un estudiante distinto por iteración, sin choques entre cajeros.
+          const student = students[(it * (VIRTUAL_USERS / 2) + vu / 2) % STUDENTS];
+          await timed(samples, "GET /registro/{sector}", 200, () => client.http.get(`/registro/menor?fecha=${today}`));
+          await timed(samples, "GET /consumos/{id}", 200, () => client.http.get(`/consumos/${student.id}?fecha=${today}&sector=menor`));
+          await timed(samples, "POST /consumos/{id}", 303, () =>
             client.saveConsumption(student.id, today, { [products.keke.name]: 1 + (it % 4) }),
           );
-          await timed(samples, "GET /resumen/{sector}", () => client.http.get(`/resumen/menor?fecha=${today}`));
+          await timed(samples, "GET /resumen/{sector}", 200, () => client.http.get(`/resumen/menor?fecha=${today}`));
         } else {
-          await timed(samples, "GET / (semana)", () => client.http.get(`/?fecha=${today}`));
-          await timed(samples, "GET /cobranza", () => client.http.get("/cobranza"));
-          await timed(samples, "GET /cierre", () => client.http.get(`/cierre?fecha=${today}`));
+          await timed(samples, "GET / (semana)", 200, () => client.http.get(`/?fecha=${today}`));
+          await timed(samples, "GET /cobranza", 200, () => client.http.get("/cobranza"));
+          await timed(samples, "GET /cierre", 200, () => client.http.get(`/cierre?fecha=${today}`));
         }
       }
     }),
@@ -115,7 +117,7 @@ test("[PERF-CAR-001] 30 usuarios a la vez: sin errores, p95 bajo presupuesto y m
       max_ms: Math.round(Math.max(...ms)),
     };
   });
-  const errors = samples.filter((s) => s.status >= 500 || (s.status >= 400 && s.status !== 404));
+  const errors = samples.filter((s) => s.status !== s.expected);
   const summary = {
     virtualUsers: VIRTUAL_USERS,
     requests: samples.length,

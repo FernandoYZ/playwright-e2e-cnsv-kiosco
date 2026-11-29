@@ -44,14 +44,20 @@ test.describe("Seguridad › Cookies y cabeceras (API)", () => {
 
   test("[SEG-URL-001] un ?fecha= hostil no rompe ninguna pantalla ni se refleja", async ({ api }) => {
     const editor = await api("editor");
-    const hostiles = ["%3Cscript%3Ealert(1)%3C%2Fscript%3E", "%27%20OR%201%3D1%20--", "%F0%9F%93%85", "2026-02-30"];
+    // Cada valor en la URL y el fragmento que delataría que se reflejó (ni crudo ni escapado: la app vuelve a hoy).
+    const hostiles = [
+      ["%3Cscript%3Ealert(1)%3C%2Fscript%3E", "alert(1)"],
+      ["%27%20OR%201%3D1%20--", "OR 1=1"],
+      ["%F0%9F%93%85", "📅"],
+      ["2026-02-30", "2026-02-30"],
+    ];
 
     for (const [n, ruta] of ["/", "/registro/menor", "/resumen/menor", "/cierre"].entries()) {
       await test.step(`${n + 1}. ${ruta} con cada valor hostil: 200 y sin reflejarlo`, async () => {
-        for (const valor of hostiles) {
+        for (const [valor, rastro] of hostiles) {
           const response = await editor.http.get(`${ruta}?fecha=${valor}`);
           expect(response.status(), `${ruta}?fecha=${valor}`).toBe(200);
-          expect(await response.text(), `${ruta}?fecha=${valor}`).not.toContain("<script>alert(1)");
+          expect(await response.text(), `${ruta}?fecha=${valor}`).not.toContain(rastro);
         }
       });
     }

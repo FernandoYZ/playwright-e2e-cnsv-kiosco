@@ -18,7 +18,8 @@ async function seriousViolations(page: Page): Promise<string[]> {
 }
 
 test.describe("Calidad › Accesibilidad", () => {
-  // Bug conocido: test.fail() espera que falle; Playwright avisa cuando la app lo corrija.
+  // Bug conocido: pasa mientras las únicas violaciones graves sean de contraste, y falla en cuanto
+  // aparezca otra (regresión) o el contraste se corrija (aviso para quitar @bug y exigir cero).
   test(
     "[ACC-AXE-001] login, registro y editor sin violaciones de accesibilidad graves",
     {
@@ -30,7 +31,6 @@ test.describe("Calidad › Accesibilidad", () => {
       },
     },
     async ({ page, loginPage, signIn, student }) => {
-      test.fail();
       const found: Record<string, string[]> = {};
 
       await test.step("1. Analizar el login", async () => {
@@ -48,8 +48,12 @@ test.describe("Calidad › Accesibilidad", () => {
         await expect(editor.heading(student.fullName)).toBeVisible();
         found["/consumos/{id}"] = await seriousViolations(page);
       });
-      await test.step("4. Verificar: ninguna página tiene violaciones graves", async () => {
-        expect(found).toEqual({ "/login": [], "/registro": [], "/consumos/{id}": [] });
+      const all = Object.values(found).flat();
+      await test.step("4. Verificar: ninguna página tiene violaciones graves salvo el contraste conocido", async () => {
+        expect(all.filter((v) => !v.startsWith("color-contrast ")), JSON.stringify(found, null, 2)).toEqual([]);
+      });
+      await test.step("5. Verificar: el bug de contraste sigue presente (si falla, se corrigió: quitar @bug)", async () => {
+        expect(all.length, "violaciones de contraste").toBeGreaterThan(0);
       });
     },
   );

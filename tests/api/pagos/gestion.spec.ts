@@ -16,7 +16,10 @@ test.describe("Pagos › Gestión de pagos (API)", () => {
       const responses = await Promise.all(
         Array.from({ length: 10 }, () => editor.pay(student.id, "7.50", { token, date })),
       );
-      for (const response of responses) expect(response.status()).toBeLessThan(500);
+      expect(responses.map((r) => r.status())).toEqual(Array(10).fill(303));
+      const outcomes = responses.map((r) => new URL(r.headers().location, "http://x").searchParams.get("ok"));
+      expect(outcomes.filter((ok) => ok === "pago"), "una sola confirmación de pago").toHaveLength(1);
+      expect(outcomes.filter((ok) => ok === "pago-duplicado"), "las otras 9 se avisan como duplicado").toHaveLength(9);
     });
     await test.step("2. Verificar: la semana tiene un solo pago", async () => {
       expect(await editor.paymentCount(student.id, date)).toBe(1);
