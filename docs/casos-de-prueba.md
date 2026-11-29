@@ -3,7 +3,7 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 124 de 142 casos automatizados (87 %).
+**Cobertura:** 125 de 143 casos automatizados (87 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
@@ -13,12 +13,13 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | PAG | 30 | 27 | 0 | 3 | 0 |
 | REP | 10 | 9 | 0 | 1 | 0 |
 | CAT | 17 | 14 | 0 | 3 | 0 |
+| FLU | 1 | 1 | 0 | 0 | 0 |
 | SEG | 6 | 5 | 0 | 1 | 0 |
 | PWA | 2 | 0 | 0 | 2 | 0 |
 | ACC | 1 | 0 | 1 | 0 | 0 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **142** | **124** | **1** | **17** | **0** |
+| **Total** | **143** | **125** | **1** | **17** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -253,6 +254,14 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | CAT-PRO-004 | Dar de baja un producto ya no permite venderlo (sin «Agregar») y conserva los consumos ya registrados | happy | UI | P2 | ✅ |
 | CAT-PRO-005 | Reactivarlo lo devuelve al editor | happy | UI | P2 | ✅ |
 | CAT-PRO-006 | Un producto con el mismo nombre que otro activo (sin distinguir mayúsculas ni espacios) se rechaza | unhappy | API | P2 | ⏳ |
+
+---
+
+## Flujos (transversal)
+
+| ID | Caso | Tipo | Nivel | Prioridad | Estado |
+|----|------|------|-------|-----------|--------|
+| FLU-CON-001 | Un consumo que registra el cajero en el editor y un abono del editor cuadran en el resumen del día, la tabla semanal, Cobranza, la gestión de pagos y el comprobante | happy | UI | P1 | ✅ |
 
 ---
 
