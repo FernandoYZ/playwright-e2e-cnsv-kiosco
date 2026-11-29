@@ -3,22 +3,22 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 121 de 138 casos automatizados (88 %).
+**Cobertura:** 121 de 139 casos automatizados (87 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
 | AUTH | 27 | 25 | 0 | 2 | 0 |
-| REG | 37 | 33 | 0 | 2 | 2 |
+| REG | 37 | 33 | 0 | 4 | 0 |
 | INI | 9 | 9 | 0 | 0 | 0 |
-| PAG | 28 | 25 | 0 | 1 | 2 |
-| REP | 10 | 9 | 0 | 0 | 1 |
-| CAT | 17 | 14 | 0 | 0 | 3 |
-| SEG | 5 | 5 | 0 | 0 | 0 |
+| PAG | 28 | 25 | 0 | 3 | 0 |
+| REP | 10 | 9 | 0 | 1 | 0 |
+| CAT | 17 | 14 | 0 | 3 | 0 |
+| SEG | 6 | 5 | 0 | 1 | 0 |
 | PWA | 2 | 0 | 0 | 2 | 0 |
-| ACC | 1 | 0 | 0 | 0 | 1 |
+| ACC | 1 | 0 | 0 | 1 | 0 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **138** | **121** | **0** | **8** | **9** |
+| **Total** | **139** | **121** | **0** | **18** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -96,7 +96,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG-LIS-004 | Cada estudiante muestra las unidades registradas en el día («3 ítem(s)» por 2 gelatinas y 1 chaufa) | happy | UI | P2 | ✅ |
 | REG-LIS-005 | El selector de día cambia la fecha de trabajo | happy | UI | P4 | ✅ |
 | REG-LIS-006 | Un sector inexistente responde `404` | unhappy | API | P4 | ✅ |
-| REG-LIS-007 | «ítem(s)» significa unidades en la lista del sector y productos distintos en el resumen del día (3 vs. 2 para el mismo estudiante) | unhappy | UI | P4 | 📝 |
+| REG-LIS-007 | La lista del sector muestra «N unidades» y el resumen del día «N productos» (3 unidades y 2 productos para el mismo estudiante) | happy | UI | P4 | ⏳ |
 | REG-LIS-008 | Los filtros por grado del sector muestran solo ese grado | happy | UI | P4 | ✅ |
 
 ### Editor de consumos · `/consumos/{id}`
@@ -123,7 +123,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG-ED-020 | «Cancelar y Volver» no guarda los cambios | unhappy | UI | P2 | ✅ |
 | REG-ED-021 | Doble clic en «Guardar Cambios» guarda una sola vez | unhappy | UI | P1 | ✅ |
 | REG-ED-022 | El editor de un estudiante inexistente responde `404` | unhappy | API | P4 | ✅ |
-| REG-ED-023 | Si el precio de un producto cambió, al editar la celda se reprecian todas sus unidades (comportamiento heredado de Go) | unhappy | API | P1 | 📝 |
+| REG-ED-023 | Si el precio de un producto cambió, al editar la celda las unidades ya registradas conservan su precio y solo las nuevas toman el vigente | unhappy | API | P1 | ⏳ |
 | REG-ED-024 | Un consumo del domingo hace aparecer el domingo en la tabla semanal | happy | UI | P2 | ✅ |
 | REG-ED-025 | Lo consumido de un producto dado de baja aparece en «Histórico» y se puede reducir, con su precio de venta | happy | UI | P1 | ⏳ |
 | REG-ED-026 | Lo consumido de un producto dado de baja no se puede aumentar (ni saltándose la interfaz) | unhappy | API | P1 | ⏳ |
@@ -179,8 +179,8 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | PAG-GES-014 | Doble clic en «Registrar Abono» registra un solo pago | unhappy | UI | P1 | ✅ |
 | PAG-GES-015 | Eliminar un pago que ya no existe no rompe la pantalla | unhappy | API | P2 | ✅ |
 | PAG-GES-016 | Dos editores eliminando el mismo pago a la vez no producen errores | unhappy | API | P2 | ✅ |
-| PAG-GES-017 | Un monto con notación científica (`1e3`) hoy se acepta como 1000 | unhappy | API | P1 | 📝 |
-| PAG-GES-018 | Un monto con más de dos decimales (`1.999`) hoy se redondea a 2.00 en lugar de rechazarse | unhappy | API | P1 | 📝 |
+| PAG-GES-017 | Un monto con notación científica (`1e3`) se rechaza sin registrar | unhappy | API | P1 | ⏳ |
+| PAG-GES-018 | Un monto con más de dos decimales (`1.999`) se rechaza sin registrar | unhappy | API | P1 | ⏳ |
 | PAG-GES-019 | Un monto inválido no gasta el formulario: corregido, se registra con el mismo token | unhappy | API | P1 | ✅ |
 
 ### Comprobante · `/comprobante/{id}`
@@ -209,7 +209,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REP-COB-003 | Quien paga toda su deuda sale de la lista | happy | UI | P1 | ✅ |
 | REP-COB-004 | El mensaje para compartir incluye el nombre, el grado y el monto | happy | UI | P2 | ✅ |
 | REP-COB-005 | Un estudiante con saldo a favor no aparece | happy | UI | P1 | ✅ |
-| REP-COB-006 | Un estudiante dado de baja con deuda desaparece de Cobranza y del «Total por cobrar» (la deuda sigue en su comprobante) | unhappy | API | P1 | 📝 |
+| REP-COB-006 | Un estudiante dado de baja con deuda sigue en Cobranza marcado «Dado de baja» y su deuda suma en el «Total por cobrar» | unhappy | API | P1 | ⏳ |
 
 ### Cierre del día · `/cierre`
 
@@ -237,8 +237,8 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | CAT-EST-007 | Reactivarlo lo devuelve al Registro | happy | UI | P2 | ✅ |
 | CAT-EST-008 | Un grado inexistente se rechaza | unhappy | API | P2 | ✅ |
 | CAT-EST-009 | Dar de baja a un estudiante mientras un cajero le registra consumos no produce errores | unhappy | API | P2 | ✅ |
-| CAT-EST-010 | Saltos de línea o caracteres de control en el nombre hoy se aceptan | unhappy | API | P2 | 📝 |
-| CAT-EST-011 | Se puede registrar dos veces el mismo estudiante (mismo nombre y grado): el Registro muestra dos filas idénticas | unhappy | API | P2 | 📝 |
+| CAT-EST-010 | Un nombre con saltos de línea o caracteres de control se rechaza; los espacios de los extremos se recortan | unhappy | API | P2 | ⏳ |
+| CAT-EST-011 | Un estudiante con el mismo nombre y grado que otro (sin distinguir mayúsculas ni espacios) se rechaza | unhappy | API | P2 | ⏳ |
 
 ### Productos · `/productos`
 
@@ -249,7 +249,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | CAT-PRO-003 | El nombre es obligatorio y admite hasta 100 caracteres | unhappy | API | P2 | ✅ |
 | CAT-PRO-004 | Dar de baja un producto ya no permite venderlo (sin «Agregar») y conserva los consumos ya registrados | happy | UI | P2 | ✅ |
 | CAT-PRO-005 | Reactivarlo lo devuelve al editor | happy | UI | P2 | ✅ |
-| CAT-PRO-006 | Se pueden crear dos productos con el mismo nombre y distinto precio: el editor los muestra iguales | unhappy | API | P2 | 📝 |
+| CAT-PRO-006 | Un producto con el mismo nombre que otro activo (sin distinguir mayúsculas ni espacios) se rechaza | unhappy | API | P2 | ⏳ |
 
 ---
 
@@ -262,6 +262,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | SEG-COO-001 | La cookie de sesión es `HttpOnly` y `SameSite=Lax` | happy | API | P3 | ✅ |
 | SEG-CAB-001 | Las páginas se sirven con `Cache-Control: no-store` y los estáticos versionados con caché larga | happy | API | P3 | ✅ |
 | SEG-URL-001 | Un `?fecha=` hostil (`<script>`, inyección SQL, emoji) no rompe ninguna pantalla ni se refleja | unhappy | API | P3 | ✅ |
+| SEG-URL-002 | Un `?fecha=` fuera de 2020–2100 (`0000-01-01`, `9999-12-31`) se rechaza | unhappy | API | P3 | ⏳ |
 
 ---
 
@@ -271,7 +272,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 |----|------|------|-------|-----------|--------|
 | PWA-INS-001 | El manifest y el service worker están disponibles (app instalable) | happy | API | P4 | ⏳ |
 | PWA-INS-002 | Los íconos de la app responden con imágenes PNG | happy | API | P4 | ⏳ |
-| ACC-AXE-001 | Login, Registro y editor sin violaciones graves de accesibilidad (requiere `@axe-core/playwright`) | happy | UI | P5 | 📝 |
+| ACC-AXE-001 | Login, Registro y editor sin violaciones de accesibilidad `serious` ni `critical` (con `@axe-core/playwright`) | happy | UI | P5 | ⏳ |
 | VIS-MOV-001 | En celular ninguna pantalla tiene desplazamiento horizontal ni elementos cortados | happy | UI | P5 | ⏳ |
 
 ---
@@ -296,19 +297,19 @@ Casos que se quitaron por repetir lo que ya prueba otro. Sus IDs no se reutiliza
 
 ---
 
-## Decisiones pendientes (📝)
+## Decisiones de comportamiento
 
-Comportamientos actuales que nadie definió. Hasta que se decida, no hay test que los fije:
+No queda ningún comportamiento por definir (📝). Estas decisiones, tomadas el 2026-11-29, convirtieron casos 📝 en ⏳: la app todavía hace lo de «Antes» y sus tests esperan la release que implemente la decisión.
 
-| Caso | Hoy | A decidir |
-|------|-----|-----------|
-| REG-ED-023 | Editar una celda reprecia todas sus unidades al precio vigente | ¿Respetar el precio de cada unidad registrada? |
-| PAG-GES-017 | `1e3` se acepta como 1000 | ¿Rechazar la notación científica? |
-| PAG-GES-018 | `1.999` se redondea a 2.00 | ¿Rechazar más de dos decimales? |
-| CAT-EST-010 | Se aceptan saltos de línea y caracteres de control en nombres | ¿Rechazarlos? |
-| REP-COB-006 | Dar de baja a un estudiante con deuda la saca de Cobranza y del «Total por cobrar»: la deuda existe pero nadie la ve | ¿Mostrar a los deudores dados de baja (marcados) o impedir la baja con deuda pendiente? |
-| CAT-EST-011 | Un estudiante se puede registrar dos veces con el mismo nombre y grado: el cajero no sabe a cuál registrarle el consumo | ¿Rechazar el duplicado exacto o avisar antes de guardar? |
-| CAT-PRO-006 | Dos productos con el mismo nombre y distinto precio se ven iguales en el editor | ¿Rechazar nombres de producto repetidos? |
-| REG-LIS-007 | «3 ítem(s)» en la lista del sector (unidades) y «2 ítem(s)» en el resumen (productos) para el mismo estudiante | ¿Unificar el criterio o cambiar las etiquetas («3 unidades» / «2 productos»)? |
-| ACC-AXE-001 | — | ¿Agregar la dependencia `@axe-core/playwright`? |
-| (fechas) | `?fecha=0000-01-01` y `9999-12-31` se aceptan | ¿Limitar el rango de años (por ejemplo, 2020–2100)? |
+| Caso | Antes | Decisión |
+|------|-------|----------|
+| REG-ED-023 | Editar una celda reprecia todas sus unidades al precio vigente | Cada unidad conserva el precio con que se registró; solo las nuevas toman el vigente |
+| PAG-GES-017 | `1e3` se acepta como 1000 | Se rechaza la notación científica |
+| PAG-GES-018 | `1.999` se redondea a 2.00 | Se rechazan más de dos decimales |
+| CAT-EST-010 | Se aceptan saltos de línea y caracteres de control en nombres | Se rechazan; los espacios de los extremos se recortan |
+| REP-COB-006 | Dar de baja a un estudiante con deuda la saca de Cobranza y del «Total por cobrar» | Sigue en Cobranza marcado «Dado de baja» y su deuda suma en el total |
+| CAT-EST-011 | Un estudiante se puede registrar dos veces con el mismo nombre y grado | Se rechaza el duplicado (sin distinguir mayúsculas ni espacios) |
+| CAT-PRO-006 | Dos productos con el mismo nombre y distinto precio se ven iguales en el editor | Se rechaza el nombre repetido entre productos activos |
+| REG-LIS-007 | «3 ítem(s)» en la lista del sector (unidades) y «2 ítem(s)» en el resumen (productos) | Se mantienen los criterios y cambian las etiquetas: «3 unidades» / «2 productos» |
+| ACC-AXE-001 | — | Se agrega `@axe-core/playwright`; falla solo con violaciones `serious` o `critical` |
+| SEG-URL-002 | `?fecha=0000-01-01` y `9999-12-31` se aceptan | Se limita `?fecha=` a 2020–2100 |
