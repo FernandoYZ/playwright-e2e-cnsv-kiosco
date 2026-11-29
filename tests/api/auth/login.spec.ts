@@ -68,4 +68,24 @@ test.describe("Auth › Login (API)", () => {
       await Promise.all(clients.map((client) => client.dispose()));
     }
   });
+
+  // Pendiente de un prerrequisito externo: un usuario de prueba cuya clave tenga `%`, `&`, `=` y `"`,
+  // configurado con E2E_SPECIAL_USER y E2E_SPECIAL_PASSWORD (la suite no puede crear usuarios).
+  test.fixme("[AUTH-LOG-009] una clave con caracteres especiales (%, &, =, \") funciona", { tag: "@pendiente" }, async ({
+    baseURL,
+  }) => {
+    const user = { username: process.env.E2E_SPECIAL_USER ?? "", password: process.env.E2E_SPECIAL_PASSWORD ?? "" };
+    expect(user.password, "la clave debe tener %, &, = y \"").toMatch(/^(?=.*%)(?=.*&)(?=.*=)(?=.*")/);
+
+    const client = await test.step("1. Iniciar sesión con esa clave (signIn exige 303)", async () =>
+      KioskApi.signIn(baseURL!, user),
+    );
+    try {
+      await test.step("2. Verificar: la sesión abre Inicio", async () => {
+        expect((await client.http.get("/", { maxRedirects: 0 })).status()).toBe(200);
+      });
+    } finally {
+      await client.dispose();
+    }
+  });
 });

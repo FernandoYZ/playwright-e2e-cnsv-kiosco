@@ -42,7 +42,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | AUTH-LOG-006 | El usuario con espacios alrededor inicia sesión igual | happy | UI | P4 | ✅ |
 | AUTH-LOG-007 | Usuario o clave vacíos: el formulario no se envía | unhappy | UI | P4 | ✅ |
 | AUTH-LOG-008 | Cinco intentos fallidos bloquean el login 15 minutos aunque la clave sea correcta (con una IP propia vía `X-Forwarded-For` para no bloquear al resto de la suite) | unhappy | API | P3 | ✅ |
-| AUTH-LOG-009 | Una clave con caracteres especiales (`%`, `&`, `=`, `"`) funciona | happy | API | P3 | ⏳ |
+| AUTH-LOG-009 | Una clave con caracteres especiales (`%`, `&`, `=`, `"`) funciona (requiere un usuario con esa clave: `E2E_SPECIAL_USER` / `E2E_SPECIAL_PASSWORD`) | happy | API | P3 | ⏳ |
 | AUTH-LOG-010 | Un login sin token CSRF muestra el aviso de seguridad y no abre sesión | unhappy | API | P3 | ✅ |
 
 ### Cerrar sesión
@@ -76,7 +76,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 |----|------|------|-------|-----------|--------|
 | AUTH-SES-001 | Una cookie de sesión alterada lleva al login y se borra | unhappy | API | P3 | ✅ |
 | AUTH-SES-002 | Una sesión cerrada en otra pestaña pide login en el siguiente clic | unhappy | UI | P3 | ✅ |
-| AUTH-SES-003 | La sesión vence a las 24 horas (requiere manipular el reloj del navegador) | unhappy | UI | P5 | ⏳ |
+| AUTH-SES-003 | La sesión vence a las 24 horas (requiere adelantar el reloj del servidor con libfaketime) | unhappy | API | P5 | ⏳ |
 | AUTH-SES-004 | Iniciar sesión desde un navegador que ya trae la sesión de otro (por ejemplo, plantada) entrega una cookie nueva con los permisos del que entra; la anterior no los gana | unhappy | API | P3 | ✅ |
 
 ---
