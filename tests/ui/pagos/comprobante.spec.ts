@@ -171,6 +171,22 @@ test.describe("Pagos › Comprobante", () => {
     });
   });
 
+  test("[PAG-COM-008] la nota de venta se ve igual que la referencia aprobada", async ({ page, signIn, api, student }) => {
+    const comprobante = new ComprobantePage(page);
+
+    await test.step("1. Registrar consumos y abonos en la semana anterior y en esta (por API)", async () => {
+      await arrangeWeek(await api("cashier"), await api("editor"), student);
+    });
+    await test.step("2. Abrir el comprobante de la semana como editor", async () => {
+      await signIn("editor");
+      await comprobante.goto(student.id, SEMANA);
+      await expect(comprobante.total).toHaveText("S/ 9.00");
+    });
+    await test.step("3. Verificar: la nota de venta coincide con la captura de referencia (sin la fila del cliente: el nombre es único por test y su ancho varía)", async () => {
+      await expect(comprobante.receipt).toHaveScreenshot("nota-de-venta.png", { mask: [comprobante.clientRow] });
+    });
+  });
+
   test("[PAG-COM-006] abierto desde Cobranza, «Volver» lleva a Cobranza", async ({ page, signIn, student }) => {
     const comprobante = new ComprobantePage(page);
 

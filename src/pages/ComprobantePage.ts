@@ -12,6 +12,10 @@ export class ComprobantePage {
   readonly noConsumption: Locator;
   readonly backLink: Locator;
   readonly copyButton: Locator;
+  /** El recuadro de la nota de venta: es la imagen que se comparte con la familia. */
+  readonly receipt: Locator;
+  /** Fila «Cliente» completa (etiqueta y nombre), de ancho fijo. */
+  readonly clientRow: Locator;
 
   constructor(private readonly page: Page) {
     this.subtotal = this.valueOf("Subtotal semana:");
@@ -25,6 +29,8 @@ export class ComprobantePage {
     // El primer enlace de la página es el de volver.
     this.backLink = page.getByRole("link").first();
     this.copyButton = page.getByRole("button", { name: /Copiar/ });
+    this.receipt = page.locator("#comprobante");
+    this.clientRow = page.getByText("Cliente:", { exact: true }).locator("xpath=..");
   }
 
   /** Importe o texto que acompaña a una etiqueta del comprobante. */
