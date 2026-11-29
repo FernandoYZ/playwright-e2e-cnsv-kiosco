@@ -1,8 +1,8 @@
 import { expect, test } from "../../../src/fixtures";
 import { products } from "../../../src/data/catalog";
-import { CobranzaPage } from "../../../src/pages/CobranzaPage";
+import { CobranzaPage, toCents } from "../../../src/pages/CobranzaPage";
 
-const { gelatina } = products;
+const { gelatina, chaufa } = products;
 
 test.describe("Reportes › Cobranza", () => {
   test("[REP-COB-001] solo aparecen los estudiantes con deuda", async ({ page, signIn, api, student, newStudent }) => {
@@ -117,6 +117,48 @@ test.describe("Reportes › Cobranza", () => {
       await cobranza.goto();
       await expect(cobranza.heading).toBeVisible();
       await expect(cobranza.card(student.fullName)).toHaveCount(0);
+    });
+  });
+  test("[REP-COB-007] el «Total por cobrar» es la suma de las deudas listadas, también filtrando por grado", async ({
+    page,
+    signIn,
+    api,
+    newStudent,
+  }) => {
+    const cobranza = new CobranzaPage(page);
+    const cashier = await api("cashier");
+    const editor = await api("editor");
+    const [deudor, otroDeudor, aFavor] = [await newStudent(4), await newStudent(4), await newStudent(4)];
+
+    await test.step("1. Dos deudores (S/ 3.00 y S/ 3.50) y uno con S/ 5.00 a favor en el mismo grado (por API)", async () => {
+      const today = await cashier.today(deudor.id);
+      await cashier.recordConsumption(deudor.id, today, { [gelatina.name]: 2 });
+      await cashier.recordConsumption(otroDeudor.id, today, { [chaufa.name]: 1 });
+      await editor.recordPayment(aFavor.id, "5.00");
+    });
+
+    // Cada lectura sale de una sola carga de la página: aunque otros tests escriban en
+    // paralelo, el total y las tarjetas son la misma foto del servidor.
+    const expectTotalMatchesCards = async () => {
+      const amounts = await cobranza.cardAmountsInCents();
+      expect(amounts.length).toBeGreaterThan(0);
+      await expect(cobranza.debtorsBadge).toHaveText(`${amounts.length} con deuda`);
+      const sum = amounts.reduce((a, b) => a + b, 0);
+      expect(toCents(await cobranza.total.innerText())).toBe(sum);
+    };
+
+    await test.step("2. Verificar: con «Todos», el total es la suma de las tarjetas y el contador, su cantidad", async () => {
+      await signIn("editor");
+      await cobranza.goto();
+      await expect(cobranza.card(deudor.fullName)).toContainText("S/ 3.00");
+      await expect(cobranza.card(aFavor.fullName)).toHaveCount(0);
+      await expectTotalMatchesCards();
+    });
+    await test.step("3. Verificar: filtrando por el grado, el total suma solo las tarjetas de ese grado", async () => {
+      await cobranza.goto(deudor.gradeId);
+      await expect(cobranza.card(otroDeudor.fullName)).toContainText(`S/ ${chaufa.price.toFixed(2)}`);
+      await expect(cobranza.cards.filter({ hasNotText: "2do Secundaria" })).toHaveCount(0);
+      await expectTotalMatchesCards();
     });
   });
 });

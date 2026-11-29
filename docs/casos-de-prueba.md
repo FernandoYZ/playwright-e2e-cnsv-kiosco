@@ -3,7 +3,7 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 125 de 143 casos automatizados (87 %).
+**Cobertura:** 126 de 144 casos automatizados (88 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
@@ -11,7 +11,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG | 37 | 33 | 0 | 4 | 0 |
 | INI | 10 | 10 | 0 | 0 | 0 |
 | PAG | 30 | 27 | 0 | 3 | 0 |
-| REP | 10 | 9 | 0 | 1 | 0 |
+| REP | 11 | 10 | 0 | 1 | 0 |
 | CAT | 17 | 14 | 0 | 3 | 0 |
 | FLU | 1 | 1 | 0 | 0 | 0 |
 | SEG | 6 | 5 | 0 | 1 | 0 |
@@ -19,7 +19,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ACC | 1 | 0 | 1 | 0 | 0 |
 | VIS | 1 | 0 | 0 | 1 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **143** | **125** | **1** | **17** | **0** |
+| **Total** | **144** | **126** | **1** | **17** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -214,6 +214,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REP-COB-004 | El mensaje para compartir incluye el nombre, el grado y el monto | happy | UI | P2 | ✅ |
 | REP-COB-005 | Un estudiante con saldo a favor no aparece | happy | UI | P1 | ✅ |
 | REP-COB-006 | Un estudiante dado de baja con deuda sigue en Cobranza marcado «Dado de baja» y su deuda suma en el «Total por cobrar» | unhappy | API | P1 | ⏳ |
+| REP-COB-007 | El «Total por cobrar» es la suma de las deudas de las tarjetas (un saldo a favor no le resta), «N con deuda» es su cantidad, y lo mismo al filtrar por grado | happy | UI | P1 | ✅ |
 
 ### Cierre del día · `/cierre`
 
