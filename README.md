@@ -66,7 +66,7 @@ pnpm report         # abre el reporte HTML
 
 ### Casos por módulo, página e ID
 
-El plan completo está en [`docs/casos-de-prueba.md`](docs/casos-de-prueba.md): todos los casos por módulo y página, con su tipo (*happy*/*unhappy*), nivel, prioridad y estado (automatizado, pendiente, bug conocido o por definir), y un resumen de cobertura. `pnpm catalogo` recalcula ese resumen; `pnpm catalogo:check` falla si el catálogo y la suite no coinciden (un caso marcado como automatizado sin test, un test sin fila, o un test `@pendiente` cuya fila no esté como pendiente).
+El plan completo está en [`docs/casos-de-prueba.md`](docs/casos-de-prueba.md): todos los casos por módulo y página, con su tipo (*happy*/*unhappy*), nivel, prioridad y estado (automatizado, pendiente, bug conocido o por definir), y un resumen de cobertura. `pnpm catalogo` recalcula ese resumen; `pnpm catalogo:check` falla si el catálogo y la suite no coinciden en cualquiera de los dos sentidos: un caso automatizado o pendiente sin su test, un test sin fila, un test `@pendiente` cuya fila no esté como pendiente, o un mismo ID repetido en el catálogo o en dos tests distintos.
 
 Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` (por ejemplo, `REG-ED-003`: Registro › Editor de consumos, caso 3), único entre UI y API, y sus pasos numerados con `test.step`: el reporte HTML se lee como un caso de prueba manual.
 
