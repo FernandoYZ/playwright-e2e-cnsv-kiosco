@@ -3,23 +3,23 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 127 de 149 casos automatizados (85 %).
+**Cobertura:** 132 de 150 casos automatizados (88 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
 | AUTH | 29 | 26 | 0 | 3 | 0 |
 | REG | 38 | 33 | 0 | 5 | 0 |
 | INI | 10 | 10 | 0 | 0 | 0 |
-| PAG | 31 | 27 | 0 | 4 | 0 |
+| PAG | 31 | 28 | 0 | 3 | 0 |
 | REP | 11 | 10 | 0 | 1 | 0 |
 | CAT | 17 | 14 | 0 | 3 | 0 |
 | FLU | 2 | 1 | 0 | 1 | 0 |
 | SEG | 6 | 5 | 0 | 1 | 0 |
-| PWA | 2 | 0 | 0 | 2 | 0 |
+| PWA | 3 | 3 | 0 | 0 | 0 |
 | ACC | 1 | 0 | 1 | 0 | 0 |
-| VIS | 1 | 0 | 0 | 1 | 0 |
+| VIS | 1 | 1 | 0 | 0 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **149** | **127** | **1** | **21** | **0** |
+| **Total** | **150** | **132** | **1** | **17** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -201,7 +201,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | PAG-COM-005 | Una semana que cruza dos meses nombra ambos meses («30/Noviembre-5/Diciembre/2026») | happy | UI | P2 | ✅ |
 | PAG-COM-006 | Abierto desde Cobranza, «Volver» lleva a Cobranza | happy | UI | P4 | ✅ |
 | PAG-COM-007 | Los botones de compartir y copiar están disponibles | happy | UI | P4 | ✅ |
-| PAG-COM-008 | Regresión visual del comprobante (captura comparada con la referencia) | happy | UI | P5 | ⏳ |
+| PAG-COM-008 | La nota de venta (la imagen que se comparte con la familia) coincide con la captura de referencia, sin la fila del cliente | happy | UI | P5 | ✅ |
 | PAG-COM-009 | Pagar de más muestra «Saldo a favor: S/ 2.00» en el comprobante y «Saldo a favor anterior: - S/ 2.00» la semana siguiente, nunca un monto negativo | unhappy | UI | P1 | ✅ |
 | PAG-COM-010 | Una semana que cruza de año nombra ambos años («28/Diciembre/2026-2/Enero/2027») y arrastra la deuda del año anterior | happy | UI | P1 | ✅ |
 ---
@@ -288,10 +288,11 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
-| PWA-INS-001 | El manifest y el service worker están disponibles (app instalable) | happy | API | P4 | ⏳ |
-| PWA-INS-002 | Los íconos de la app responden con imágenes PNG | happy | API | P4 | ⏳ |
+| PWA-INS-001 | La app es instalable: el manifest declara nombre, inicio, modo app e íconos de 192 y 512 (y maskable), y el service worker queda activo en todo el sitio | happy | UI | P4 | ✅ |
+| PWA-INS-002 | Los íconos del manifest son PNG reales con las dimensiones que declaran; el favicon y el ícono de iOS son PNG cuadrados | happy | API | P4 | ✅ |
+| PWA-INS-003 | Sin conexión se muestra «Sin conexión» con «Reintentar», nunca saldos guardados de antes; al volver la conexión, «Reintentar» recarga los datos | unhappy | UI | P4 | ✅ |
 | ACC-AXE-001 | Login, Registro y editor sin violaciones de accesibilidad `serious` ni `critical` (con `@axe-core/playwright`). Hoy falla el contraste de la paleta estilo iOS (`#007aff`, `#8e8e93`, `#99a1af`) | happy | UI | P5 | 🐞 |
-| VIS-MOV-001 | En celular ninguna pantalla tiene desplazamiento horizontal ni elementos cortados | happy | UI | P5 | ⏳ |
+| VIS-MOV-001 | En celular ninguna pantalla tiene desplazamiento horizontal: ningún elemento se sale del ancho, salvo dentro de un contenedor con scroll propio (11 pantallas con datos, más el login) | happy | UI | P5 | ✅ |
 
 ---
 
