@@ -1,6 +1,7 @@
 import { expect, test } from "../../../src/fixtures";
 import { products } from "../../../src/data/catalog";
 import { uniqueName } from "../../../src/data/unique";
+import { addDays } from "../../../src/data/dates";
 
 const { gelatina, keke } = products;
 
@@ -157,6 +158,27 @@ test.describe("Registro › Editor de consumos (API)", () => {
     });
     await test.step("3. Verificar: siguen siendo 3", async () => {
       expect((await cashier.quantities(student.id, date))[nombre]).toBe(3);
+    });
+  });
+
+  // Pendiente hasta la release de cnsv-kiosco que rechace fechas futuras (decisión del 2026-11-29).
+  test.fixme("[REG-ED-027] un consumo con fecha futura se rechaza y no se guarda", { tag: "@pendiente" }, async ({
+    api,
+    student,
+  }) => {
+    const cashier = await api("cashier");
+    const today = await cashier.today(student.id);
+    const tomorrow = addDays(today, 1);
+
+    await test.step("1. Guardar 1 gelatina con la fecha de hoy: se acepta", async () => {
+      expect((await cashier.saveConsumption(student.id, today, { [gelatina.name]: 1 })).status()).toBe(303);
+    });
+    await test.step("2. Guardar 2 gelatinas con la fecha de mañana: se rechaza", async () => {
+      expect((await cashier.saveConsumption(student.id, tomorrow, { [gelatina.name]: 2 })).status()).toBe(400);
+    });
+    await test.step("3. Verificar: mañana no tiene consumos y lo de hoy sigue igual", async () => {
+      expect((await cashier.quantities(student.id, tomorrow))[gelatina.name]).toBe(0);
+      expect((await cashier.quantities(student.id, today))[gelatina.name]).toBe(1);
     });
   });
 });

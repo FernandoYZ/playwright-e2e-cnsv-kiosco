@@ -1,4 +1,5 @@
 import { expect, test } from "../../../src/fixtures";
+import { addDays } from "../../../src/data/dates";
 
 const MONTO_FUERA_DE_RANGO = "«Monto» debe ser mayor que 0 y menor que 100000.";
 const MONTO_NO_NUMERICO = "«Monto» debe ser un número.";
@@ -184,6 +185,30 @@ test.describe("Pagos › Gestión de pagos (API)", () => {
     });
     await test.step("3. Verificar: la semana tiene un pago", async () => {
       expect(await editor.paymentCount(student.id, date)).toBe(1);
+    });
+  });
+
+  // Pendiente hasta la release de cnsv-kiosco que rechace fechas futuras (decisión del 2026-11-29).
+  test.fixme("[PAG-GES-021] un abono con fecha futura se rechaza sin registrar", { tag: "@pendiente" }, async ({
+    api,
+    student,
+  }) => {
+    const editor = await api("editor");
+    const today = await editor.today(student.id);
+    // El histórico se lista por semana: a 7 días, el abono futuro nunca cae en la semana de hoy.
+    const nextWeek = addDays(today, 7);
+
+    await test.step("1. Registrar un abono de S/ 1.00 con la fecha de hoy: se acepta", async () => {
+      const { token } = await editor.paymentForm(student.id);
+      expect((await editor.pay(student.id, "1.00", { date: today, token })).status()).toBe(303);
+    });
+    await test.step("2. Registrar un abono de S/ 2.00 con fecha de dentro de 7 días: se rechaza", async () => {
+      const { token } = await editor.paymentForm(student.id);
+      expect((await editor.pay(student.id, "2.00", { date: nextWeek, token })).status()).toBe(400);
+    });
+    await test.step("3. Verificar: la semana próxima no tiene pagos y el de hoy sigue registrado", async () => {
+      expect(await editor.paymentCount(student.id, nextWeek)).toBe(0);
+      expect(await editor.paymentCount(student.id, today)).toBe(1);
     });
   });
 });
