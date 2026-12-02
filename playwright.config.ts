@@ -8,6 +8,8 @@ const LOCAL_URL = "http://127.0.0.1:3299";
 // Sin BASE_URL se prueba el ambiente local, que Playwright levanta en WSL.
 const BASE_URL = process.env.BASE_URL ?? LOCAL_URL;
 const isLocal = !process.env.BASE_URL;
+// RECORD_VIDEO=1 records every browser test (demo footage); slowMo keeps actions readable.
+const recordVideo = process.env.RECORD_VIDEO === "1";
 
 export default defineConfig({
   testDir: "tests",
@@ -21,6 +23,10 @@ export default defineConfig({
     channel: "msedge",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    ...(recordVideo && {
+      video: { mode: "on", size: { width: 1280, height: 720 } },
+      launchOptions: { slowMo: 300 },
+    }),
   },
   projects: [
     // Reglas del servidor por HTTP: no dependen del navegador ni del dispositivo.

@@ -92,6 +92,12 @@ pnpm exec playwright test tests/ui/registro # una carpeta
 
 La regresión visual de la nota de venta (`PAG-COM-008`) compara contra capturas de referencia en `tests/ui/pagos/comprobante.spec.ts-snapshots/`, una por proyecto y sistema operativo (`-win32`). Si el diseño cambia a propósito, se regeneran con `pnpm exec playwright test -g "PAG-COM-008" --update-snapshots` y se revisan antes de commitearlas.
 
+Para grabar en video las pruebas de navegador (por ejemplo, para una demo), define `RECORD_VIDEO=1`: activa `video` a 1280 × 720 y un `slowMo` de 300 ms para que cada acción se pueda seguir. Los videos quedan en `test-results/`; sin la variable, la suite corre igual que siempre.
+
+```powershell
+$env:RECORD_VIDEO="1"; pnpm exec playwright test --project edge-desktop -g "REG-ED-001"
+```
+
 ## Ambientes
 
 Sin configuración, la suite usa el **ambiente local**: Playwright levanta la aplicación en WSL antes de las pruebas y la detiene al terminar.
