@@ -31,8 +31,9 @@ function mondayOf(date: string): string {
 }
 
 test.describe("Flujos › Zona horaria (API)", () => {
-  // Pendiente hasta la release de cnsv-kiosco que use America/Lima (decisión del 2026-11-29).
-  test.fixme("[FLU-ZON-001] «hoy» es el día de Perú aunque el servidor esté en otra zona horaria", { tag: "@pendiente" }, async () => {
+  // Bug conocido: el test describe lo decidido y falla mientras la app no lo cumpla;
+  // cuando pase, Playwright lo avisa: quitar test.fail y @bug.
+  test.fail("[FLU-ZON-001] «hoy» es el día de Perú aunque el servidor esté en otra zona horaria", { tag: "@bug", annotation: { type: "bug", description: "cnsv-kiosco toma «hoy» de la zona horaria del servidor, no de America/Lima (decisión del 2026-11-29)" } }, async () => {
     const timeZone = hostileTimeZone();
     const app = await startAppInstance("zona-horaria", 3300, { TZ: timeZone });
     try {

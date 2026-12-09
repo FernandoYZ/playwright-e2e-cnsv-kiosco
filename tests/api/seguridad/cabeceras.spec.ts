@@ -63,8 +63,9 @@ test.describe("Seguridad › Cookies y cabeceras (API)", () => {
     }
   });
 
-  // Pendiente hasta la release de cnsv-kiosco que limite las fechas a 2020–2100 (decisión del 2026-11-29).
-  test.fixme("[SEG-URL-002] un ?fecha= fuera de 2020–2100 se trata como inválido: se ignora al mostrar y se rechaza al guardar", { tag: "@pendiente" }, async ({
+  // Bug conocido: el test describe lo decidido y falla mientras la app no lo cumpla;
+  // cuando pase, Playwright lo avisa: quitar test.fail y @bug.
+  test.fail("[SEG-URL-002] un ?fecha= fuera de 2020–2100 se trata como inválido: se ignora al mostrar y se rechaza al guardar", { tag: "@bug", annotation: { type: "bug", description: "cnsv-kiosco acepta cualquier año de 0000 a 9999 en ?fecha= (decisión del 2026-11-29: solo 2020–2100)" } }, async ({
     api,
     student,
   }) => {

@@ -121,8 +121,9 @@ test.describe("Registro › Lista del sector", () => {
     });
   });
 
-  // Pendiente hasta la release de cnsv-kiosco que cambie las etiquetas (decisión del 2026-11-29).
-  test.fixme("[REG-LIS-007] la lista del sector cuenta «unidades» y el resumen del día «productos»", { tag: "@pendiente" }, async ({
+  // Bug conocido: el test describe lo decidido y falla mientras la app no lo cumpla;
+  // cuando pase, Playwright lo avisa: quitar test.fail y @bug.
+  test.fail("[REG-LIS-007] la lista del sector cuenta «unidades» y el resumen del día «productos»", { tag: "@bug", annotation: { type: "bug", description: "cnsv-kiosco dice «ítem(s)» en la lista del sector y en el resumen (decisión del 2026-11-29: «unidades» y «productos»)" } }, async ({
     page,
     signIn,
     api,

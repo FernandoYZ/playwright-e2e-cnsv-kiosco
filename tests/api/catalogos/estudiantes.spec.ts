@@ -51,8 +51,9 @@ test.describe("Catálogos › Estudiantes (API)", () => {
     }
   });
 
-  // Pendiente hasta la release de cnsv-kiosco que limpie los nombres (decisión del 2026-11-29).
-  test.fixme("[CAT-EST-010] un nombre con saltos de línea o caracteres de control se rechaza; los espacios de los extremos se recortan", { tag: "@pendiente" }, async ({
+  // Bug conocido: el test describe lo decidido y falla mientras la app no lo cumpla;
+  // cuando pase, Playwright lo avisa: quitar test.fail y @bug.
+  test.fail("[CAT-EST-010] un nombre con saltos de línea o caracteres de control se rechaza; los espacios de los extremos se recortan", { tag: "@bug", annotation: { type: "bug", description: "cnsv-kiosco acepta nombres con saltos de línea o caracteres de control (decisión del 2026-11-29: rechazarlos y recortar espacios)" } }, async ({
     api,
   }) => {
     const editor = await api("editor");
@@ -73,8 +74,9 @@ test.describe("Catálogos › Estudiantes (API)", () => {
     });
   });
 
-  // Pendiente hasta la release de cnsv-kiosco que rechace duplicados (decisión del 2026-11-29).
-  test.fixme("[CAT-EST-011] un estudiante con el mismo nombre y grado que otro se rechaza, sin distinguir mayúsculas ni espacios", { tag: "@pendiente" }, async ({
+  // Bug conocido: el test describe lo decidido y falla mientras la app no lo cumpla;
+  // cuando pase, Playwright lo avisa: quitar test.fail y @bug.
+  test.fail("[CAT-EST-011] un estudiante con el mismo nombre y grado que otro se rechaza, sin distinguir mayúsculas ni espacios", { tag: "@bug", annotation: { type: "bug", description: "cnsv-kiosco acepta estudiantes duplicados en el mismo grado (decisión del 2026-11-29: rechazarlos)" } }, async ({
     api,
   }) => {
     const editor = await api("editor");

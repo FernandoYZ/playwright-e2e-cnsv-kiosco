@@ -160,8 +160,9 @@ test.describe("Registro › Editor de consumos (API)", () => {
     });
   });
 
-  // Pendiente hasta la release de cnsv-kiosco que rechace fechas futuras (decisión del 2026-11-29).
-  test.fixme("[REG-ED-027] un consumo con fecha futura se rechaza y no se guarda", { tag: "@pendiente" }, async ({
+  // Bug conocido: el test describe lo decidido y falla mientras la app no lo cumpla;
+  // cuando pase, Playwright lo avisa: quitar test.fail y @bug.
+  test.fail("[REG-ED-027] un consumo con fecha futura se rechaza y no se guarda", { tag: "@bug", annotation: { type: "bug", description: "cnsv-kiosco guarda consumos con fecha futura (decisión del 2026-11-29: rechazarlos)" } }, async ({
     api,
     student,
   }) => {
@@ -181,8 +182,9 @@ test.describe("Registro › Editor de consumos (API)", () => {
     });
   });
 
-  // Pendiente hasta la release de cnsv-kiosco que conserve el precio de cada unidad (decisión del 2026-11-29).
-  test.fixme("[REG-ED-023] al editar una celda, las unidades ya registradas conservan su precio y solo las nuevas toman el vigente", { tag: "@pendiente" }, async ({
+  // Bug conocido: el test describe lo decidido y falla mientras la app no lo cumpla;
+  // cuando pase, Playwright lo avisa: quitar test.fail y @bug.
+  test.fail("[REG-ED-023] al editar una celda, las unidades ya registradas conservan su precio y solo las nuevas toman el vigente", { tag: "@bug", annotation: { type: "bug", description: "cnsv-kiosco reprecia todas las unidades de la celda al editarla (decisión del 2026-11-29: conservar el precio de cada unidad)" } }, async ({
     api,
     student,
   }) => {

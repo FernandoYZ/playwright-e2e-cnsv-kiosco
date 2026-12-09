@@ -3,23 +3,23 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 143 de 159 casos automatizados (90 %).
+**Cobertura:** 144 de 161 casos automatizados (89 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
-| AUTH | 31 | 28 | 0 | 3 | 0 |
-| REG | 39 | 36 | 0 | 3 | 0 |
+| AUTH | 33 | 29 | 1 | 3 | 0 |
+| REG | 39 | 36 | 3 | 0 | 0 |
 | INI | 10 | 10 | 0 | 0 | 0 |
-| PAG | 36 | 33 | 0 | 3 | 0 |
-| REP | 11 | 10 | 0 | 1 | 0 |
-| CAT | 17 | 14 | 0 | 3 | 0 |
-| FLU | 2 | 1 | 0 | 1 | 0 |
-| SEG | 6 | 5 | 0 | 1 | 0 |
+| PAG | 36 | 33 | 3 | 0 | 0 |
+| REP | 11 | 10 | 1 | 0 | 0 |
+| CAT | 17 | 14 | 3 | 0 | 0 |
+| FLU | 2 | 1 | 1 | 0 | 0 |
+| SEG | 6 | 5 | 1 | 0 | 0 |
 | PWA | 3 | 3 | 0 | 0 | 0 |
 | ACC | 1 | 0 | 1 | 0 | 0 |
 | VIS | 2 | 2 | 0 | 0 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **159** | **143** | **1** | **15** | **0** |
+| **Total** | **161** | **144** | **14** | **3** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -44,6 +44,8 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | AUTH-LOG-008 | Cinco intentos fallidos bloquean el login 15 minutos aunque la clave sea correcta (con una IP propia vía `X-Forwarded-For` para no bloquear al resto de la suite) | unhappy | API | P3 | ✅ |
 | AUTH-LOG-009 | Una clave con caracteres especiales (`%`, `&`, `=`, `"`) funciona (requiere un usuario con esa clave: `E2E_SPECIAL_USER` / `E2E_SPECIAL_PASSWORD`) | happy | API | P3 | ⏳ |
 | AUTH-LOG-010 | Un login sin token CSRF muestra el aviso de seguridad y no abre sesión | unhappy | API | P3 | ✅ |
+| AUTH-LOG-011 | Tres logins correctos y tres incorrectos a la vez desde la misma IP: los correctos entran, los incorrectos reciben 401 (no un bloqueo) y la IP sigue pudiendo entrar | unhappy | API | P2 | ✅ |
+| AUTH-LOG-012 | Diez logins incorrectos a la vez desde la misma IP (mientras otras 10 personas inician sesión): a lo sumo se evalúan 5 claves y el resto recibe el bloqueo. **Bug confirmado** (se evaluaron 6 a 9), pero desde E2E solo se reproduce en parte de las corridas: pendiente hasta la release que lo corrija | unhappy | API | P1 | ⏳ |
 
 ### Cerrar sesión
 
@@ -54,7 +56,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | AUTH-OUT-003 | Después de cerrar sesión, el botón Atrás del navegador no muestra datos | unhappy | UI | P3 | ✅ |
 | AUTH-OUT-004 | `GET /logout` (un enlace o imagen en otro sitio) no cierra la sesión: `405` | unhappy | API | P3 | ✅ |
 | AUTH-OUT-005 | `POST /logout` sin token CSRF no cierra la sesión: `403` | unhappy | API | P3 | ✅ |
-| AUTH-OUT-006 | Una cookie de sesión copiada antes de cerrar sesión ya no sirve después: lleva al login | unhappy | API | P3 | ⏳ |
+| AUTH-OUT-006 | Una cookie de sesión copiada antes de cerrar sesión ya no sirve después: lleva al login | unhappy | API | P3 | 🐞 |
 
 ### Permisos
 
@@ -101,7 +103,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG-LIS-004 | Cada estudiante muestra las unidades registradas en el día («3 ítem(s)» por 2 gelatinas y 1 chaufa) | happy | UI | P2 | ✅ |
 | REG-LIS-005 | El selector de día cambia la fecha de trabajo | happy | UI | P4 | ✅ |
 | REG-LIS-006 | Un sector inexistente responde `404` | unhappy | API | P4 | ✅ |
-| REG-LIS-007 | La lista del sector muestra «N unidades» y el resumen del día «N productos» (3 unidades y 2 productos para el mismo estudiante) | happy | UI | P4 | ⏳ |
+| REG-LIS-007 | La lista del sector muestra «N unidades» y el resumen del día «N productos» (3 unidades y 2 productos para el mismo estudiante) | happy | UI | P4 | 🐞 |
 | REG-LIS-008 | Los filtros por grado del sector muestran solo ese grado | happy | UI | P4 | ✅ |
 
 ### Editor de consumos · `/consumos/{id}`
@@ -128,11 +130,11 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG-ED-020 | «Cancelar y Volver» no guarda los cambios | unhappy | UI | P2 | ✅ |
 | REG-ED-021 | Doble clic en «Guardar Cambios» guarda una sola vez | unhappy | UI | P1 | ✅ |
 | REG-ED-022 | El editor de un estudiante inexistente responde `404` | unhappy | API | P4 | ✅ |
-| REG-ED-023 | Si el precio de un producto cambió, al editar la celda las unidades ya registradas conservan su precio y solo las nuevas toman el vigente | unhappy | API | P1 | ⏳ |
+| REG-ED-023 | Si el precio de un producto cambió, al editar la celda las unidades ya registradas conservan su precio y solo las nuevas toman el vigente | unhappy | API | P1 | 🐞 |
 | REG-ED-024 | Un consumo del domingo hace aparecer el domingo en la tabla semanal | happy | UI | P2 | ✅ |
 | REG-ED-025 | Lo consumido de un producto dado de baja aparece en «Histórico» y se puede reducir, con su precio de venta | happy | UI | P1 | ✅ |
 | REG-ED-026 | Lo consumido de un producto dado de baja no se puede aumentar (ni saltándose la interfaz) | unhappy | API | P1 | ✅ |
-| REG-ED-027 | Un consumo con fecha futura se rechaza y no se guarda; la fecha de hoy sí se acepta | unhappy | API | P1 | ⏳ |
+| REG-ED-027 | Un consumo con fecha futura se rechaza y no se guarda; la fecha de hoy sí se acepta | unhappy | API | P1 | 🐞 |
 | REG-ED-028 | El total del editor separa los miles mientras se cambian las cantidades: 250 × S/ 4 muestra «1,000.00» | happy | UI | P3 | ✅ |
 
 ### Resumen del día · `/resumen/{sector}`
@@ -187,11 +189,11 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | PAG-GES-014 | Doble clic en «Registrar Abono» registra un solo pago | unhappy | UI | P1 | ✅ |
 | PAG-GES-015 | Eliminar un pago que ya no existe no rompe la pantalla | unhappy | API | P2 | ✅ |
 | PAG-GES-016 | Dos editores eliminando el mismo pago a la vez no producen errores | unhappy | API | P2 | ✅ |
-| PAG-GES-017 | Un monto con notación científica (`1e3`) se rechaza sin registrar | unhappy | API | P1 | ⏳ |
-| PAG-GES-018 | Un monto con más de dos decimales (`1.999`) se rechaza sin registrar | unhappy | API | P1 | ⏳ |
+| PAG-GES-017 | Un monto con notación científica (`1e3`) se rechaza sin registrar | unhappy | API | P1 | 🐞 |
+| PAG-GES-018 | Un monto con más de dos decimales (`1.999`) se rechaza sin registrar | unhappy | API | P1 | 🐞 |
 | PAG-GES-019 | Un monto inválido no gasta el formulario: corregido, se registra con el mismo token | unhappy | API | P1 | ✅ |
 | PAG-GES-020 | Pagar de más muestra el saldo actual «S/ 2.00 a favor» en verde, nunca un monto negativo | happy | UI | P1 | ✅ |
-| PAG-GES-021 | Un abono con fecha futura se rechaza sin registrar; la fecha de hoy sí se acepta | unhappy | API | P1 | ⏳ |
+| PAG-GES-021 | Un abono con fecha futura se rechaza sin registrar; la fecha de hoy sí se acepta | unhappy | API | P1 | 🐞 |
 | PAG-GES-022 | Un formulario con un token que el servidor no emitió no registra el abono y avisa «El formulario venció y el abono no se guardó…» | unhappy | API | P1 | ✅ |
 | PAG-GES-023 | Un formulario de pago cargado antes de un reinicio de la app no registra el abono y avisa que venció (instancia propia que se reinicia) | unhappy | API | P1 | ✅ |
 | PAG-GES-024 | Un abono de mil o más se muestra con separador de miles: «S/ 1,500.00» | happy | API | P3 | ✅ |
@@ -225,7 +227,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REP-COB-003 | Quien paga toda su deuda sale de la lista | happy | UI | P1 | ✅ |
 | REP-COB-004 | El mensaje para compartir incluye el nombre, el grado y el monto | happy | UI | P2 | ✅ |
 | REP-COB-005 | Un estudiante con saldo a favor no aparece | happy | UI | P1 | ✅ |
-| REP-COB-006 | Un estudiante dado de baja con deuda sigue en Cobranza marcado «Dado de baja» y su deuda suma en el «Total por cobrar» | unhappy | UI | P1 | ⏳ |
+| REP-COB-006 | Un estudiante dado de baja con deuda sigue en Cobranza marcado «Dado de baja» y su deuda suma en el «Total por cobrar» | unhappy | UI | P1 | 🐞 |
 | REP-COB-007 | El «Total por cobrar» es la suma de las deudas de las tarjetas (un saldo a favor no le resta), «N con deuda» es su cantidad, y lo mismo al filtrar por grado | happy | UI | P1 | ✅ |
 
 ### Cierre del día · `/cierre`
@@ -254,8 +256,8 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | CAT-EST-007 | Reactivarlo lo devuelve al Registro | happy | UI | P2 | ✅ |
 | CAT-EST-008 | Un grado inexistente se rechaza | unhappy | API | P2 | ✅ |
 | CAT-EST-009 | Dar de baja a un estudiante mientras un cajero le registra consumos no produce errores | unhappy | API | P2 | ✅ |
-| CAT-EST-010 | Un nombre con saltos de línea o caracteres de control se rechaza; los espacios de los extremos se recortan | unhappy | API | P2 | ⏳ |
-| CAT-EST-011 | Un estudiante con el mismo nombre y grado que otro (sin distinguir mayúsculas ni espacios) se rechaza | unhappy | API | P2 | ⏳ |
+| CAT-EST-010 | Un nombre con saltos de línea o caracteres de control se rechaza; los espacios de los extremos se recortan | unhappy | API | P2 | 🐞 |
+| CAT-EST-011 | Un estudiante con el mismo nombre y grado que otro (sin distinguir mayúsculas ni espacios) se rechaza | unhappy | API | P2 | 🐞 |
 
 ### Productos · `/productos`
 
@@ -266,7 +268,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | CAT-PRO-003 | El nombre es obligatorio y admite hasta 100 caracteres | unhappy | API | P2 | ✅ |
 | CAT-PRO-004 | Dar de baja un producto ya no permite venderlo (sin «Agregar») y conserva los consumos ya registrados | happy | UI | P2 | ✅ |
 | CAT-PRO-005 | Reactivarlo lo devuelve al editor | happy | UI | P2 | ✅ |
-| CAT-PRO-006 | Un producto con el mismo nombre que otro activo (sin distinguir mayúsculas ni espacios) se rechaza | unhappy | API | P2 | ⏳ |
+| CAT-PRO-006 | Un producto con el mismo nombre que otro activo (sin distinguir mayúsculas ni espacios) se rechaza | unhappy | API | P2 | 🐞 |
 
 ---
 
@@ -275,7 +277,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
 | FLU-CON-001 | Un consumo que registra el cajero en el editor y un abono del editor cuadran en el resumen del día, la tabla semanal, Cobranza, la gestión de pagos y el comprobante | happy | UI | P1 | ✅ |
-| FLU-ZON-001 | «Hoy» es el día de Perú aunque el servidor esté en otra zona horaria: el editor abre en la fecha de Perú y el abono propone el lunes de esa semana (levanta una instancia extra con `TZ` hostil; solo local) | unhappy | API | P1 | ⏳ |
+| FLU-ZON-001 | «Hoy» es el día de Perú aunque el servidor esté en otra zona horaria: el editor abre en la fecha de Perú y el abono propone el lunes de esa semana (levanta una instancia extra con `TZ` hostil; solo local) | unhappy | API | P1 | 🐞 |
 
 ---
 
@@ -288,7 +290,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | SEG-COO-001 | La cookie de sesión es `HttpOnly` y `SameSite=Lax` | happy | API | P3 | ✅ |
 | SEG-CAB-001 | Las páginas se sirven con `Cache-Control: no-store` y los estáticos versionados con caché larga | happy | API | P3 | ✅ |
 | SEG-URL-001 | Un `?fecha=` hostil (`<script>`, inyección SQL, emoji) no rompe ninguna pantalla ni se refleja | unhappy | API | P3 | ✅ |
-| SEG-URL-002 | Un `?fecha=` fuera de 2020–2100 (`0000-01-01`, `9999-12-31`) se rechaza | unhappy | API | P3 | ⏳ |
+| SEG-URL-002 | Un `?fecha=` fuera de 2020–2100 (`0000-01-01`, `9999-12-31`) se rechaza | unhappy | API | P3 | 🐞 |
 
 ---
 

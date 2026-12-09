@@ -25,8 +25,9 @@ test.describe("Auth › Cerrar sesión (API)", () => {
     });
   });
 
-  // Pendiente hasta la release de cnsv-kiosco que invalide la sesión en el servidor (decisión del 2026-11-29).
-  test.fixme("[AUTH-OUT-006] una cookie copiada antes de cerrar sesión ya no sirve después", { tag: "@pendiente" }, async ({
+  // Bug conocido: el test describe lo decidido y falla mientras la app no lo cumpla;
+  // cuando pase, Playwright lo avisa: quitar test.fail y @bug.
+  test.fail("[AUTH-OUT-006] una cookie copiada antes de cerrar sesión ya no sirve después", { tag: "@bug", annotation: { type: "bug", description: "cnsv-kiosco no invalida la sesión en el servidor al cerrarla: una cookie copiada sigue sirviendo (decisión del 2026-11-29)" } }, async ({
     api,
     baseURL,
   }) => {

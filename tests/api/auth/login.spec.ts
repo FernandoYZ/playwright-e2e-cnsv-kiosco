@@ -2,6 +2,14 @@ import { expect, test } from "../../../src/fixtures";
 import { KioskApi } from "../../../src/api/KioskApi";
 import { users } from "../../../src/data/users";
 
+/** IP propia vía X-Forwarded-For (rango 10.x.x.x): el límite de intentos no afecta al resto de la suite. */
+const ownIp = () =>
+  `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
+
+/** Clientes sin sesión desde la misma IP, cada uno con su propia cookie CSRF. */
+const clientsFrom = (baseURL: string, ip: string, count: number) =>
+  Promise.all(Array.from({ length: count }, () => KioskApi.anonymous(baseURL, { "X-Forwarded-For": ip })));
+
 test.describe("Auth › Login (API)", () => {
   test("[AUTH-LOG-008] cinco intentos fallidos bloquean el login 15 minutos aunque la clave sea correcta", async ({
     baseURL,
@@ -68,6 +76,73 @@ test.describe("Auth › Login (API)", () => {
       await Promise.all(clients.map((client) => client.dispose()));
     }
   });
+
+  test("[AUTH-LOG-011] tres logins correctos y tres incorrectos a la vez desde la misma IP: cada uno recibe su resultado y nadie queda bloqueado", async ({
+    baseURL,
+  }) => {
+    const ip = ownIp();
+    const clients = await clientsFrom(baseURL!, ip, 7);
+    try {
+      const [correct, wrong] = await test.step("1. Enviar a la vez 3 logins correctos y 3 con clave incorrecta", async () => {
+        const attempts = await Promise.all(
+          clients.slice(0, 6).map((client, i) =>
+            i < 3
+              ? client.tryLogin(i % 2 ? users.cashier.username : users.editor.username, i % 2 ? users.cashier.password : users.editor.password)
+              : client.tryLogin(users.editor.username, "clave-incorrecta"),
+          ),
+        );
+        return [attempts.slice(0, 3), attempts.slice(3)];
+      });
+      await test.step("2. Verificar: los 3 correctos entran", async () => {
+        expect(correct.map((r) => r.status())).toEqual([303, 303, 303]);
+        for (const r of correct) expect(r.headers().location).not.toContain("/login");
+      });
+      await test.step("3. Verificar: los 3 incorrectos reciben «credenciales incorrectas» (401), no un bloqueo", async () => {
+        expect(wrong.map((r) => r.status())).toEqual([401, 401, 401]);
+      });
+      await test.step("4. Verificar: la IP no quedó bloqueada: otro login correcto entra", async () => {
+        expect((await clients[6].tryLogin(users.editor.username, users.editor.password)).status()).toBe(303);
+      });
+    } finally {
+      await Promise.all(clients.map((client) => client.dispose()));
+    }
+  });
+
+  // Bug confirmado (2026-12-09): el bloqueo se revisa antes de verificar la clave y el fallo se anota
+  // después, así que intentos simultáneos esquivan el límite (se evaluaron 6 a 9 claves en vez de 5).
+  // Desde E2E solo se reproduce en parte de las corridas: un test.fail sería inestable. Queda pendiente
+  // hasta la release que anote el intento antes de verificar; con eso pasa siempre y se activa.
+  test.fixme(
+    "[AUTH-LOG-012] diez logins incorrectos a la vez desde la misma IP: solo se evalúan cinco y el resto queda bloqueado",
+    {
+      tag: "@pendiente",
+      annotation: {
+        type: "bug",
+        description:
+          "cnsv-kiosco: intentos de login simultáneos esquivan el límite de 5 por IP (se revisa antes de verificar la clave y el fallo se anota después)",
+      },
+    },
+    async ({ baseURL }) => {
+      const clients = await clientsFrom(baseURL!, ownIp(), 10);
+      // Otra IP (172.16.x.x): los logins de los demás no cuentan para el límite de la IP atacante.
+      const others = await clientsFrom(baseURL!, `172.16.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`, 10);
+      try {
+        const statuses = await test.step("1. Mientras otras 10 personas inician sesión, enviar a la vez 10 logins con clave incorrecta", async () => {
+          const [, wrong] = await Promise.all([
+            Promise.all(others.map((client) => client.tryLogin(users.cashier.username, users.cashier.password))),
+            Promise.all(clients.map((client) => client.tryLogin(users.editor.username, "clave-incorrecta"))),
+          ]);
+          return wrong.map((r) => r.status());
+        });
+        await test.step("2. Verificar: a lo sumo 5 claves se evaluaron (401); el resto recibió el bloqueo (429)", async () => {
+          expect(statuses.filter((s) => s === 401).length, `estados: ${statuses.join(", ")}`).toBeLessThanOrEqual(5);
+          expect(statuses.filter((s) => s !== 401 && s !== 429), "solo 401 o 429").toEqual([]);
+        });
+      } finally {
+        await Promise.all([...clients, ...others].map((client) => client.dispose()));
+      }
+    },
+  );
 
   // Pendiente de un prerrequisito externo: un usuario de prueba cuya clave tenga `%`, `&`, `=` y `"`,
   // configurado con E2E_SPECIAL_USER y E2E_SPECIAL_PASSWORD (la suite no puede crear usuarios).

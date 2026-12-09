@@ -162,8 +162,9 @@ test.describe("Reportes › Cobranza", () => {
     });
   });
 
-  // Pendiente hasta la release de cnsv-kiosco que mantenga en Cobranza a los dados de baja (decisión del 2026-11-29).
-  test.fixme("[REP-COB-006] un estudiante dado de baja con deuda sigue en Cobranza, marcado «Dado de baja», y su deuda suma en el total", { tag: "@pendiente" }, async ({
+  // Bug conocido: el test describe lo decidido y falla mientras la app no lo cumpla;
+  // cuando pase, Playwright lo avisa: quitar test.fail y @bug.
+  test.fail("[REP-COB-006] un estudiante dado de baja con deuda sigue en Cobranza, marcado «Dado de baja», y su deuda suma en el total", { tag: "@bug", annotation: { type: "bug", description: "cnsv-kiosco saca de Cobranza y del total a los dados de baja con deuda (decisión del 2026-11-29: mantenerlos marcados)" } }, async ({
     page,
     signIn,
     api,

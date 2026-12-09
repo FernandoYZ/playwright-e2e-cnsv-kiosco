@@ -191,8 +191,9 @@ test.describe("Pagos › Gestión de pagos (API)", () => {
     });
   });
 
-  // Pendiente hasta la release de cnsv-kiosco que rechace fechas futuras (decisión del 2026-11-29).
-  test.fixme("[PAG-GES-021] un abono con fecha futura se rechaza sin registrar", { tag: "@pendiente" }, async ({
+  // Bug conocido: el test describe lo decidido y falla mientras la app no lo cumpla;
+  // cuando pase, Playwright lo avisa: quitar test.fail y @bug.
+  test.fail("[PAG-GES-021] un abono con fecha futura se rechaza sin registrar", { tag: "@bug", annotation: { type: "bug", description: "cnsv-kiosco registra abonos con fecha futura (decisión del 2026-11-29: rechazarlos)" } }, async ({
     api,
     student,
   }) => {
@@ -253,12 +254,12 @@ test.describe("Pagos › Gestión de pagos (API)", () => {
     });
   });
 
-  // Pendientes hasta la release de cnsv-kiosco que valide el formato del monto (decisión del 2026-11-29).
+  // Bugs conocidos: los tests describen lo decidido y fallan mientras la app no lo cumpla.
   for (const { id, caso, monto } of [
     { id: "PAG-GES-017", caso: "un monto con notación científica se rechaza sin registrar", monto: "1e3" },
     { id: "PAG-GES-018", caso: "un monto con más de dos decimales se rechaza sin registrar", monto: "1.999" },
   ]) {
-    test.fixme(`[${id}] ${caso}`, { tag: "@pendiente" }, async ({ api, student }) => {
+    test.fail(`[${id}] ${caso}`, { tag: "@bug", annotation: { type: "bug", description: "cnsv-kiosco no valida el formato del monto: acepta notación científica y más de dos decimales (decisión del 2026-11-29)" } }, async ({ api, student }) => {
       const editor = await api("editor");
       const { date } = await editor.paymentForm(student.id);
 

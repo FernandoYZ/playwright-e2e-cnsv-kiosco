@@ -42,8 +42,9 @@ test.describe("Catálogos › Productos (API)", () => {
     });
   });
 
-  // Pendiente hasta la release de cnsv-kiosco que rechace nombres repetidos (decisión del 2026-11-29).
-  test.fixme("[CAT-PRO-006] un producto con el mismo nombre que otro activo se rechaza, sin distinguir mayúsculas ni espacios", { tag: "@pendiente" }, async ({
+  // Bug conocido: el test describe lo decidido y falla mientras la app no lo cumpla;
+  // cuando pase, Playwright lo avisa: quitar test.fail y @bug.
+  test.fail("[CAT-PRO-006] un producto con el mismo nombre que otro activo se rechaza, sin distinguir mayúsculas ni espacios", { tag: "@bug", annotation: { type: "bug", description: "cnsv-kiosco acepta productos con el mismo nombre que otro activo (decisión del 2026-11-29: rechazarlos)" } }, async ({
     api,
   }) => {
     const editor = await api("editor");
