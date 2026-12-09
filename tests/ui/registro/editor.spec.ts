@@ -352,4 +352,24 @@ test.describe("Registro › Editor de consumos", () => {
       });
     },
   );
+
+  test("[REG-ED-028] el total del editor separa los miles mientras se cambian las cantidades", async ({
+    page,
+    signIn,
+    student,
+  }) => {
+    const editor = new ConsumoPage(page);
+    const { salchipapa } = products;
+
+    await test.step("1. Abrir el editor del estudiante", async () => {
+      await signIn("cashier");
+      await editor.goto(student.id);
+    });
+    await test.step(`2. Escribir 250 unidades de ${salchipapa.name} (S/ ${salchipapa.price} c/u), sin guardar`, async () => {
+      await editor.quantity(salchipapa.name).fill("250");
+    });
+    await test.step("3. Verificar: el total muestra «1,000.00»", async () => {
+      await expect(editor.total).toHaveText("1,000.00");
+    });
+  });
 });

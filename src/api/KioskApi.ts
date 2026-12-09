@@ -190,20 +190,20 @@ export class KioskApi {
     const html = await this.html(`/cierre?fecha=${date}`);
     const soles = (pattern: string) => html.match(new RegExp(pattern))?.[1] ?? null;
     return {
-      sold: soles(`>Vendido</p><p[^>]*>(S/ -?[\\d.]+)</p>`),
-      collected: soles(`>Cobrado</p><p[^>]*>(S/ -?[\\d.]+)</p>`),
-      lowerSector: soles(`>Sector Menor</span><span[^>]*>(S/ -?[\\d.]+)</span>`),
-      upperSector: soles(`>Sector Mayor</span><span[^>]*>(S/ -?[\\d.]+)</span>`),
+      sold: soles(`>Vendido</p><p[^>]*>(S/ -?[\\d,.]+)</p>`),
+      collected: soles(`>Cobrado</p><p[^>]*>(S/ -?[\\d,.]+)</p>`),
+      lowerSector: soles(`>Sector Menor</span><span[^>]*>(S/ -?[\\d,.]+)</span>`),
+      upperSector: soles(`>Sector Mayor</span><span[^>]*>(S/ -?[\\d,.]+)</span>`),
       /** «Ventas por producto»: unidades y total de un producto, o null si no aparece. */
       product: (name: string) => {
         const m = html.match(
-          new RegExp(`>${inHtml(name)}<span[^>]*>×(\\d+)</span></span><span[^>]*>(S/ [\\d.]+)</span>`),
+          new RegExp(`>${inHtml(name)}<span[^>]*>×(\\d+)</span></span><span[^>]*>(S/ [\\d,.]+)</span>`),
         );
         return m ? { units: Number(m[1]), total: m[2] } : null;
       },
       /** Monto pagado por un estudiante en «Pagos registrados con esta fecha», o null. */
       payment: (studentName: string) =>
-        soles(`>${inHtml(studentName)}</span><span[^>]*>(S/ [\\d.]+)</span>`),
+        soles(`>${inHtml(studentName)}</span><span[^>]*>(S/ [\\d,.]+)</span>`),
     };
   }
 

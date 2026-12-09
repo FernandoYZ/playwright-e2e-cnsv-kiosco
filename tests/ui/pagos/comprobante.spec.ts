@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "../../../src/fixtures";
 import type { KioskApi, Student } from "../../../src/api/KioskApi";
 import { ComprobantePage } from "../../../src/pages/ComprobantePage";
@@ -212,6 +213,71 @@ test.describe("Pagos › Comprobante", () => {
     });
     await test.step("2. Verificar: el botón «Copiar» está visible", async () => {
       await expect(comprobante.copyButton).toBeVisible();
+    });
+  });
+
+  test("[PAG-COM-011] donde el navegador no puede compartir ni copiar imágenes, «Compartir» no aparece y «Copiar» descarga la imagen", async ({
+    page,
+    signIn,
+    student,
+  }) => {
+    const comprobante = new ComprobantePage(page);
+
+    await test.step("1. Abrir el comprobante en un navegador sin compartir archivos ni copiar imágenes", async () => {
+      await page.addInitScript(() => {
+        Object.defineProperty(Navigator.prototype, "canShare", { value: undefined, configurable: true });
+        Object.defineProperty(window, "ClipboardItem", { value: undefined, configurable: true });
+      });
+      await signIn("editor");
+      await comprobante.goto(student.id, SEMANA);
+    });
+    await test.step("2. Verificar: «Compartir» no aparece", async () => {
+      await expect(comprobante.copyButton).toBeVisible();
+      await expect(comprobante.shareButton).toBeHidden();
+    });
+    await test.step("3. Tocar «Copiar»: se descarga la imagen de la nota de venta", async () => {
+      const [download] = await Promise.all([page.waitForEvent("download"), comprobante.copyButton.click()]);
+      expect(download.suggestedFilename()).toMatch(/^nota-venta-.+\.png$/);
+      // The "✓ Descargado" label lasts 2 s and the download event can arrive later: check the file instead.
+      const png = readFileSync(await download.path());
+      expect(png.subarray(0, 8)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    });
+  });
+
+  test("[PAG-COM-012] donde el navegador puede compartir archivos, «Compartir» envía la imagen con el mensaje para la familia", async ({
+    page,
+    signIn,
+    student,
+  }) => {
+    const comprobante = new ComprobantePage(page);
+
+    await test.step("1. Abrir el comprobante en un navegador que comparte archivos", async () => {
+      await page.addInitScript(() => {
+        const shared: unknown[] = [];
+        Object.assign(window, { __shared: shared });
+        Object.defineProperty(Navigator.prototype, "canShare", { value: () => true, configurable: true });
+        Object.defineProperty(Navigator.prototype, "share", {
+          configurable: true,
+          value: async (data: ShareData) => {
+            shared.push({ files: (data.files ?? []).map((f) => ({ name: f.name, type: f.type, size: f.size })), text: data.text });
+          },
+        });
+      });
+      await signIn("editor");
+      await comprobante.goto(student.id, SEMANA);
+    });
+    await test.step("2. Tocar «Compartir»", async () => {
+      await comprobante.shareButton.click();
+    });
+    await test.step("3. Verificar: se compartió una imagen PNG con el mensaje de la nota de venta", async () => {
+      await expect.poll(() => page.evaluate(() => (window as unknown as { __shared: unknown[] }).__shared.length)).toBe(1);
+      const [shared] = await page.evaluate(
+        () => (window as unknown as { __shared: { files: { name: string; type: string; size: number }[]; text: string }[] }).__shared,
+      );
+      expect(shared.files).toHaveLength(1);
+      expect(shared.files[0]).toMatchObject({ name: expect.stringMatching(/^nota-venta-.+\.png$/), type: "image/png" });
+      expect(shared.files[0].size).toBeGreaterThan(0);
+      expect(shared.text).toContain(`Nota de venta semanal de ${student.nombres}`);
     });
   });
 });

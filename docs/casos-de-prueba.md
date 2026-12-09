@@ -3,14 +3,14 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 135 de 151 casos automatizados (89 %).
+**Cobertura:** 143 de 159 casos automatizados (90 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
-| AUTH | 29 | 26 | 0 | 3 | 0 |
-| REG | 38 | 35 | 0 | 3 | 0 |
+| AUTH | 31 | 28 | 0 | 3 | 0 |
+| REG | 39 | 36 | 0 | 3 | 0 |
 | INI | 10 | 10 | 0 | 0 | 0 |
-| PAG | 31 | 28 | 0 | 3 | 0 |
+| PAG | 36 | 33 | 0 | 3 | 0 |
 | REP | 11 | 10 | 0 | 1 | 0 |
 | CAT | 17 | 14 | 0 | 3 | 0 |
 | FLU | 2 | 1 | 0 | 1 | 0 |
@@ -19,7 +19,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ACC | 1 | 0 | 1 | 0 | 0 |
 | VIS | 2 | 2 | 0 | 0 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **151** | **135** | **1** | **15** | **0** |
+| **Total** | **159** | **143** | **1** | **15** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -69,6 +69,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | AUTH-PER-007 | El cajero no puede abrir el Cierre del día | unhappy | API | P2 | ✅ |
 | AUTH-PER-008 | El cajero no puede eliminar un pago | unhappy | API | P1 | ✅ |
 | AUTH-PER-009 | El cajero ve la lista de productos sin opciones de edición, ni siquiera abriendo `?editar=` (regresión del bug corregido en cnsv-kiosco `5973ea4`) | unhappy | UI | P2 | ✅ |
+| AUTH-PER-010 | Un permiso de edición quitado o dado rige desde la siguiente petición, sin volver a iniciar sesión (instancia propia: cambia el usuario en su base) | unhappy | API | P1 | ✅ |
 
 ### Sesión
 
@@ -78,6 +79,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | AUTH-SES-002 | Una sesión cerrada en otra pestaña pide login en el siguiente clic | unhappy | UI | P3 | ✅ |
 | AUTH-SES-003 | La sesión vence a las 24 horas (requiere adelantar el reloj del servidor con libfaketime) | unhappy | API | P5 | ⏳ |
 | AUTH-SES-004 | Iniciar sesión desde un navegador que ya trae la sesión de otro (por ejemplo, plantada) entrega una cookie nueva con los permisos del que entra; la anterior no los gana | unhappy | API | P3 | ✅ |
+| AUTH-SES-005 | La sesión de un usuario eliminado lleva al login y la cookie se borra (instancia propia) | unhappy | API | P1 | ✅ |
 
 ---
 
@@ -131,6 +133,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG-ED-025 | Lo consumido de un producto dado de baja aparece en «Histórico» y se puede reducir, con su precio de venta | happy | UI | P1 | ✅ |
 | REG-ED-026 | Lo consumido de un producto dado de baja no se puede aumentar (ni saltándose la interfaz) | unhappy | API | P1 | ✅ |
 | REG-ED-027 | Un consumo con fecha futura se rechaza y no se guarda; la fecha de hoy sí se acepta | unhappy | API | P1 | ⏳ |
+| REG-ED-028 | El total del editor separa los miles mientras se cambian las cantidades: 250 × S/ 4 muestra «1,000.00» | happy | UI | P3 | ✅ |
 
 ### Resumen del día · `/resumen/{sector}`
 
@@ -189,6 +192,9 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | PAG-GES-019 | Un monto inválido no gasta el formulario: corregido, se registra con el mismo token | unhappy | API | P1 | ✅ |
 | PAG-GES-020 | Pagar de más muestra el saldo actual «S/ 2.00 a favor» en verde, nunca un monto negativo | happy | UI | P1 | ✅ |
 | PAG-GES-021 | Un abono con fecha futura se rechaza sin registrar; la fecha de hoy sí se acepta | unhappy | API | P1 | ⏳ |
+| PAG-GES-022 | Un formulario con un token que el servidor no emitió no registra el abono y avisa «El formulario venció y el abono no se guardó…» | unhappy | API | P1 | ✅ |
+| PAG-GES-023 | Un formulario de pago cargado antes de un reinicio de la app no registra el abono y avisa que venció (instancia propia que se reinicia) | unhappy | API | P1 | ✅ |
+| PAG-GES-024 | Un abono de mil o más se muestra con separador de miles: «S/ 1,500.00» | happy | API | P3 | ✅ |
 
 ### Comprobante · `/comprobante/{id}`
 
@@ -204,6 +210,8 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | PAG-COM-008 | La nota de venta (la imagen que se comparte con la familia) coincide con la captura de referencia, sin la fila del cliente | happy | UI | P5 | ✅ |
 | PAG-COM-009 | Pagar de más muestra «Saldo a favor: S/ 2.00» en el comprobante y «Saldo a favor anterior: - S/ 2.00» la semana siguiente, nunca un monto negativo | unhappy | UI | P1 | ✅ |
 | PAG-COM-010 | Una semana que cruza de año nombra ambos años («28/Diciembre/2026-2/Enero/2027») y arrastra la deuda del año anterior | happy | UI | P1 | ✅ |
+| PAG-COM-011 | Donde el navegador no puede compartir archivos ni copiar imágenes, «Compartir» no aparece y «Copiar» descarga la nota de venta como PNG | unhappy | UI | P4 | ✅ |
+| PAG-COM-012 | Donde el navegador puede compartir archivos, «Compartir» envía la imagen PNG con el mensaje «Nota de venta semanal de…» | happy | UI | P4 | ✅ |
 ---
 
 ## Reportes

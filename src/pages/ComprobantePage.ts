@@ -12,6 +12,8 @@ export class ComprobantePage {
   readonly noConsumption: Locator;
   readonly backLink: Locator;
   readonly copyButton: Locator;
+  /** Solo aparece donde el navegador puede compartir archivos (Web Share). */
+  readonly shareButton: Locator;
   /** El recuadro de la nota de venta: es la imagen que se comparte con la familia. */
   readonly receipt: Locator;
   /** Fila «Cliente» completa (etiqueta y nombre), de ancho fijo. */
@@ -29,6 +31,7 @@ export class ComprobantePage {
     // El primer enlace de la página es el de volver.
     this.backLink = page.getByRole("link").first();
     this.copyButton = page.getByRole("button", { name: /Copiar/ });
+    this.shareButton = page.getByRole("button", { name: /Compartir/ });
     this.receipt = page.locator("#comprobante");
     this.clientRow = page.getByText("Cliente:", { exact: true }).locator("xpath=..");
   }

@@ -215,6 +215,44 @@ test.describe("Pagos › Gestión de pagos (API)", () => {
     });
   });
 
+  test("[PAG-GES-022] un formulario con un token que el servidor no emitió no registra el abono y avisa que venció", async ({
+    api,
+    student,
+  }) => {
+    const editor = await api("editor");
+    const { date } = await editor.paymentForm(student.id);
+    let location = "";
+
+    await test.step("1. Registrar un abono con un token inventado", async () => {
+      const response = await editor.pay(student.id, "4.00", { token: "token-inventado-e2e", date });
+      expect(response.status()).toBe(303);
+      location = response.headers().location;
+      expect(location).toContain("ok=pago-vencido");
+    });
+    await test.step("2. Verificar: la pantalla avisa que el formulario venció", async () => {
+      expect(await editor.html(location)).toContain(
+        "El formulario venció y el abono no se guardó: revisa los pagos y vuelve a registrarlo",
+      );
+    });
+    await test.step("3. Verificar: no se registró ningún pago", async () => {
+      expect(await editor.paymentCount(student.id, date)).toBe(0);
+    });
+  });
+
+  test("[PAG-GES-024] un abono de mil o más se muestra con separador de miles", async ({ api, student }) => {
+    const editor = await api("editor");
+    const { date } = await editor.paymentForm(student.id);
+
+    await test.step("1. Registrar un abono de 1500", async () => {
+      await editor.recordPayment(student.id, "1500");
+    });
+    await test.step("2. Verificar: la pantalla de pagos lo muestra como «S/ 1,500.00»", async () => {
+      const html = await editor.html(`/pagos/${student.id}?fecha=${date}`);
+      expect(html).toContain("S/ 1,500.00");
+      expect(html).not.toContain("1500.00");
+    });
+  });
+
   // Pendientes hasta la release de cnsv-kiosco que valide el formato del monto (decisión del 2026-11-29).
   for (const { id, caso, monto } of [
     { id: "PAG-GES-017", caso: "un monto con notación científica se rechaza sin registrar", monto: "1e3" },
