@@ -3,7 +3,7 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 132 de 150 casos automatizados (88 %).
+**Cobertura:** 133 de 151 casos automatizados (88 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
@@ -17,9 +17,9 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | SEG | 6 | 5 | 0 | 1 | 0 |
 | PWA | 3 | 3 | 0 | 0 | 0 |
 | ACC | 1 | 0 | 1 | 0 | 0 |
-| VIS | 1 | 1 | 0 | 0 | 0 |
+| VIS | 2 | 2 | 0 | 0 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **150** | **132** | **1** | **17** | **0** |
+| **Total** | **151** | **133** | **1** | **17** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -293,6 +293,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | PWA-INS-003 | Sin conexión se muestra «Sin conexión» con «Reintentar», nunca saldos guardados de antes; al volver la conexión, «Reintentar» recarga los datos | unhappy | UI | P4 | ✅ |
 | ACC-AXE-001 | Login, Registro y editor sin violaciones de accesibilidad `serious` ni `critical` (con `@axe-core/playwright`). Hoy falla el contraste de la paleta estilo iOS (`#007aff`, `#8e8e93`, `#99a1af`) | happy | UI | P5 | 🐞 |
 | VIS-MOV-001 | En celular ninguna pantalla tiene desplazamiento horizontal: ningún elemento se sale del ancho, salvo dentro de un contenedor con scroll propio (11 pantallas con datos, más el login) | happy | UI | P5 | ✅ |
+| VIS-MOV-002 | En celular ninguna tarjeta recorta ni corre su contenido: ningún contenedor con `overflow: hidden` tiene contenido más ancho que él, salvo texto cortado con puntos suspensivos (las mismas 11 pantallas con datos) | unhappy | UI | P5 | ✅ |
 
 ---
 
