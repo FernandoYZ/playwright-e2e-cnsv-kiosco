@@ -272,3 +272,28 @@ test.describe("Pagos › Gestión de pagos (API)", () => {
     });
   }
 });
+
+test.describe("Pagos › Gestión de pagos de otro estudiante (API)", () => {
+  test("[PAG-GES-025] un pago no se puede eliminar desde la ruta de otro estudiante", async ({
+    api,
+    student,
+    newStudent,
+  }) => {
+    const editor = await api("editor");
+    const other = await newStudent();
+    const { date } = await editor.paymentForm(other.id);
+    let otherPayment = 0;
+
+    await test.step("1. Registrar un abono al estudiante B", async () => {
+      await editor.recordPayment(other.id, "3.00");
+      [otherPayment] = await editor.paymentIds(other.id, date);
+    });
+    await test.step("2. Eliminarlo con la ruta del estudiante A (/pagos/A/{pago de B}/eliminar): 404", async () => {
+      const response = await editor.deletePayment(student.id, otherPayment, date);
+      expect(response.status()).toBe(404);
+    });
+    await test.step("3. Verificar: el pago de B sigue registrado", async () => {
+      expect(await editor.paymentIds(other.id, date)).toEqual([otherPayment]);
+    });
+  });
+});

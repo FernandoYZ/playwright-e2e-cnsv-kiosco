@@ -69,8 +69,7 @@ test.describe("Calidad › Celular", () => {
     signIn,
     api,
     student,
-  }, testInfo) => {
-    test.skip(testInfo.project.name !== "edge-mobile", "solo aplica al ancho de un celular");
+  }) => {
 
     await test.step("1. Registrar consumos y un abono para que las pantallas tengan datos (por API)", async () => {
       await (await api("cashier")).recordConsumption(student.id, MARTES, { [gelatina.name]: 2, [chaufa.name]: 1 });
@@ -98,8 +97,7 @@ test.describe("Calidad › Celular", () => {
     signIn,
     api,
     student,
-  }, testInfo) => {
-    test.skip(testInfo.project.name !== "edge-mobile", "solo aplica al ancho de un celular");
+  }) => {
 
     await test.step("1. Registrar consumos y un abono para que las pantallas tengan datos (por API)", async () => {
       await (await api("cashier")).recordConsumption(student.id, MARTES, { [gelatina.name]: 2, [chaufa.name]: 1 });

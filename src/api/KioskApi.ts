@@ -278,4 +278,46 @@ export class KioskApi {
     }
     return this.post(`/consumos/${studentId}`, fields, { csrf });
   }
+
+  /**
+   * Abre el editor como el navegador: guarda su token de un solo uso y la cantidad
+   * que mostró cada producto (el campo oculto `original_{id}`).
+   */
+  async openEditor(studentId: number, date: string): Promise<EditorForm> {
+    const html = await this.html(`/consumos/${studentId}?fecha=${date}`);
+    const token = html.match(/name="token" value="([^"]+)"/)?.[1];
+    if (!token) throw new Error("el editor no tiene token");
+    const products: EditorForm["products"] = {};
+    for (const m of html.matchAll(/name="cantidad_(\d+)" value="(\d+)"[^>]*aria-label="Cantidad de ([^"]+)"/g)) {
+      const original = html.match(new RegExp(`name="original_${m[1]}" value="(\\d+)"`))?.[1];
+      if (original === undefined) throw new Error(`el editor no tiene la cantidad original del producto ${m[1]}`);
+      products[htmlUnescape(m[3])] = { id: Number(m[1]), shown: Number(original) };
+    }
+    return { studentId, date, token, products };
+  }
+
+  /**
+   * Guarda un editor ya abierto como lo hace el navegador: envía todos los productos,
+   * con la cantidad que mostró y la nueva (solo cambian los de `changes`).
+   */
+  async saveEditor(form: EditorForm, changes: Record<string, number>, { token = form.token } = {}): Promise<APIResponse> {
+    const fields: FormFields = { fecha: form.date, token };
+    for (const [name, { id, shown }] of Object.entries(form.products)) {
+      fields[`original_${id}`] = shown;
+      fields[`cantidad_${id}`] = changes[name] ?? shown;
+    }
+    for (const name of Object.keys(changes)) {
+      if (!form.products[name]) throw new Error(`producto no disponible en el editor: ${name}`);
+    }
+    return this.post(`/consumos/${form.studentId}`, fields);
+  }
 }
+
+/** Editor de consumos abierto (ver `KioskApi.openEditor`). */
+export type EditorForm = {
+  studentId: number;
+  date: string;
+  token: string;
+  /** Por nombre de producto: su id y la cantidad que mostró el editor al abrirse. */
+  products: Record<string, { id: number; shown: number }>;
+};

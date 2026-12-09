@@ -3,23 +3,23 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 144 de 161 casos automatizados (89 %).
+**Cobertura:** 155 de 170 casos automatizados (91 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
-| AUTH | 33 | 29 | 1 | 3 | 0 |
-| REG | 39 | 36 | 3 | 0 | 0 |
+| AUTH | 35 | 33 | 1 | 1 | 0 |
+| REG | 42 | 39 | 3 | 0 | 0 |
 | INI | 10 | 10 | 0 | 0 | 0 |
-| PAG | 36 | 33 | 3 | 0 | 0 |
+| PAG | 37 | 34 | 3 | 0 | 0 |
 | REP | 11 | 10 | 1 | 0 | 0 |
 | CAT | 17 | 14 | 3 | 0 | 0 |
 | FLU | 2 | 1 | 1 | 0 | 0 |
-| SEG | 6 | 5 | 1 | 0 | 0 |
+| SEG | 9 | 8 | 1 | 0 | 0 |
 | PWA | 3 | 3 | 0 | 0 | 0 |
 | ACC | 1 | 0 | 1 | 0 | 0 |
 | VIS | 2 | 2 | 0 | 0 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **161** | **144** | **14** | **3** | **0** |
+| **Total** | **170** | **155** | **14** | **1** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -42,7 +42,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | AUTH-LOG-006 | El usuario con espacios alrededor inicia sesión igual | happy | UI | P4 | ✅ |
 | AUTH-LOG-007 | Usuario o clave vacíos: el formulario no se envía | unhappy | UI | P4 | ✅ |
 | AUTH-LOG-008 | Cinco intentos fallidos bloquean el login 15 minutos aunque la clave sea correcta (con una IP propia vía `X-Forwarded-For` para no bloquear al resto de la suite) | unhappy | API | P3 | ✅ |
-| AUTH-LOG-009 | Una clave con caracteres especiales (`%`, `&`, `=`, `"`) funciona (requiere un usuario con esa clave: `E2E_SPECIAL_USER` / `E2E_SPECIAL_PASSWORD`) | happy | API | P3 | ⏳ |
+| AUTH-LOG-009 | Una clave con caracteres especiales (`%`, `&`, `=`, `"`) funciona y la misma clave sin su último carácter se rechaza (instancia propia: crea el usuario en su base) | happy | API | P3 | ✅ |
 | AUTH-LOG-010 | Un login sin token CSRF muestra el aviso de seguridad y no abre sesión | unhappy | API | P3 | ✅ |
 | AUTH-LOG-011 | Tres logins correctos y tres incorrectos a la vez desde la misma IP: los correctos entran, los incorrectos reciben 401 (no un bloqueo) y la IP sigue pudiendo entrar | unhappy | API | P2 | ✅ |
 | AUTH-LOG-012 | Diez logins incorrectos a la vez desde la misma IP (mientras otras 10 personas inician sesión): a lo sumo se evalúan 5 claves y el resto recibe el bloqueo. **Bug confirmado** (se evaluaron 6 a 9), pero desde E2E solo se reproduce en parte de las corridas: pendiente hasta la release que lo corrija | unhappy | API | P1 | ⏳ |
@@ -72,6 +72,8 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | AUTH-PER-008 | El cajero no puede eliminar un pago | unhappy | API | P1 | ✅ |
 | AUTH-PER-009 | El cajero ve la lista de productos sin opciones de edición, ni siquiera abriendo `?editar=` (regresión del bug corregido en cnsv-kiosco `5973ea4`) | unhappy | UI | P2 | ✅ |
 | AUTH-PER-010 | Un permiso de edición quitado o dado rige desde la siguiente petición, sin volver a iniciar sesión (instancia propia: cambia el usuario en su base) | unhappy | API | P1 | ✅ |
+| AUTH-PER-011 | El cajero no puede editar ni dar de baja productos o estudiantes enviando el formulario directo: vuelve al Registro y nada cambia | unhappy | API | P1 | ✅ |
+| AUTH-PER-012 | El cajero no gana permisos agregando campos como `puede_editar=1` o `id_usuario=1` a un formulario | unhappy | API | P2 | ✅ |
 
 ### Sesión
 
@@ -79,7 +81,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 |----|------|------|-------|-----------|--------|
 | AUTH-SES-001 | Una cookie de sesión alterada lleva al login y se borra | unhappy | API | P3 | ✅ |
 | AUTH-SES-002 | Una sesión cerrada en otra pestaña pide login en el siguiente clic | unhappy | UI | P3 | ✅ |
-| AUTH-SES-003 | La sesión vence a las 24 horas (requiere adelantar el reloj del servidor con libfaketime) | unhappy | API | P5 | ⏳ |
+| AUTH-SES-003 | La sesión vence a las 24 horas (instancia propia con el reloj del servidor adelantado por libfaketime) | unhappy | API | P5 | ✅ |
 | AUTH-SES-004 | Iniciar sesión desde un navegador que ya trae la sesión de otro (por ejemplo, plantada) entrega una cookie nueva con los permisos del que entra; la anterior no los gana | unhappy | API | P3 | ✅ |
 | AUTH-SES-005 | La sesión de un usuario eliminado lleva al login y la cookie se borra (instancia propia) | unhappy | API | P1 | ✅ |
 
@@ -136,6 +138,9 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG-ED-026 | Lo consumido de un producto dado de baja no se puede aumentar (ni saltándose la interfaz) | unhappy | API | P1 | ✅ |
 | REG-ED-027 | Un consumo con fecha futura se rechaza y no se guarda; la fecha de hoy sí se acepta | unhappy | API | P1 | 🐞 |
 | REG-ED-028 | El total del editor separa los miles mientras se cambian las cantidades: 250 × S/ 4 muestra «1,000.00» | happy | UI | P3 | ✅ |
+| REG-ED-029 | Dos cajeros con el editor del mismo estudiante abierto a la vez no se pisan: si uno sube la gelatina y el otro agrega un keke, quedan las dos ventas (cnsv-kiosco v1.0.7) | unhappy | API | P1 | ✅ |
+| REG-ED-030 | Reenviar el mismo formulario del editor (reintento tras un corte de red) no suma la venta dos veces y avisa «Ese consumo ya estaba guardado: no se guardó de nuevo» | unhappy | API | P1 | ✅ |
+| REG-ED-031 | Un formulario del editor con un token inválido no guarda nada y avisa «El formulario venció y el consumo no se guardó: vuelve a abrir al estudiante y regístralo» | unhappy | API | P2 | ✅ |
 
 ### Resumen del día · `/resumen/{sector}`
 
@@ -197,6 +202,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | PAG-GES-022 | Un formulario con un token que el servidor no emitió no registra el abono y avisa «El formulario venció y el abono no se guardó…» | unhappy | API | P1 | ✅ |
 | PAG-GES-023 | Un formulario de pago cargado antes de un reinicio de la app no registra el abono y avisa que venció (instancia propia que se reinicia) | unhappy | API | P1 | ✅ |
 | PAG-GES-024 | Un abono de mil o más se muestra con separador de miles: «S/ 1,500.00» | happy | API | P3 | ✅ |
+| PAG-GES-025 | Un pago no se puede eliminar desde la ruta de otro estudiante (`/pagos/A/{pago de B}/eliminar` → 404 y el pago sigue) | unhappy | API | P1 | ✅ |
 
 ### Comprobante · `/comprobante/{id}`
 
@@ -291,6 +297,9 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | SEG-CAB-001 | Las páginas se sirven con `Cache-Control: no-store` y los estáticos versionados con caché larga | happy | API | P3 | ✅ |
 | SEG-URL-001 | Un `?fecha=` hostil (`<script>`, inyección SQL, emoji) no rompe ninguna pantalla ni se refleja | unhappy | API | P3 | ✅ |
 | SEG-URL-002 | Un `?fecha=` fuera de 2020–2100 (`0000-01-01`, `9999-12-31`) se rechaza | unhappy | API | P3 | 🐞 |
+| SEG-RUT-001 | Salir de `/public` con `../` codificado no entrega archivos del servidor (404) | unhappy | API | P2 | ✅ |
+| SEG-RUT-002 | La base de datos, los backups, `.env`, `.git/config` y la configuración no se pueden descargar (404 con sesión; nunca 200 sin ella) | unhappy | API | P1 | ✅ |
+| SEG-DOS-001 | Un formulario de 5 MB se rechaza con 413 y la app sigue respondiendo (solo ambiente local) | unhappy | API | P3 | ✅ |
 
 ---
 

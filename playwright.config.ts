@@ -33,7 +33,8 @@ export default defineConfig({
     { name: "api", testDir: "tests/api" },
     // Carga y memoria (pnpm test:perf); fuera de `pnpm test` por su duración.
     { name: "perf", testDir: "tests/perf" },
-    { name: "edge-desktop", testDir: "tests/ui", use: devices["Desktop Edge"] },
+    // Las pruebas de ancho de celular (movil.spec.ts) solo corren en edge-mobile.
+    { name: "edge-desktop", testDir: "tests/ui", testIgnore: "**/calidad/movil.spec.ts", use: devices["Desktop Edge"] },
     // La app se usa sobre todo desde el celular (PWA).
     { name: "edge-mobile", testDir: "tests/ui", use: devices["Pixel 7"] },
   ],

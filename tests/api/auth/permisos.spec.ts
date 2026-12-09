@@ -77,3 +77,64 @@ test.describe("Auth › Permisos (API)", () => {
     });
   });
 });
+
+test.describe("Auth › Permisos con peticiones armadas a mano (API)", () => {
+  test("[AUTH-PER-011] el cajero no puede editar ni dar de baja productos o estudiantes enviando el formulario directo", async ({
+    api,
+    student,
+  }) => {
+    const editor = await api("editor");
+    const cashier = await api("cashier");
+    const nombre = `E2E Producto ${uniqueSuffix().toUpperCase()}`;
+    const productId = await editor.createProduct(nombre, "2.00");
+
+    await test.step("1. Cambiar el nombre y el precio del producto como cajero: vuelve al Registro", async () => {
+      expectBouncedToRegistro(await cashier.updateProduct(productId, `${nombre} Hackeado`, "0.10"));
+    });
+    await test.step("2. Desactivar el producto como cajero: vuelve al Registro", async () => {
+      expectBouncedToRegistro(await cashier.setProductActive(productId, false));
+    });
+    await test.step("3. Cambiar el nombre del estudiante como cajero: vuelve al Registro", async () => {
+      expectBouncedToRegistro(
+        await cashier.post(`/estudiantes/${student.id}`, {
+          nombres: "Hackeado",
+          apellidos: student.apellidos,
+          id_grado: student.gradeId,
+        }),
+      );
+    });
+    await test.step("4. Dar de baja al estudiante como cajero: vuelve al Registro", async () => {
+      expectBouncedToRegistro(await cashier.setStudentActive(student.id, false));
+    });
+    await test.step("5. Verificar (como editor): el producto y el estudiante siguen igual y activos", async () => {
+      const productos = await editor.html("/productos");
+      expect(productos).toContain(`>${nombre}</p>`);
+      expect(productos).not.toContain("Hackeado");
+      expect(await editor.findProductId(nombre)).toBe(productId);
+      expect(await editor.findStudentId(student.sector, student.apellidos, student.nombres)).toBe(student.id);
+    });
+  });
+
+  test("[AUTH-PER-012] el cajero no gana permisos agregando campos como puede_editar o id_usuario", async ({
+    api,
+    student,
+  }) => {
+    const cashier = await api("cashier");
+    const date = await cashier.today(student.id);
+
+    await test.step("1. Guardar un consumo agregando puede_editar=1 e id_usuario=1 al formulario", async () => {
+      const response = await cashier.post(`/consumos/${student.id}`, {
+        fecha: date,
+        puede_editar: 1,
+        id_usuario: 1,
+        usuario: "admin",
+      });
+      expect(response.status()).toBe(303);
+    });
+    await test.step("2. Verificar: el cajero sigue sin poder abrir Cobranza ni Cierre", async () => {
+      for (const ruta of ["/cobranza", "/cierre"]) {
+        expectBouncedToRegistro(await cashier.http.get(ruta, { maxRedirects: 0 }));
+      }
+    });
+  });
+});

@@ -1,6 +1,11 @@
 import { expect, test } from "../../../src/fixtures";
 import { KioskApi } from "../../../src/api/KioskApi";
 import { users } from "../../../src/data/users";
+import { startAppInstance } from "../../../src/local/appInstance";
+
+/** Clave de prueba con los caracteres que rompen un formulario mal codificado, y su hash argon2id (PHC). */
+const SPECIAL_PASSWORD = 'E2e%&="Clave';
+const SPECIAL_PASSWORD_HASH = "$argon2id$v=19$m=19456,t=2,p=1$/yV9dE92b8kOjE5F9ks3pw$l6TggVFQ7dr7HX4g9GU5gwsKmLN5DTEMXMdn7vkMw1A";
 
 /** IP propia vía X-Forwarded-For (rango 10.x.x.x): el límite de intentos no afecta al resto de la suite. */
 const ownIp = () =>
@@ -144,23 +149,38 @@ test.describe("Auth › Login (API)", () => {
     },
   );
 
-  // Pendiente de un prerrequisito externo: un usuario de prueba cuya clave tenga `%`, `&`, `=` y `"`,
-  // configurado con E2E_SPECIAL_USER y E2E_SPECIAL_PASSWORD (la suite no puede crear usuarios).
-  test.fixme("[AUTH-LOG-009] una clave con caracteres especiales (%, &, =, \") funciona", { tag: "@pendiente" }, async ({
-    baseURL,
-  }) => {
-    const user = { username: process.env.E2E_SPECIAL_USER ?? "", password: process.env.E2E_SPECIAL_PASSWORD ?? "" };
-    expect(user.password, "la clave debe tener %, &, = y \"").toMatch(/^(?=.*%)(?=.*&)(?=.*=)(?=.*")/);
-
-    const client = await test.step("1. Iniciar sesión con esa clave (signIn exige 303)", async () =>
-      KioskApi.signIn(baseURL!, user),
-    );
+  // La app no tiene pantalla de usuarios: el usuario se crea en la base de una instancia propia.
+  test("[AUTH-LOG-009] una clave con caracteres especiales (%, &, =, \") funciona", async () => {
+    test.skip(!!process.env.BASE_URL, "crea un usuario en una instancia propia de la app: solo en el ambiente local");
+    const user = { username: "e2e-especial", password: SPECIAL_PASSWORD };
+    const app = await startAppInstance("clave-especial", 3305);
     try {
-      await test.step("2. Verificar: la sesión abre Inicio", async () => {
-        expect((await client.http.get("/", { maxRedirects: 0 })).status()).toBe(200);
+      await test.step("1. Crear un cajero cuya clave tiene %, &, = y \" (en la base de la instancia)", async () => {
+        expect(user.password).toMatch(/^(?=.*%)(?=.*&)(?=.*=)(?=.*")/);
+        app.sql(
+          `INSERT INTO usuarios (usuario, contrasenha, puede_editar) VALUES ('${user.username}', '${SPECIAL_PASSWORD_HASH}', 0)`,
+        );
       });
+      const client = await test.step("2. Iniciar sesión con esa clave (signIn exige 303)", async () =>
+        KioskApi.signIn(app.url, user),
+      );
+      try {
+        await test.step("3. Verificar: la sesión abre el Registro", async () => {
+          expect((await client.http.get("/registro", { maxRedirects: 0 })).status()).toBe(200);
+        });
+        await test.step("4. Verificar: la misma clave sin el último carácter se rechaza", async () => {
+          const other = await KioskApi.anonymous(app.url);
+          try {
+            expect((await other.tryLogin(user.username, user.password.slice(0, -1))).status()).toBe(401);
+          } finally {
+            await other.dispose();
+          }
+        });
+      } finally {
+        await client.dispose();
+      }
     } finally {
-      await client.dispose();
+      await app.stop();
     }
   });
 });

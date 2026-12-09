@@ -29,10 +29,10 @@ test.describe("Auth › Sesión (API)", () => {
     }
   });
 
-  // Pendiente de un prerrequisito externo: libfaketime en WSL (paquete `faketime`); el binario de la app
-  // está enlazado dinámicamente, así que carga LD_PRELOAD. La expiración vive firmada en la cookie
-  // y la valida el servidor, así que mover el reloj del navegador no alcanza: hay que mover el del servidor.
-  test.fixme("[AUTH-SES-003] la sesión vence a las 24 horas", { tag: "@pendiente" }, async () => {
+  // Requiere libfaketime en WSL (paquete `faketime`); el binario de la app está enlazado dinámicamente,
+  // así que carga LD_PRELOAD. La expiración vive firmada en la cookie y la valida el servidor, así que
+  // mover el reloj del navegador no alcanza: hay que mover el del servidor.
+  test("[AUTH-SES-003] la sesión vence a las 24 horas", async () => {
     test.skip(!!process.env.BASE_URL, "levanta una instancia propia de la app: solo en el ambiente local");
     const runDir = ".run/vencimiento";
     mkdirSync(runDir, { recursive: true });
@@ -46,13 +46,14 @@ test.describe("Auth › Sesión (API)", () => {
     try {
       const client = await KioskApi.signIn(app.url, users.cashier);
       try {
-        await test.step("1. Con el reloj del servidor a 23 h 59 min: la sesión sigue activa", async () => {
+        // El cajero no puede abrir Inicio (`/`): su pantalla es el Registro.
+        await test.step("1. Con el reloj del servidor a 23 h 59 min: la sesión sigue activa (el Registro abre)", async () => {
           writeFileSync(`${runDir}/reloj`, "+86340");
-          expect((await client.http.get("/", { maxRedirects: 0 })).status()).toBe(200);
+          expect((await client.http.get("/registro", { maxRedirects: 0 })).status()).toBe(200);
         });
         await test.step("2. Con el reloj a 24 h 1 min: la misma cookie lleva al login", async () => {
           writeFileSync(`${runDir}/reloj`, "+86460");
-          const response = await client.http.get("/", { maxRedirects: 0 });
+          const response = await client.http.get("/registro", { maxRedirects: 0 });
           expect(response.status()).toBe(303);
           expect(response.headers().location).toBe("/login");
         });
