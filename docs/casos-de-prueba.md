@@ -3,12 +3,12 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 133 de 151 casos automatizados (88 %).
+**Cobertura:** 135 de 151 casos automatizados (89 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
 | AUTH | 29 | 26 | 0 | 3 | 0 |
-| REG | 38 | 33 | 0 | 5 | 0 |
+| REG | 38 | 35 | 0 | 3 | 0 |
 | INI | 10 | 10 | 0 | 0 | 0 |
 | PAG | 31 | 28 | 0 | 3 | 0 |
 | REP | 11 | 10 | 0 | 1 | 0 |
@@ -19,7 +19,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ACC | 1 | 0 | 1 | 0 | 0 |
 | VIS | 2 | 2 | 0 | 0 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **151** | **133** | **1** | **17** | **0** |
+| **Total** | **151** | **135** | **1** | **15** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -128,8 +128,8 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG-ED-022 | El editor de un estudiante inexistente responde `404` | unhappy | API | P4 | ✅ |
 | REG-ED-023 | Si el precio de un producto cambió, al editar la celda las unidades ya registradas conservan su precio y solo las nuevas toman el vigente | unhappy | API | P1 | ⏳ |
 | REG-ED-024 | Un consumo del domingo hace aparecer el domingo en la tabla semanal | happy | UI | P2 | ✅ |
-| REG-ED-025 | Lo consumido de un producto dado de baja aparece en «Histórico» y se puede reducir, con su precio de venta | happy | UI | P1 | ⏳ |
-| REG-ED-026 | Lo consumido de un producto dado de baja no se puede aumentar (ni saltándose la interfaz) | unhappy | API | P1 | ⏳ |
+| REG-ED-025 | Lo consumido de un producto dado de baja aparece en «Histórico» y se puede reducir, con su precio de venta | happy | UI | P1 | ✅ |
+| REG-ED-026 | Lo consumido de un producto dado de baja no se puede aumentar (ni saltándose la interfaz) | unhappy | API | P1 | ✅ |
 | REG-ED-027 | Un consumo con fecha futura se rechaza y no se guarda; la fecha de hoy sí se acepta | unhappy | API | P1 | ⏳ |
 
 ### Resumen del día · `/resumen/{sector}`

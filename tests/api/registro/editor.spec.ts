@@ -138,8 +138,7 @@ test.describe("Registro › Editor de consumos (API)", () => {
     }
   });
 
-  // Pending until the cnsv-kiosco release after v1.0.3 ships the «Histórico» section.
-  test.fixme("[REG-ED-026] lo consumido de un producto dado de baja no se puede aumentar", { tag: "@pendiente" }, async ({
+  test("[REG-ED-026] lo consumido de un producto dado de baja no se puede aumentar", async ({
     api,
     student,
   }) => {

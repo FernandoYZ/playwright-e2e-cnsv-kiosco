@@ -247,8 +247,7 @@ test.describe("Registro › Editor de consumos", () => {
     });
   });
 
-  // Pending until the cnsv-kiosco release after v1.0.3 ships the «Histórico» section.
-  test.fixme("[REG-ED-025] lo consumido de un producto dado de baja se puede reducir desde «Histórico»", { tag: "@pendiente" }, async ({
+  test("[REG-ED-025] lo consumido de un producto dado de baja se puede reducir desde «Histórico»", async ({
     page,
     signIn,
     api,
