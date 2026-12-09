@@ -49,7 +49,7 @@ test.describe("Flujos › Zona horaria (API)", () => {
       });
       await editor.dispose();
     } finally {
-      app.stop();
+      await app.stop();
     }
     expect(app.log(), "errores en el log de la instancia").not.toMatch(/\bERROR\b|panicked/);
   });

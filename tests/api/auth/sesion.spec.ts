@@ -60,7 +60,7 @@ test.describe("Auth › Sesión (API)", () => {
         await client.dispose();
       }
     } finally {
-      app.stop();
+      await app.stop();
     }
   });
 
