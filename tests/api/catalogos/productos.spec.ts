@@ -42,9 +42,7 @@ test.describe("Catálogos › Productos (API)", () => {
     });
   });
 
-  // Bug conocido: el test describe lo decidido y falla mientras la app no lo cumpla;
-  // cuando pase, Playwright lo avisa: quitar test.fail y @bug.
-  test.fail("[CAT-PRO-006] un producto con el mismo nombre que otro activo se rechaza, sin distinguir mayúsculas ni espacios", { tag: "@bug", annotation: { type: "bug", description: "cnsv-kiosco acepta productos con el mismo nombre que otro activo (decisión del 2026-11-29: rechazarlos)" } }, async ({
+  test("[CAT-PRO-006] un producto con el mismo nombre que otro activo se rechaza, sin distinguir mayúsculas ni espacios", async ({
     api,
   }) => {
     const editor = await api("editor");

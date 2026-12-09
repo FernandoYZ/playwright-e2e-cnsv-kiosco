@@ -160,9 +160,7 @@ test.describe("Registro › Editor de consumos (API)", () => {
     });
   });
 
-  // Bug conocido: el test describe lo decidido y falla mientras la app no lo cumpla;
-  // cuando pase, Playwright lo avisa: quitar test.fail y @bug.
-  test.fail("[REG-ED-027] un consumo con fecha futura se rechaza y no se guarda", { tag: "@bug", annotation: { type: "bug", description: "cnsv-kiosco guarda consumos con fecha futura (decisión del 2026-11-29: rechazarlos)" } }, async ({
+  test("[REG-ED-027] un consumo con fecha futura se rechaza y no se guarda", async ({
     api,
     student,
   }) => {

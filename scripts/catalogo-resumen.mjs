@@ -28,7 +28,16 @@ const listar = (...args) =>
 const idsDe = (listado) => new Set([...listado.matchAll(/\[([A-Z]+-[A-Z]+-\d{3})\]/g)].map((m) => m[1]));
 
 const completo = listar();
-const pendientesEnTests = idsDe(listar("--grep", "@pendiente"));
+/** Listado de los tests con `etiqueta`; vacío si no hay ninguno (Playwright sale con error). */
+const listarConEtiqueta = (etiqueta) => {
+  try {
+    return listar("--grep", etiqueta);
+  } catch (error) {
+    if (String(error.stderr).includes("No tests found")) return "";
+    throw error;
+  }
+};
+const pendientesEnTests = idsDe(listarConEtiqueta("@pendiente"));
 const enTests = new Set([...idsDe(completo)].filter((id) => !pendientesEnTests.has(id)));
 
 // Un mismo test aparece una vez por proyecto (edge-desktop, edge-mobile); es duplicado solo si

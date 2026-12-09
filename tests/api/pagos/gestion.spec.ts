@@ -191,9 +191,7 @@ test.describe("Pagos › Gestión de pagos (API)", () => {
     });
   });
 
-  // Bug conocido: el test describe lo decidido y falla mientras la app no lo cumpla;
-  // cuando pase, Playwright lo avisa: quitar test.fail y @bug.
-  test.fail("[PAG-GES-021] un abono con fecha futura se rechaza sin registrar", { tag: "@bug", annotation: { type: "bug", description: "cnsv-kiosco registra abonos con fecha futura (decisión del 2026-11-29: rechazarlos)" } }, async ({
+  test("[PAG-GES-021] un abono con fecha futura se rechaza sin registrar", async ({
     api,
     student,
   }) => {

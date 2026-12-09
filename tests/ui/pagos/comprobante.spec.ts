@@ -153,19 +153,19 @@ test.describe("Pagos › Comprobante", () => {
     const previousDebt = 2 * gelatina.price;
     const subtotal = chaufa.price;
 
-    await test.step("1. Registrar 2 gelatinas el martes 22/12/2026 y 1 chaufa el sábado 02/01/2027 (por API)", async () => {
+    await test.step("1. Registrar 2 gelatinas el martes 23/12/2025 y 1 chaufa el sábado 03/01/2026 (por API)", async () => {
       const cashier = await api("cashier");
-      await cashier.recordConsumption(student.id, "2026-12-22", { [gelatina.name]: 2 });
-      await cashier.recordConsumption(student.id, "2027-01-02", { [chaufa.name]: 1 });
+      await cashier.recordConsumption(student.id, "2025-12-23", { [gelatina.name]: 2 });
+      await cashier.recordConsumption(student.id, "2026-01-03", { [chaufa.name]: 1 });
     });
-    await test.step("2. Abrir el comprobante de la semana del lunes 28/12/2026", async () => {
+    await test.step("2. Abrir el comprobante de la semana del lunes 29/12/2025", async () => {
       await signIn("editor");
-      await comprobante.goto(student.id, "2026-12-28");
+      await comprobante.goto(student.id, "2025-12-29");
     });
     await test.step("3. Verificar: el período nombra los dos años", async () => {
-      await expect(comprobante.period).toHaveText("28/Diciembre/2026-2/Enero/2027");
+      await expect(comprobante.period).toHaveText("29/Diciembre/2025-3/Enero/2026");
     });
-    await test.step("4. Verificar: la deuda de 2026 pasa como deuda anterior y el consumo de 2027 suma en la semana", async () => {
+    await test.step("4. Verificar: la deuda de 2025 pasa como deuda anterior y el consumo de 2026 suma en la semana", async () => {
       await expect(comprobante.previousDebt).toHaveText(`S/ ${previousDebt.toFixed(2)}`);
       await expect(comprobante.subtotal).toHaveText(`S/ ${subtotal.toFixed(2)}`);
       await expect(comprobante.total).toHaveText(`S/ ${(previousDebt + subtotal).toFixed(2)}`);

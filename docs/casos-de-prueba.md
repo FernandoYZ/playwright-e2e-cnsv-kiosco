@@ -3,23 +3,23 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 155 de 170 casos automatizados (91 %).
+**Cobertura:** 161 de 170 casos automatizados (95 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
-| AUTH | 35 | 33 | 1 | 1 | 0 |
-| REG | 42 | 39 | 3 | 0 | 0 |
+| AUTH | 35 | 34 | 1 | 0 | 0 |
+| REG | 42 | 40 | 2 | 0 | 0 |
 | INI | 10 | 10 | 0 | 0 | 0 |
-| PAG | 37 | 34 | 3 | 0 | 0 |
-| REP | 11 | 10 | 1 | 0 | 0 |
-| CAT | 17 | 14 | 3 | 0 | 0 |
+| PAG | 37 | 35 | 2 | 0 | 0 |
+| REP | 11 | 11 | 0 | 0 | 0 |
+| CAT | 17 | 16 | 1 | 0 | 0 |
 | FLU | 2 | 1 | 1 | 0 | 0 |
 | SEG | 9 | 8 | 1 | 0 | 0 |
 | PWA | 3 | 3 | 0 | 0 | 0 |
 | ACC | 1 | 0 | 1 | 0 | 0 |
 | VIS | 2 | 2 | 0 | 0 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **170** | **155** | **14** | **1** | **0** |
+| **Total** | **170** | **161** | **9** | **0** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -45,7 +45,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | AUTH-LOG-009 | Una clave con caracteres especiales (`%`, `&`, `=`, `"`) funciona y la misma clave sin su último carácter se rechaza (instancia propia: crea el usuario en su base) | happy | API | P3 | ✅ |
 | AUTH-LOG-010 | Un login sin token CSRF muestra el aviso de seguridad y no abre sesión | unhappy | API | P3 | ✅ |
 | AUTH-LOG-011 | Tres logins correctos y tres incorrectos a la vez desde la misma IP: los correctos entran, los incorrectos reciben 401 (no un bloqueo) y la IP sigue pudiendo entrar | unhappy | API | P2 | ✅ |
-| AUTH-LOG-012 | Diez logins incorrectos a la vez desde la misma IP (mientras otras 10 personas inician sesión): a lo sumo se evalúan 5 claves y el resto recibe el bloqueo. **Bug confirmado** (se evaluaron 6 a 9), pero desde E2E solo se reproduce en parte de las corridas: pendiente hasta la release que lo corrija | unhappy | API | P1 | ⏳ |
+| AUTH-LOG-012 | Diez logins incorrectos a la vez desde la misma IP (mientras otras 10 personas inician sesión): a lo sumo se evalúan 5 claves y el resto recibe el bloqueo (corregido en cnsv-kiosco v1.0.8) | unhappy | API | P1 | ✅ |
 
 ### Cerrar sesión
 
@@ -136,7 +136,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG-ED-024 | Un consumo del domingo hace aparecer el domingo en la tabla semanal | happy | UI | P2 | ✅ |
 | REG-ED-025 | Lo consumido de un producto dado de baja aparece en «Histórico» y se puede reducir, con su precio de venta | happy | UI | P1 | ✅ |
 | REG-ED-026 | Lo consumido de un producto dado de baja no se puede aumentar (ni saltándose la interfaz) | unhappy | API | P1 | ✅ |
-| REG-ED-027 | Un consumo con fecha futura se rechaza y no se guarda; la fecha de hoy sí se acepta | unhappy | API | P1 | 🐞 |
+| REG-ED-027 | Un consumo con fecha futura se rechaza y no se guarda; la fecha de hoy sí se acepta | unhappy | API | P1 | ✅ |
 | REG-ED-028 | El total del editor separa los miles mientras se cambian las cantidades: 250 × S/ 4 muestra «1,000.00» | happy | UI | P3 | ✅ |
 | REG-ED-029 | Dos cajeros con el editor del mismo estudiante abierto a la vez no se pisan: si uno sube la gelatina y el otro agrega un keke, quedan las dos ventas (cnsv-kiosco v1.0.7) | unhappy | API | P1 | ✅ |
 | REG-ED-030 | Reenviar el mismo formulario del editor (reintento tras un corte de red) no suma la venta dos veces y avisa «Ese consumo ya estaba guardado: no se guardó de nuevo» | unhappy | API | P1 | ✅ |
@@ -198,7 +198,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | PAG-GES-018 | Un monto con más de dos decimales (`1.999`) se rechaza sin registrar | unhappy | API | P1 | 🐞 |
 | PAG-GES-019 | Un monto inválido no gasta el formulario: corregido, se registra con el mismo token | unhappy | API | P1 | ✅ |
 | PAG-GES-020 | Pagar de más muestra el saldo actual «S/ 2.00 a favor» en verde, nunca un monto negativo | happy | UI | P1 | ✅ |
-| PAG-GES-021 | Un abono con fecha futura se rechaza sin registrar; la fecha de hoy sí se acepta | unhappy | API | P1 | 🐞 |
+| PAG-GES-021 | Un abono con fecha futura se rechaza sin registrar; la fecha de hoy sí se acepta | unhappy | API | P1 | ✅ |
 | PAG-GES-022 | Un formulario con un token que el servidor no emitió no registra el abono y avisa «El formulario venció y el abono no se guardó…» | unhappy | API | P1 | ✅ |
 | PAG-GES-023 | Un formulario de pago cargado antes de un reinicio de la app no registra el abono y avisa que venció (instancia propia que se reinicia) | unhappy | API | P1 | ✅ |
 | PAG-GES-024 | Un abono de mil o más se muestra con separador de miles: «S/ 1,500.00» | happy | API | P3 | ✅ |
@@ -217,7 +217,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | PAG-COM-007 | Los botones de compartir y copiar están disponibles | happy | UI | P4 | ✅ |
 | PAG-COM-008 | La nota de venta (la imagen que se comparte con la familia) coincide con la captura de referencia, sin la fila del cliente | happy | UI | P5 | ✅ |
 | PAG-COM-009 | Pagar de más muestra «Saldo a favor: S/ 2.00» en el comprobante y «Saldo a favor anterior: - S/ 2.00» la semana siguiente, nunca un monto negativo | unhappy | UI | P1 | ✅ |
-| PAG-COM-010 | Una semana que cruza de año nombra ambos años («28/Diciembre/2026-2/Enero/2027») y arrastra la deuda del año anterior | happy | UI | P1 | ✅ |
+| PAG-COM-010 | Una semana que cruza de año nombra ambos años («29/Diciembre/2025-3/Enero/2026») y arrastra la deuda del año anterior | happy | UI | P1 | ✅ |
 | PAG-COM-011 | Donde el navegador no puede compartir archivos ni copiar imágenes, «Compartir» no aparece y «Copiar» descarga la nota de venta como PNG | unhappy | UI | P4 | ✅ |
 | PAG-COM-012 | Donde el navegador puede compartir archivos, «Compartir» envía la imagen PNG con el mensaje «Nota de venta semanal de…» | happy | UI | P4 | ✅ |
 ---
@@ -233,7 +233,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REP-COB-003 | Quien paga toda su deuda sale de la lista | happy | UI | P1 | ✅ |
 | REP-COB-004 | El mensaje para compartir incluye el nombre, el grado y el monto | happy | UI | P2 | ✅ |
 | REP-COB-005 | Un estudiante con saldo a favor no aparece | happy | UI | P1 | ✅ |
-| REP-COB-006 | Un estudiante dado de baja con deuda sigue en Cobranza marcado «Dado de baja» y su deuda suma en el «Total por cobrar» | unhappy | UI | P1 | 🐞 |
+| REP-COB-006 | Un estudiante dado de baja con deuda sigue en Cobranza marcado «Dado de baja» y su deuda suma en el «Total por cobrar» | unhappy | UI | P1 | ✅ |
 | REP-COB-007 | El «Total por cobrar» es la suma de las deudas de las tarjetas (un saldo a favor no le resta), «N con deuda» es su cantidad, y lo mismo al filtrar por grado | happy | UI | P1 | ✅ |
 
 ### Cierre del día · `/cierre`
@@ -263,7 +263,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | CAT-EST-008 | Un grado inexistente se rechaza | unhappy | API | P2 | ✅ |
 | CAT-EST-009 | Dar de baja a un estudiante mientras un cajero le registra consumos no produce errores | unhappy | API | P2 | ✅ |
 | CAT-EST-010 | Un nombre con saltos de línea o caracteres de control se rechaza; los espacios de los extremos se recortan | unhappy | API | P2 | 🐞 |
-| CAT-EST-011 | Un estudiante con el mismo nombre y grado que otro (sin distinguir mayúsculas ni espacios) se rechaza | unhappy | API | P2 | 🐞 |
+| CAT-EST-011 | Un estudiante con el mismo nombre y grado que otro (sin distinguir mayúsculas ni espacios) se rechaza | unhappy | API | P2 | ✅ |
 
 ### Productos · `/productos`
 
@@ -274,7 +274,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | CAT-PRO-003 | El nombre es obligatorio y admite hasta 100 caracteres | unhappy | API | P2 | ✅ |
 | CAT-PRO-004 | Dar de baja un producto ya no permite venderlo (sin «Agregar») y conserva los consumos ya registrados | happy | UI | P2 | ✅ |
 | CAT-PRO-005 | Reactivarlo lo devuelve al editor | happy | UI | P2 | ✅ |
-| CAT-PRO-006 | Un producto con el mismo nombre que otro activo (sin distinguir mayúsculas ni espacios) se rechaza | unhappy | API | P2 | 🐞 |
+| CAT-PRO-006 | Un producto con el mismo nombre que otro activo (sin distinguir mayúsculas ni espacios) se rechaza | unhappy | API | P2 | ✅ |
 
 ---
 

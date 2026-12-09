@@ -74,9 +74,7 @@ test.describe("Catálogos › Estudiantes (API)", () => {
     });
   });
 
-  // Bug conocido: el test describe lo decidido y falla mientras la app no lo cumpla;
-  // cuando pase, Playwright lo avisa: quitar test.fail y @bug.
-  test.fail("[CAT-EST-011] un estudiante con el mismo nombre y grado que otro se rechaza, sin distinguir mayúsculas ni espacios", { tag: "@bug", annotation: { type: "bug", description: "cnsv-kiosco acepta estudiantes duplicados en el mismo grado (decisión del 2026-11-29: rechazarlos)" } }, async ({
+  test("[CAT-EST-011] un estudiante con el mismo nombre y grado que otro se rechaza, sin distinguir mayúsculas ni espacios", async ({
     api,
   }) => {
     const editor = await api("editor");

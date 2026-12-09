@@ -113,20 +113,9 @@ test.describe("Auth › Login (API)", () => {
     }
   });
 
-  // Bug confirmado (2026-12-09): el bloqueo se revisa antes de verificar la clave y el fallo se anota
-  // después, así que intentos simultáneos esquivan el límite (se evaluaron 6 a 9 claves en vez de 5).
-  // Desde E2E solo se reproduce en parte de las corridas: un test.fail sería inestable. Queda pendiente
-  // hasta la release que anote el intento antes de verificar; con eso pasa siempre y se activa.
-  test.fixme(
+  // Corregido en cnsv-kiosco v1.0.8: los intentos de una misma IP se procesan de a uno.
+  test(
     "[AUTH-LOG-012] diez logins incorrectos a la vez desde la misma IP: solo se evalúan cinco y el resto queda bloqueado",
-    {
-      tag: "@pendiente",
-      annotation: {
-        type: "bug",
-        description:
-          "cnsv-kiosco: intentos de login simultáneos esquivan el límite de 5 por IP (se revisa antes de verificar la clave y el fallo se anota después)",
-      },
-    },
     async ({ baseURL }) => {
       const clients = await clientsFrom(baseURL!, ownIp(), 10);
       // Otra IP (172.16.x.x): los logins de los demás no cuentan para el límite de la IP atacante.
