@@ -4,6 +4,7 @@ import type { KioskApi, Student } from "../../../src/api/KioskApi";
 import { ComprobantePage } from "../../../src/pages/ComprobantePage";
 import { products } from "../../../src/data/catalog";
 import { TablaSemanalPage } from "../../../src/pages/TablaSemanalPage";
+import { mondayOf } from "../../../src/data/dates";
 
 const { gelatina, chaufa } = products;
 
@@ -299,6 +300,88 @@ test.describe("Pagos › Comprobante", () => {
     await test.step("2. Verificar: «Tipo: Profesor» y ninguna fila «Grado:»", async () => {
       await expect(comprobante.type).toHaveText("Profesor");
       await expect(comprobante.grade).toHaveCount(0);
+    });
+  });
+
+  test("[PAG-COM-014] las flechas cambian a la semana anterior y a la siguiente conservando el grado", async ({
+    page,
+    signIn,
+    api,
+    student,
+  }) => {
+    const comprobante = new ComprobantePage(page);
+
+    await test.step("1. Registrar 4 gelatinas la semana anterior y nada esta semana (por API)", async () => {
+      await (await api("cashier")).recordConsumption(student.id, SEMANA_ANTERIOR.martes, { [gelatina.name]: 4 });
+    });
+    await test.step("2. Abrir el comprobante de esta semana como editor: sin consumos", async () => {
+      await signIn("editor");
+      await comprobante.goto(student.id, SEMANA);
+      await expect(comprobante.noConsumption).toBeVisible();
+    });
+    await test.step("3. Tocar ‹: el comprobante de la semana anterior, con las 4 gelatinas y el mismo grado", async () => {
+      await comprobante.previousWeek.click();
+      await expect(page).toHaveURL(`/comprobante/${student.id}?fecha=2026-10-05&grado=${student.gradeId}`);
+      await expect(comprobante.subtotal).toHaveText(`S/ ${(4 * gelatina.price).toFixed(2)}`);
+    });
+    await test.step("4. Tocar ›: vuelve a esta semana", async () => {
+      await comprobante.nextWeek.click();
+      await expect(page).toHaveURL(`/comprobante/${student.id}?fecha=${SEMANA}&grado=${student.gradeId}`);
+      await expect(comprobante.noConsumption).toBeVisible();
+    });
+  });
+
+  test("[PAG-COM-015] abierto desde Cobranza, después de cambiar de semana «Volver» sigue llevando a Cobranza", async ({
+    page,
+    signIn,
+    student,
+  }) => {
+    const comprobante = new ComprobantePage(page);
+
+    await test.step("1. Abrir el comprobante como lo enlaza Cobranza (desde=cobranza)", async () => {
+      await signIn("editor");
+      await comprobante.goto(student.id, SEMANA, "cobranza");
+    });
+    await test.step("2. Tocar ‹", async () => {
+      await comprobante.previousWeek.click();
+      await expect(page).toHaveURL(/fecha=2026-10-05.*desde=cobranza/);
+    });
+    await test.step("3. Verificar: «Volver» lleva a Cobranza", async () => {
+      await comprobante.backLink.click();
+      await expect(page).toHaveURL(/\/cobranza$/);
+    });
+  });
+
+  test("[PAG-COM-016] en la semana actual no hay flecha para avanzar a una semana futura", async ({
+    page,
+    signIn,
+    api,
+    student,
+  }) => {
+    const comprobante = new ComprobantePage(page);
+
+    await test.step("1. Abrir el comprobante de la semana actual (la de la app) como editor", async () => {
+      const monday = mondayOf(await (await api("cashier")).today(student.id));
+      await signIn("editor");
+      await comprobante.goto(student.id, monday);
+    });
+    await test.step("2. Verificar: está ‹ y no está ›", async () => {
+      await expect(comprobante.previousWeek).toBeVisible();
+      await expect(comprobante.nextWeek).toHaveCount(0);
+    });
+  });
+
+  test("[PAG-COM-017] las flechas no forman parte de la imagen del comprobante", async ({ page, signIn, student }) => {
+    const comprobante = new ComprobantePage(page);
+
+    await test.step("1. Abrir el comprobante de una semana pasada como editor", async () => {
+      await signIn("editor");
+      await comprobante.goto(student.id, SEMANA);
+      await expect(comprobante.previousWeek).toBeVisible();
+      await expect(comprobante.nextWeek).toBeVisible();
+    });
+    await test.step("2. Verificar: ninguna flecha está dentro del recuadro que se convierte en imagen", async () => {
+      await expect(comprobante.receipt.getByRole("link")).toHaveCount(0);
     });
   });
 });

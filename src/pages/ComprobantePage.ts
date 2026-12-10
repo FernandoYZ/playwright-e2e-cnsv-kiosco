@@ -14,6 +14,9 @@ export class ComprobantePage {
   readonly type: Locator;
   readonly noConsumption: Locator;
   readonly backLink: Locator;
+  /** Flechas para cambiar de semana, fuera del recuadro que se convierte en imagen. */
+  readonly previousWeek: Locator;
+  readonly nextWeek: Locator;
   readonly copyButton: Locator;
   /** Solo aparece donde el navegador puede compartir archivos (Web Share). */
   readonly shareButton: Locator;
@@ -35,6 +38,8 @@ export class ComprobantePage {
     this.noConsumption = page.getByText("No hay consumos en esta semana");
     // El primer enlace de la página es el de volver.
     this.backLink = page.getByRole("link").first();
+    this.previousWeek = page.getByRole("link", { name: "Semana anterior", exact: true });
+    this.nextWeek = page.getByRole("link", { name: "Semana siguiente", exact: true });
     this.copyButton = page.getByRole("button", { name: /Copiar/ });
     this.shareButton = page.getByRole("button", { name: /Compartir/ });
     this.receipt = page.locator("#comprobante");

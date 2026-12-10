@@ -3,14 +3,14 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 177 de 186 casos automatizados (95 %).
+**Cobertura:** 181 de 190 casos automatizados (95 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
 | AUTH | 35 | 34 | 1 | 0 | 0 |
 | REG | 47 | 45 | 2 | 0 | 0 |
 | INI | 11 | 11 | 0 | 0 | 0 |
-| PAG | 40 | 38 | 2 | 0 | 0 |
+| PAG | 44 | 42 | 2 | 0 | 0 |
 | REP | 14 | 14 | 0 | 0 | 0 |
 | CAT | 21 | 20 | 1 | 0 | 0 |
 | FLU | 2 | 1 | 1 | 0 | 0 |
@@ -19,7 +19,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ACC | 1 | 0 | 1 | 0 | 0 |
 | VIS | 2 | 2 | 0 | 0 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **186** | **177** | **9** | **0** | **0** |
+| **Total** | **190** | **181** | **9** | **0** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -229,6 +229,10 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | PAG-COM-011 | Donde el navegador no puede compartir archivos ni copiar imágenes, «Compartir» no aparece y «Copiar» descarga la nota de venta como PNG | unhappy | UI | P4 | ✅ |
 | PAG-COM-012 | Donde el navegador puede compartir archivos, «Compartir» envía la imagen PNG con el mensaje «Nota de venta semanal de…» | happy | UI | P4 | ✅ |
 | PAG-COM-013 | El comprobante de un profesor dice «Tipo: Profesor» en lugar del grado | happy | UI | P3 | ✅ |
+| PAG-COM-014 | Las flechas ‹ › abren el comprobante de la semana anterior y de la siguiente, conservando el grado | happy | UI | P2 | ✅ |
+| PAG-COM-015 | Abierto desde Cobranza, después de cambiar de semana «Volver» sigue llevando a Cobranza | happy | UI | P3 | ✅ |
+| PAG-COM-016 | En la semana actual no hay flecha para avanzar a una semana futura | happy | UI | P3 | ✅ |
+| PAG-COM-017 | Las flechas no forman parte de la imagen del comprobante | happy | UI | P3 | ✅ |
 ---
 
 ## Reportes
