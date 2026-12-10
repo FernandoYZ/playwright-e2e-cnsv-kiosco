@@ -270,7 +270,11 @@ test.describe("Pagos › Comprobante", () => {
       await comprobante.shareButton.click();
     });
     await test.step("3. Verificar: se compartió una imagen PNG con el mensaje de la nota de venta", async () => {
-      await expect.poll(() => page.evaluate(() => (window as unknown as { __shared: unknown[] }).__shared.length)).toBe(1);
+      // La app genera la imagen (dos pasadas de html-to-image) al cargar la página y el tap la espera:
+      // con la suite en paralelo puede tardar más que los 5 s por defecto de expect.
+      await expect
+        .poll(() => page.evaluate(() => (window as unknown as { __shared: unknown[] }).__shared.length), { timeout: 20_000 })
+        .toBe(1);
       const [shared] = await page.evaluate(
         () => (window as unknown as { __shared: { files: { name: string; type: string; size: number }[]; text: string }[] }).__shared,
       );
