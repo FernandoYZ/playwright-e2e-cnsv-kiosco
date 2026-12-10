@@ -3,23 +3,23 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 161 de 170 casos automatizados (95 %).
+**Cobertura:** 177 de 186 casos automatizados (95 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
 | AUTH | 35 | 34 | 1 | 0 | 0 |
-| REG | 42 | 40 | 2 | 0 | 0 |
-| INI | 10 | 10 | 0 | 0 | 0 |
-| PAG | 37 | 35 | 2 | 0 | 0 |
-| REP | 11 | 11 | 0 | 0 | 0 |
-| CAT | 17 | 16 | 1 | 0 | 0 |
+| REG | 47 | 45 | 2 | 0 | 0 |
+| INI | 11 | 11 | 0 | 0 | 0 |
+| PAG | 40 | 38 | 2 | 0 | 0 |
+| REP | 14 | 14 | 0 | 0 | 0 |
+| CAT | 21 | 20 | 1 | 0 | 0 |
 | FLU | 2 | 1 | 1 | 0 | 0 |
 | SEG | 9 | 8 | 1 | 0 | 0 |
 | PWA | 3 | 3 | 0 | 0 | 0 |
 | ACC | 1 | 0 | 1 | 0 | 0 |
 | VIS | 2 | 2 | 0 | 0 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **170** | **161** | **9** | **0** | **0** |
+| **Total** | **186** | **177** | **9** | **0** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -93,8 +93,9 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
-| REG-SEC-001 | Muestra los dos sectores con los grados que agrupa cada uno | happy | UI | P4 | ✅ |
+| REG-SEC-001 | Muestra los sectores de estudiantes con los grados que agrupa cada uno | happy | UI | P4 | ✅ |
 | REG-SEC-002 | El cajero llega al Registro después de iniciar sesión | happy | UI | P4 | ✅ |
+| REG-SEC-003 | La tarjeta Profesores lleva a la lista de profesores | happy | UI | P4 | ✅ |
 
 ### Lista del sector · `/registro/{sector}`
 
@@ -107,6 +108,8 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG-LIS-006 | Un sector inexistente responde `404` | unhappy | API | P4 | ✅ |
 | REG-LIS-007 | La lista del sector muestra «N unidades» y el resumen del día «N productos» (3 unidades y 2 productos para el mismo estudiante) | happy | UI | P4 | 🐞 |
 | REG-LIS-008 | Los filtros por grado del sector muestran solo ese grado | happy | UI | P4 | ✅ |
+| REG-LIS-009 | La lista de Profesores muestra solo a los profesores | happy | API | P2 | ✅ |
+| REG-LIS-010 | Los sectores de estudiantes (Menor y Mayor) no muestran a los profesores | happy | API | P2 | ✅ |
 
 ### Editor de consumos · `/consumos/{id}`
 
@@ -141,6 +144,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG-ED-029 | Dos cajeros con el editor del mismo estudiante abierto a la vez no se pisan: si uno sube la gelatina y el otro agrega un keke, quedan las dos ventas (cnsv-kiosco v1.0.7) | unhappy | API | P1 | ✅ |
 | REG-ED-030 | Reenviar el mismo formulario del editor (reintento tras un corte de red) no suma la venta dos veces y avisa «Ese consumo ya estaba guardado: no se guardó de nuevo» | unhappy | API | P1 | ✅ |
 | REG-ED-031 | Un formulario del editor con un token inválido no guarda nada y avisa «El formulario venció y el consumo no se guardó: vuelve a abrir al estudiante y regístralo» | unhappy | API | P2 | ✅ |
+| REG-ED-032 | El consumo de un profesor se guarda y vuelve a la lista de Profesores | happy | UI | P1 | ✅ |
 
 ### Resumen del día · `/resumen/{sector}`
 
@@ -150,6 +154,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REG-RES-002 | «Total por producto» suma lo de todos los estudiantes del día | happy | UI | P1 | ✅ |
 | REG-RES-003 | Un día sin consumos muestra «Sin consumos registrados» | happy | UI | P4 | ✅ |
 | REG-RES-004 | El selector de día muestra el resumen de otro día | happy | UI | P4 | ✅ |
+| REG-RES-005 | El resumen de Profesores lista solo los consumos de profesores | happy | API | P3 | ✅ |
 
 ---
 
@@ -169,6 +174,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | INI-SEM-008 | En el celular cada celda muestra su día (el encabezado sale de la pantalla al bajar); en desktop no | happy | UI | P3 | ✅ |
 | INI-SEM-009 | El nombre de un producto no se parte a mitad de palabra en la celda del día («Salchipapa» en una sola línea) | happy | UI | P3 | ✅ |
 | INI-SEM-010 | Un saldo a favor se muestra «S/ 2.00 a favor» en verde, y la semana siguiente lo arrastra en «D Ante», nunca un monto negativo | happy | UI | P1 | ✅ |
+| INI-SEM-011 | La pestaña «Profesores» muestra solo a los profesores con su consumo de la semana | happy | UI | P2 | ✅ |
 
 ---
 
@@ -203,6 +209,8 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | PAG-GES-023 | Un formulario de pago cargado antes de un reinicio de la app no registra el abono y avisa que venció (instancia propia que se reinicia) | unhappy | API | P1 | ✅ |
 | PAG-GES-024 | Un abono de mil o más se muestra con separador de miles: «S/ 1,500.00» | happy | API | P3 | ✅ |
 | PAG-GES-025 | Un pago no se puede eliminar desde la ruta de otro estudiante (`/pagos/A/{pago de B}/eliminar` → 404 y el pago sigue) | unhappy | API | P1 | ✅ |
+| PAG-GES-026 | Un abono a un profesor descuenta su deuda | happy | UI | P1 | ✅ |
+| PAG-GES-027 | «Volver» desde los pagos de un profesor regresa a la pestaña «Profesores» | happy | UI | P4 | ✅ |
 
 ### Comprobante · `/comprobante/{id}`
 
@@ -220,6 +228,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | PAG-COM-010 | Una semana que cruza de año nombra ambos años («29/Diciembre/2025-3/Enero/2026») y arrastra la deuda del año anterior | happy | UI | P1 | ✅ |
 | PAG-COM-011 | Donde el navegador no puede compartir archivos ni copiar imágenes, «Compartir» no aparece y «Copiar» descarga la nota de venta como PNG | unhappy | UI | P4 | ✅ |
 | PAG-COM-012 | Donde el navegador puede compartir archivos, «Compartir» envía la imagen PNG con el mensaje «Nota de venta semanal de…» | happy | UI | P4 | ✅ |
+| PAG-COM-013 | El comprobante de un profesor dice «Tipo: Profesor» en lugar del grado | happy | UI | P3 | ✅ |
 ---
 
 ## Reportes
@@ -235,6 +244,8 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REP-COB-005 | Un estudiante con saldo a favor no aparece | happy | UI | P1 | ✅ |
 | REP-COB-006 | Un estudiante dado de baja con deuda sigue en Cobranza marcado «Dado de baja» y su deuda suma en el «Total por cobrar» | unhappy | UI | P1 | ✅ |
 | REP-COB-007 | El «Total por cobrar» es la suma de las deudas de las tarjetas (un saldo a favor no le resta), «N con deuda» es su cantidad, y lo mismo al filtrar por grado | happy | UI | P1 | ✅ |
+| REP-COB-008 | El filtro «Profesores» muestra solo a los profesores con deuda | happy | UI | P2 | ✅ |
+| REP-COB-009 | El mensaje para compartir de un profesor va dirigido a él | happy | UI | P3 | ✅ |
 
 ### Cierre del día · `/cierre`
 
@@ -244,6 +255,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | REP-CIE-002 | «Cobrado» es la suma de los pagos del día, y se listan | happy | API | P1 | ✅ |
 | REP-CIE-003 | El desglose por sector y producto suma lo mismo que el total | happy | API | P1 | ✅ |
 | REP-CIE-004 | Un día sin movimientos muestra ceros | happy | UI | P2 | ✅ |
+| REP-CIE-005 | Lo vendido a profesores se muestra aparte y Menor + Mayor + Profesores suman lo vendido | happy | API | P1 | ✅ |
 
 ---
 
@@ -264,6 +276,10 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | CAT-EST-009 | Dar de baja a un estudiante mientras un cajero le registra consumos no produce errores | unhappy | API | P2 | ✅ |
 | CAT-EST-010 | Un nombre con saltos de línea o caracteres de control se rechaza; los espacios de los extremos se recortan | unhappy | API | P2 | 🐞 |
 | CAT-EST-011 | Un estudiante con el mismo nombre y grado que otro (sin distinguir mayúsculas ni espacios) se rechaza | unhappy | API | P2 | ✅ |
+| CAT-EST-012 | Dar de alta un profesor eligiendo «Profesor» en lugar del grado lo muestra en la lista de Profesores del Registro | happy | UI | P2 | ✅ |
+| CAT-EST-013 | Un profesor con el mismo nombre que otro profesor (sin distinguir mayúsculas ni espacios) se rechaza | unhappy | API | P2 | ✅ |
+| CAT-EST-014 | Un profesor puede llamarse igual que un estudiante | happy | API | P2 | ✅ |
+| CAT-EST-015 | El filtro «Profesores» muestra solo a los profesores | happy | UI | P3 | ✅ |
 
 ### Productos · `/productos`
 

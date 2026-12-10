@@ -65,4 +65,25 @@ test.describe("Reportes › Cierre del día (API)", () => {
       expect(cierre.product(chaufa.name)).toEqual({ units: 1, total: "S/ 3.50" });
     });
   });
+
+  test("[REP-CIE-005] lo vendido a profesores se muestra aparte y los tres grupos suman el total", async ({
+    api,
+    student,
+    teacher,
+  }) => {
+    const day = "2025-02-06";
+    const cashier = await api("cashier");
+
+    await test.step("1. Registrar S/ 3.00 a un estudiante del sector menor y S/ 3.50 a un profesor ese día", async () => {
+      await cashier.recordConsumption(student.id, day, { [gelatina.name]: 2 });
+      await cashier.recordConsumption(teacher.id, day, { [chaufa.name]: 1 });
+    });
+    await test.step("2. Verificar: Profesores S/ 3.50, Sector Menor S/ 3.00, Sector Mayor S/ 0.00 y Vendido S/ 6.50", async () => {
+      const cierre = await (await api("editor")).dayClose(day);
+      expect(cierre.teachers).toBe("S/ 3.50");
+      expect(cierre.lowerSector).toBe("S/ 3.00");
+      expect(cierre.upperSector).toBe("S/ 0.00");
+      expect(cierre.sold).toBe("S/ 6.50");
+    });
+  });
 });

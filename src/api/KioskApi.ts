@@ -1,12 +1,13 @@
 import { expect, request, type APIRequestContext, type APIResponse } from "@playwright/test";
 import type { User } from "../data/users";
-import { sectorOf, type Sector } from "../data/catalog";
+import { sectorOf, type Group, type Sector } from "../data/catalog";
 
 export type Student = {
   id: number;
   nombres: string;
   apellidos: string;
-  gradeId: number;
+  /** Grado (id_grado) o `"profesores"`. */
+  gradeId: Group;
   sector: Sector;
   /** Como lo muestra la app: "Apellidos, Nombres". */
   fullName: string;
@@ -96,8 +97,8 @@ export class KioskApi {
     return response.text();
   }
 
-  /** Crea un estudiante activo y devuelve su id (leído de la lista de su sector). */
-  async createStudent(data: { nombres: string; apellidos: string; gradeId: number }): Promise<Student> {
+  /** Crea un estudiante (o un profesor, con `gradeId: "profesores"`) activo y devuelve su id (leído de la lista de su sector). */
+  async createStudent(data: { nombres: string; apellidos: string; gradeId: Group }): Promise<Student> {
     const response = await this.post("/estudiantes", {
       nombres: data.nombres,
       apellidos: data.apellidos,
@@ -194,6 +195,7 @@ export class KioskApi {
       collected: soles(`>Cobrado</p><p[^>]*>(S/ -?[\\d,.]+)</p>`),
       lowerSector: soles(`>Sector Menor</span><span[^>]*>(S/ -?[\\d,.]+)</span>`),
       upperSector: soles(`>Sector Mayor</span><span[^>]*>(S/ -?[\\d,.]+)</span>`),
+      teachers: soles(`>Profesores</span><span[^>]*>(S/ -?[\\d,.]+)</span>`),
       /** «Ventas por producto»: unidades y total de un producto, o null si no aparece. */
       product: (name: string) => {
         const m = html.match(

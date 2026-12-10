@@ -3,6 +3,7 @@ import { KioskApi, type Student } from "../api/KioskApi";
 import { LoginPage } from "../pages/LoginPage";
 import { users, type Role } from "../data/users";
 import { uniqueSuffix } from "../data/unique";
+import { TEACHERS, type Group } from "../data/catalog";
 
 type Fixtures = {
   loginPage: LoginPage;
@@ -12,8 +13,10 @@ type Fixtures = {
   api: (role: Role) => Promise<KioskApi>;
   /** Estudiante nuevo y único por test (creado por API), en un grado del sector menor. */
   student: Student;
-  /** Crea más estudiantes únicos (por API) en el grado indicado (por defecto 3, sector menor). */
-  newStudent: (gradeId?: number) => Promise<Student>;
+  /** Crea más estudiantes únicos (por API) en el grado indicado (por defecto 3, sector menor), o profesores con `"profesores"`. */
+  newStudent: (gradeId?: Group) => Promise<Student>;
+  /** Profesor nuevo y único por test (creado por API): compra al fiado igual que un estudiante, sin grado. */
+  teacher: Student;
 };
 
 export const test = base.extend<Fixtures>({
@@ -43,11 +46,15 @@ export const test = base.extend<Fixtures>({
     await use(await newStudent(3)); // 1ro de Secundaria, sector menor
   },
 
+  teacher: async ({ newStudent }, use) => {
+    await use(await newStudent(TEACHERS));
+  },
+
   newStudent: async ({ api }, use) => {
     await use(async (gradeId = 3) => {
       const editor = await api("editor");
       return editor.createStudent({
-        nombres: "Estudiante",
+        nombres: gradeId === TEACHERS ? "Profesor" : "Estudiante",
         apellidos: `E2E ${uniqueSuffix().toUpperCase()}`,
         gradeId,
       });

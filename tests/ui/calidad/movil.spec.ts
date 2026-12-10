@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../../src/fixtures";
-import { products } from "../../../src/data/catalog";
+import { products, type Group } from "../../../src/data/catalog";
 
 const { gelatina, chaufa } = products;
 const SEMANA = "2026-10-12"; // lunes
@@ -47,7 +47,7 @@ async function clippedContent(page: Page): Promise<string[]> {
   );
 }
 
-function screensOf(student: { id: number; sector: string; gradeId: number }): string[] {
+function screensOf(student: { id: number; sector: string; gradeId: Group }): string[] {
   return [
     `/registro`,
     `/registro/${student.sector}?fecha=${MARTES}`,

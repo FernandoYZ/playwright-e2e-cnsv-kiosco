@@ -258,4 +258,30 @@ test.describe("Inicio › Tabla semanal", () => {
       expect(lines).toBe(1);
     });
   });
+
+  test("[INI-SEM-011] la pestaña «Profesores» muestra solo a los profesores con su consumo de la semana", async ({
+    page,
+    signIn,
+    api,
+    student,
+    teacher,
+  }) => {
+    const semanal = new TablaSemanalPage(page);
+
+    await test.step("1. Registrar 2 gelatinas a un profesor y a un estudiante, el martes (por API)", async () => {
+      const cashier = await api("cashier");
+      await cashier.recordConsumption(teacher.id, DIA.martes, { [gelatina.name]: 2 });
+      await cashier.recordConsumption(student.id, DIA.martes, { [gelatina.name]: 2 });
+    });
+    await test.step("2. Abrir la semana en la pestaña «Profesores» como editor", async () => {
+      await signIn("editor");
+      await semanal.goto(SEMANA, 3);
+      await semanal.gradeTab("Profesores").click();
+      await expect(semanal.activeGrade).toHaveText("Profesores");
+    });
+    await test.step("3. Verificar: el profesor con S/ 3.00 en la semana, y no el estudiante", async () => {
+      expect((await semanal.readRow(teacher.fullName)).subtotal).toBe("S/ 3.00");
+      await expect(semanal.row(student.fullName)).toHaveCount(0);
+    });
+  });
 });

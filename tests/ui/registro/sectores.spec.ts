@@ -2,7 +2,7 @@ import { expect, test } from "../../../src/fixtures";
 import { RegistroPage } from "../../../src/pages/RegistroPage";
 
 test.describe("Registro › Sectores", () => {
-  test("[REG-SEC-001] muestra los dos sectores con los grados que agrupa cada uno", { tag: "@smoke" }, async ({
+  test("[REG-SEC-001] muestra los sectores de estudiantes con los grados que agrupa cada uno", { tag: "@smoke" }, async ({
     page,
     signIn,
   }) => {
@@ -26,6 +26,22 @@ test.describe("Registro › Sectores", () => {
     await test.step("2. Verificar: su pantalla de inicio es el Registro de Consumos", async () => {
       await expect(page).toHaveURL(/\/registro$/);
       await expect(new RegistroPage(page).heading).toBeVisible();
+    });
+  });
+
+  test("[REG-SEC-003] la tarjeta Profesores lleva a la lista de profesores", { tag: "@smoke" }, async ({ page, signIn }) => {
+    const registro = new RegistroPage(page);
+
+    await test.step("1. Abrir el Registro como cajero", async () => {
+      await signIn("cashier");
+      await registro.goto();
+    });
+    await test.step("2. Entrar a «Profesores»", async () => {
+      await registro.openSector("profesores");
+    });
+    await test.step("3. Verificar: es la lista de profesores", async () => {
+      await expect(page).toHaveURL(/\/registro\/profesores$/);
+      await expect(page.getByText(/Selecciona un profesor para registrar/)).toBeVisible();
     });
   });
 });

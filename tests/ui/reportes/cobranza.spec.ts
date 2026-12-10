@@ -1,6 +1,7 @@
 import { expect, test } from "../../../src/fixtures";
 import { products } from "../../../src/data/catalog";
 import { CobranzaPage, toCents } from "../../../src/pages/CobranzaPage";
+import { TEACHERS } from "../../../src/data/catalog";
 
 const { gelatina, chaufa } = products;
 
@@ -186,6 +187,58 @@ test.describe("Reportes › Cobranza", () => {
     await test.step("4. Verificar: el «Total por cobrar» es la suma de las tarjetas, incluida la suya", async () => {
       const sum = (await cobranza.cardAmountsInCents()).reduce((a, b) => a + b, 0);
       expect(toCents(await cobranza.total.innerText())).toBe(sum);
+    });
+  });
+
+  test("[REP-COB-008] el filtro «Profesores» muestra solo a los profesores con deuda", async ({
+    page,
+    signIn,
+    api,
+    student,
+    teacher,
+  }) => {
+    const cobranza = new CobranzaPage(page);
+
+    await test.step("1. Registrar S/ 3.00 de consumo a un profesor y a un estudiante (por API)", async () => {
+      const cashier = await api("cashier");
+      const today = await cashier.today(teacher.id);
+      await cashier.recordConsumption(teacher.id, today, { [gelatina.name]: 2 });
+      await cashier.recordConsumption(student.id, today, { [gelatina.name]: 2 });
+    });
+    await test.step("2. Abrir Cobranza filtrada por «Profesores» como editor", async () => {
+      await signIn("editor");
+      await cobranza.goto();
+      await page.getByRole("link", { name: "Profesores", exact: true }).click();
+      await expect(page).toHaveURL(/\/cobranza\?grado=profesores$/);
+    });
+    await test.step("3. Verificar: está el profesor con su deuda y no el estudiante", async () => {
+      await expect(cobranza.card(teacher.fullName)).toContainText("S/ 3.00");
+      await expect(cobranza.card(student.fullName)).toHaveCount(0);
+    });
+  });
+
+  test("[REP-COB-009] el mensaje para compartir de un profesor va dirigido a él", async ({
+    page,
+    signIn,
+    api,
+    teacher,
+  }) => {
+    const cobranza = new CobranzaPage(page);
+
+    await test.step("1. Registrar S/ 3.00 de consumo al profesor (por API)", async () => {
+      const cashier = await api("cashier");
+      await cashier.recordConsumption(teacher.id, await cashier.today(teacher.id), { [gelatina.name]: 2 });
+    });
+    await test.step("2. Abrir Cobranza como editor", async () => {
+      await signIn("editor");
+      await cobranza.goto(TEACHERS);
+    });
+    await test.step("3. Verificar: el botón «Compartir» le habla al profesor, sin grado", async () => {
+      await expect(cobranza.shareButton(teacher.fullName)).toHaveAttribute(
+        "data-share-text",
+        `Hola, ${teacher.nombres} ${teacher.apellidos}, le saludamos del Kiosco del Valle. ` +
+          "Tiene un saldo pendiente de S/ 3.00. ¡Gracias por su preferencia!",
+      );
     });
   });
 });

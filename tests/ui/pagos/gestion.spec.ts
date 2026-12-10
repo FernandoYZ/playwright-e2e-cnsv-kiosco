@@ -1,6 +1,7 @@
 import { expect, test } from "../../../src/fixtures";
 import { PagosPage } from "../../../src/pages/PagosPage";
 import { products } from "../../../src/data/catalog";
+import { TablaSemanalPage } from "../../../src/pages/TablaSemanalPage";
 
 const { gelatina } = products;
 
@@ -114,6 +115,46 @@ test.describe("Pagos › Gestión de pagos", () => {
       const editor = await api("editor");
       const { date } = await editor.paymentForm(student.id);
       expect(await editor.paymentCount(student.id, date)).toBe(1);
+    });
+  });
+
+  test("[PAG-GES-026] un abono a un profesor descuenta su deuda", async ({ page, signIn, api, teacher }) => {
+    const pagos = new PagosPage(page);
+
+    await test.step("1. Registrar S/ 3.00 de consumo al profesor (por API)", async () => {
+      const cashier = await api("cashier");
+      await cashier.recordConsumption(teacher.id, await cashier.today(teacher.id), { [gelatina.name]: 2 });
+    });
+    await test.step("2. Registrar un abono de S/ 1.00 como editor", async () => {
+      await signIn("editor");
+      await pagos.goto(teacher.id);
+      await pagos.pay("1.00");
+    });
+    await test.step("3. Verificar: el abono aparece y el saldo actual baja a S/ 2.00", async () => {
+      await expect(pagos.payment("S/ 1.00")).toBeVisible();
+      await expect(pagos.currentBalance).toHaveText("S/ 2.00");
+    });
+  });
+
+  test("[PAG-GES-027] «Volver» desde los pagos de un profesor regresa a la pestaña «Profesores»", async ({
+    page,
+    signIn,
+    teacher,
+  }) => {
+    const pagos = new PagosPage(page);
+    const semanal = new TablaSemanalPage(page);
+
+    await test.step("1. Abrir los pagos de un profesor como editor", async () => {
+      await signIn("editor");
+      await pagos.goto(teacher.id, "2026-10-14");
+    });
+    await test.step("2. Volver a la semana", async () => {
+      await page.getByRole("link", { name: /Volver|Atrás/ }).first().click();
+    });
+    await test.step("3. Verificar: la tabla semanal abre en la pestaña «Profesores» con el profesor", async () => {
+      await expect(page).toHaveURL(/grado=profesores/);
+      await expect(semanal.activeGrade).toHaveText("Profesores");
+      await expect(semanal.row(teacher.fullName)).toBeVisible();
     });
   });
 });

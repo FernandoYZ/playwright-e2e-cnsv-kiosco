@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+import type { Group } from "../data/catalog";
 
 /** Inicio: tabla semanal de consumos por grado (`/?fecha=&grado=`). */
 export class TablaSemanalPage {
@@ -15,7 +16,7 @@ export class TablaSemanalPage {
     this.activeGrade = page.locator('a[aria-current="page"]');
   }
 
-  async goto(monday: string, gradeId: number) {
+  async goto(monday: string, gradeId: Group) {
     await this.page.goto(`/?fecha=${monday}&grado=${gradeId}`);
   }
 

@@ -1,6 +1,7 @@
 import { expect, test } from "../../../src/fixtures";
 import { products } from "../../../src/data/catalog";
 import { uniqueSuffix } from "../../../src/data/unique";
+import { TEACHERS } from "../../../src/data/catalog";
 
 test.describe("Catálogos › Estudiantes (API)", () => {
   test("[CAT-EST-003] más de 100 caracteres se rechaza", async ({ api }) => {
@@ -90,6 +91,43 @@ test.describe("Catálogos › Estudiantes (API)", () => {
     await test.step("3. Verificar: hay un solo estudiante con ese nombre", async () => {
       const html = await editor.html("/estudiantes");
       expect(html.toLowerCase().split(apellidos.toLowerCase()).length - 1).toBe(1);
+    });
+  });
+
+  test("[CAT-EST-013] un profesor con el mismo nombre que otro profesor (sin distinguir mayúsculas ni espacios) se rechaza", async ({
+    api,
+    teacher,
+  }) => {
+    const editor = await api("editor");
+
+    await test.step("1. Registrar otro profesor con el mismo nombre en mayúsculas/minúsculas y con espacios", async () => {
+      const response = await editor.post("/estudiantes", {
+        nombres: `  ${teacher.nombres.toUpperCase()} `,
+        apellidos: teacher.apellidos.toLowerCase(),
+        id_grado: TEACHERS,
+      });
+      expect(response.status()).toBe(400);
+      expect(await response.text()).toContain("Ya existe un profesor con ese nombre.");
+    });
+    await test.step("2. Verificar: sigue habiendo un solo profesor con ese nombre", async () => {
+      const html = await editor.html("/registro/profesores");
+      expect(html.split(`data-name="${teacher.apellidos} ${teacher.nombres}"`)).toHaveLength(2);
+    });
+  });
+
+  test("[CAT-EST-014] un profesor puede llamarse igual que un estudiante", async ({ api, student }) => {
+    const editor = await api("editor");
+
+    await test.step("1. Registrar un profesor con el nombre de un estudiante existente", async () => {
+      const profesor = await editor.createStudent({
+        nombres: student.nombres,
+        apellidos: student.apellidos,
+        gradeId: TEACHERS,
+      });
+      expect(profesor.id).not.toBe(student.id);
+    });
+    await test.step("2. Verificar: el estudiante sigue en su sector", async () => {
+      expect(await editor.findStudentId(student.sector, student.apellidos, student.nombres)).toBe(student.id);
     });
   });
 });

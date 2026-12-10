@@ -9,6 +9,9 @@ export class ComprobantePage {
   readonly favorBalance: Locator;
   readonly previousFavorBalance: Locator;
   readonly period: Locator;
+  /** «Grado:» de un estudiante; un profesor lleva «Tipo: Profesor» en su lugar. */
+  readonly grade: Locator;
+  readonly type: Locator;
   readonly noConsumption: Locator;
   readonly backLink: Locator;
   readonly copyButton: Locator;
@@ -27,6 +30,8 @@ export class ComprobantePage {
     this.favorBalance = this.valueOf("Saldo a favor:");
     this.previousFavorBalance = this.valueOf("Saldo a favor anterior:");
     this.period = this.valueOf("Periodo:");
+    this.grade = this.valueOf("Grado:");
+    this.type = this.valueOf("Tipo:");
     this.noConsumption = page.getByText("No hay consumos en esta semana");
     // El primer enlace de la página es el de volver.
     this.backLink = page.getByRole("link").first();

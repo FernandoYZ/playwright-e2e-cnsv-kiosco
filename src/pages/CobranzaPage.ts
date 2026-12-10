@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+import type { Group } from "../data/catalog";
 
 /** Cobranza (`/cobranza`): estudiantes con deuda, de mayor a menor. */
 export class CobranzaPage {
@@ -16,7 +17,7 @@ export class CobranzaPage {
     this.debtorsBadge = page.getByText(/^\d+ con deuda$/);
   }
 
-  async goto(gradeId?: number) {
+  async goto(gradeId?: Group) {
     await this.page.goto(`/cobranza${gradeId ? `?grado=${gradeId}` : ""}`);
   }
 

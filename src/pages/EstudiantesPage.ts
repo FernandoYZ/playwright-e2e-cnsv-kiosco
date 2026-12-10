@@ -15,7 +15,7 @@ export class EstudiantesPage extends BasePage {
     this.newLastName = page.locator("#new-last");
     this.newFirstName = page.locator("#new-first");
     this.newGrade = page.locator("#new-grade");
-    this.register = page.getByRole("button", { name: "Registrar Estudiante" });
+    this.register = page.getByRole("button", { name: "Registrar", exact: true });
     this.rows = new CatalogRow(page, "Bajar");
   }
 

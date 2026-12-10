@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+import type { Group } from "../data/catalog";
 
 /** Editor de consumos de un estudiante en un día. */
 export class ConsumoPage {
@@ -14,7 +15,7 @@ export class ConsumoPage {
    * Abre el editor. Con `sector` (o `grado`), como lo enlaza la lista del sector, al
    * guardar vuelve a esa lista; sin ellos vuelve a la tabla semanal.
    */
-  async goto(studentId: number, query: { fecha?: string; sector?: string; grado?: number } = {}) {
+  async goto(studentId: number, query: { fecha?: string; sector?: string; grado?: Group } = {}) {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(query)) if (value !== undefined) params.set(key, String(value));
     const search = params.toString();

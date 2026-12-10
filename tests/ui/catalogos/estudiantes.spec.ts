@@ -117,4 +117,47 @@ test.describe("Catálogos › Estudiantes", () => {
       await expect(new RegistroPage(page).student(student.fullName)).toBeVisible();
     });
   });
+
+  test("[CAT-EST-012] dar de alta un profesor eligiendo «Profesor» lo muestra en la lista de Profesores del Registro", async ({
+    page,
+    signIn,
+  }) => {
+    const estudiantes = new EstudiantesPage(page);
+    const registro = new RegistroPage(page);
+    const apellidos = `E2E Docente ${uniqueSuffix().toUpperCase()}`;
+    const fullName = `${apellidos}, Carmen`;
+
+    await test.step("1. Registrar a un profesor eligiendo «Profesor» en lugar del grado, como editor", async () => {
+      await signIn("editor");
+      await estudiantes.goto();
+      await estudiantes.create({ apellidos, nombres: "Carmen", gradeName: "Profesor" });
+    });
+    await test.step("2. Verificar: aparece en la lista como «Profesor»", async () => {
+      await expect(estudiantes.row(fullName)).toContainText("Profesor");
+    });
+    await test.step("3. Verificar: aparece en el Registro de Profesores", async () => {
+      await page.goto("/registro/profesores");
+      await expect(registro.student(fullName)).toBeVisible();
+    });
+  });
+
+  test("[CAT-EST-015] el filtro «Profesores» muestra solo a los profesores", async ({
+    page,
+    signIn,
+    student,
+    teacher,
+  }) => {
+    const estudiantes = new EstudiantesPage(page);
+
+    await test.step("1. Abrir Estudiantes filtrado por «Profesores» como editor", async () => {
+      await signIn("editor");
+      await estudiantes.goto();
+      await page.getByRole("link", { name: "Profesores", exact: true }).click();
+      await expect(page).toHaveURL(/\/estudiantes\?grado=profesores$/);
+    });
+    await test.step("2. Verificar: está el profesor y no el estudiante", async () => {
+      await expect(estudiantes.row(teacher.fullName)).toBeVisible();
+      await expect(estudiantes.row(student.fullName)).toHaveCount(0);
+    });
+  });
 });

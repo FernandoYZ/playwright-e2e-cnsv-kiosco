@@ -280,4 +280,21 @@ test.describe("Pagos › Comprobante", () => {
       expect(shared.text).toContain(`Nota de venta semanal de ${student.nombres}`);
     });
   });
+
+  test("[PAG-COM-013] el comprobante de un profesor dice «Tipo: Profesor» en lugar del grado", async ({
+    page,
+    signIn,
+    teacher,
+  }) => {
+    const comprobante = new ComprobantePage(page);
+
+    await test.step("1. Abrir el comprobante semanal de un profesor como editor", async () => {
+      await signIn("editor");
+      await comprobante.goto(teacher.id, SEMANA);
+    });
+    await test.step("2. Verificar: «Tipo: Profesor» y ninguna fila «Grado:»", async () => {
+      await expect(comprobante.type).toHaveText("Profesor");
+      await expect(comprobante.grade).toHaveCount(0);
+    });
+  });
 });

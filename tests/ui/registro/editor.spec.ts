@@ -372,4 +372,35 @@ test.describe("Registro › Editor de consumos", () => {
       await expect(editor.total).toHaveText("1,000.00");
     });
   });
+
+  test("[REG-ED-032] el consumo de un profesor se guarda y vuelve a la lista de Profesores", async ({
+    page,
+    signIn,
+    teacher,
+  }) => {
+    const registro = new RegistroPage(page);
+    const editor = new ConsumoPage(page);
+
+    await test.step("1. Iniciar sesión como cajero", async () => {
+      await signIn("cashier");
+    });
+    await test.step("2. Entrar a «Profesores» y abrir al profesor", async () => {
+      await registro.goto();
+      await registro.openSector("profesores");
+      await registro.student(teacher.fullName).click();
+      await expect(editor.heading(teacher.fullName)).toBeVisible();
+    });
+    await test.step("3. Agregar 1 gelatina y guardar", async () => {
+      await editor.add(gelatina.name);
+      await editor.save.click();
+    });
+    await test.step("4. Verificar: vuelve a la lista de Profesores con el mensaje", async () => {
+      await expect(page).toHaveURL(/\/registro\/profesores/);
+      await expect(registro.savedMessage).toBeVisible();
+    });
+    await test.step("5. Verificar: lo guardado se conserva al volver a abrir el editor", async () => {
+      await registro.student(teacher.fullName).click();
+      await expect(editor.quantity(gelatina.name)).toHaveValue("1");
+    });
+  });
 });
