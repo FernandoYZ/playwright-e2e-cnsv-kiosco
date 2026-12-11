@@ -42,6 +42,9 @@ test.describe("Auth › Sesión (API)", () => {
       LD_PRELOAD: "/usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1",
       FAKETIME_TIMESTAMP_FILE: clock,
       FAKETIME_NO_CACHE: "1",
+      // Solo el reloj de pared (con el que vence la sesión): adelantar también el monotónico
+      // dispara de golpe los timers de tokio (el respaldo horario) y ensucia el log.
+      FAKETIME_DONT_FAKE_MONOTONIC: "1",
     });
     try {
       const client = await KioskApi.signIn(app.url, users.cashier);
@@ -60,6 +63,10 @@ test.describe("Auth › Sesión (API)", () => {
       } finally {
         await client.dispose();
       }
+    } catch (error) {
+      // Falló una vez bajo carga sin causa conocida: el log de la instancia queda en el reporte.
+      await test.info().attach("app.log (instancia vencimiento)", { body: app.log(), contentType: "text/plain" });
+      throw error;
     } finally {
       await app.stop();
     }

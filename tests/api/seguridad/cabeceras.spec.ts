@@ -80,4 +80,27 @@ test.describe("Seguridad › Cookies y cabeceras (API)", () => {
       });
     }
   });
+
+  test("[SEG-URL-003] un ?grado= hostil no rompe ninguna pantalla ni se refleja", async ({ api, student }) => {
+    const editor = await api("editor");
+    // Cada valor en la URL y el fragmento que delataría que se reflejó (la app lo ignora y usa el grado propio o ninguno).
+    const hostiles = [
+      ["%3Cscript%3Ealert(1)%3C%2Fscript%3E", "alert(1)"],
+      ["profesores%27%20OR%201%3D1%20--", "OR 1=1"],
+      ["%F0%9F%93%85", "📅"],
+      ["99", "grado=99"],
+    ];
+    const rutas = ["/", "/estudiantes", "/cobranza", `/comprobante/${student.id}`, `/pagos/${student.id}`];
+
+    for (const [n, ruta] of rutas.entries()) {
+      await test.step(`${n + 1}. ${ruta} con cada valor hostil: 200 y sin reflejarlo`, async () => {
+        for (const [valor, rastro] of hostiles) {
+          const url = `${ruta}${ruta.includes("?") ? "&" : "?"}grado=${valor}`;
+          const response = await editor.http.get(url);
+          expect(response.status(), url).toBe(200);
+          expect(await response.text(), url).not.toContain(rastro);
+        }
+      });
+    }
+  });
 });

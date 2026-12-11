@@ -3,7 +3,7 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 181 de 190 casos automatizados (95 %).
+**Cobertura:** 184 de 193 casos automatizados (95 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
@@ -12,14 +12,14 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | INI | 11 | 11 | 0 | 0 | 0 |
 | PAG | 44 | 42 | 2 | 0 | 0 |
 | REP | 14 | 14 | 0 | 0 | 0 |
-| CAT | 21 | 20 | 1 | 0 | 0 |
-| FLU | 2 | 1 | 1 | 0 | 0 |
-| SEG | 9 | 8 | 1 | 0 | 0 |
+| CAT | 22 | 21 | 1 | 0 | 0 |
+| FLU | 3 | 2 | 1 | 0 | 0 |
+| SEG | 10 | 9 | 1 | 0 | 0 |
 | PWA | 3 | 3 | 0 | 0 | 0 |
 | ACC | 1 | 0 | 1 | 0 | 0 |
 | VIS | 2 | 2 | 0 | 0 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **190** | **181** | **9** | **0** | **0** |
+| **Total** | **193** | **184** | **9** | **0** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -273,9 +273,9 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | CAT-EST-002 | Nombres y apellidos son obligatorios (vacíos: el formulario no se envía; solo espacios: el servidor lo rechaza) | unhappy | UI | P2 | ✅ |
 | CAT-EST-003 | Más de 100 caracteres se rechaza | unhappy | API | P2 | ✅ |
 | CAT-EST-004 | Tildes, ñ, apóstrofes y guiones se guardan y se muestran bien | happy | UI | P2 | ✅ |
-| CAT-EST-005 | Cambiar de grado lo mueve de sector | happy | UI | P2 | ✅ |
-| CAT-EST-006 | Dar de baja lo saca del Registro | happy | UI | P2 | ✅ |
-| CAT-EST-007 | Reactivarlo lo devuelve al Registro | happy | UI | P2 | ✅ |
+| CAT-EST-005 | Cambiar de grado lo mueve de sector. En local también verifica la base. | happy | UI | P2 | ✅ |
+| CAT-EST-006 | Dar de baja lo saca del Registro. En local también verifica la base. | happy | UI | P2 | ✅ |
+| CAT-EST-007 | Reactivarlo lo devuelve al Registro. En local también verifica la base. | happy | UI | P2 | ✅ |
 | CAT-EST-008 | Un grado inexistente se rechaza | unhappy | API | P2 | ✅ |
 | CAT-EST-009 | Dar de baja a un estudiante mientras un cajero le registra consumos no produce errores | unhappy | API | P2 | ✅ |
 | CAT-EST-010 | Un nombre con saltos de línea o caracteres de control se rechaza; los espacios de los extremos se recortan | unhappy | API | P2 | 🐞 |
@@ -284,6 +284,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | CAT-EST-013 | Un profesor con el mismo nombre que otro profesor (sin distinguir mayúsculas ni espacios) se rechaza | unhappy | API | P2 | ✅ |
 | CAT-EST-014 | Un profesor puede llamarse igual que un estudiante | happy | API | P2 | ✅ |
 | CAT-EST-015 | El filtro «Profesores» muestra solo a los profesores | happy | UI | P3 | ✅ |
+| CAT-EST-016 | Agregar `tipo=profesor` al formulario no convierte a un estudiante en profesor: lo decide el grado elegido | unhappy | API | P2 | ✅ |
 
 ### Productos · `/productos`
 
@@ -303,6 +304,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ID | Caso | Tipo | Nivel | Prioridad | Estado |
 |----|------|------|-------|-----------|--------|
 | FLU-CON-001 | Un consumo que registra el cajero en el editor y un abono del editor cuadran en el resumen del día, la tabla semanal, Cobranza, la gestión de pagos y el comprobante | happy | UI | P1 | ✅ |
+| FLU-PRO-001 | Alta, edición y baja de un profesor por la pantalla: en cada paso la base guarda lo mismo que se ve (`tipo` profesor, sin grado, activo/inactivo; lee la base en modo solo lectura, solo local) | happy | UI | P2 | ✅ |
 | FLU-ZON-001 | «Hoy» es el día de Perú aunque el servidor esté en otra zona horaria: el editor abre en la fecha de Perú y el abono propone el lunes de esa semana (levanta una instancia extra con `TZ` hostil; solo local) | unhappy | API | P1 | 🐞 |
 
 ---
@@ -317,6 +319,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | SEG-CAB-001 | Las páginas se sirven con `Cache-Control: no-store` y los estáticos versionados con caché larga | happy | API | P3 | ✅ |
 | SEG-URL-001 | Un `?fecha=` hostil (`<script>`, inyección SQL, emoji) no rompe ninguna pantalla ni se refleja | unhappy | API | P3 | ✅ |
 | SEG-URL-002 | Un `?fecha=` fuera de 2020–2100 (`0000-01-01`, `9999-12-31`) se rechaza | unhappy | API | P3 | 🐞 |
+| SEG-URL-003 | Un `?grado=` hostil (`<script>`, inyección SQL, emoji, grado inexistente) no rompe Inicio, Estudiantes, Cobranza, comprobante ni pagos, ni se refleja | unhappy | API | P3 | ✅ |
 | SEG-RUT-001 | Salir de `/public` con `../` codificado no entrega archivos del servidor (404) | unhappy | API | P2 | ✅ |
 | SEG-RUT-002 | La base de datos, los backups, `.env`, `.git/config` y la configuración no se pueden descargar (404 con sesión; nunca 200 sin ella) | unhappy | API | P1 | ✅ |
 | SEG-DOS-001 | Un formulario de 5 MB se rechaza con 413 y la app sigue respondiendo (solo ambiente local) | unhappy | API | P3 | ✅ |

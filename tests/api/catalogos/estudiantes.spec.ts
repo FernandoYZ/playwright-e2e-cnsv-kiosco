@@ -130,4 +130,21 @@ test.describe("Catálogos › Estudiantes (API)", () => {
       expect(await editor.findStudentId(student.sector, student.apellidos, student.nombres)).toBe(student.id);
     });
   });
+
+
+  test("[CAT-EST-016] agregar tipo=profesor al formulario no convierte a un estudiante en profesor: lo decide el grado elegido", async ({
+    api,
+  }) => {
+    const editor = await api("editor");
+    const apellidos = `E2E Tipo ${uniqueSuffix().toUpperCase()}`;
+
+    await test.step("1. Registrar un estudiante de 1ro Secundaria enviando además tipo=profesor", async () => {
+      const response = await editor.post("/estudiantes", { nombres: "Mateo", apellidos, id_grado: 3, tipo: "profesor" });
+      expect(response.status()).toBe(303);
+    });
+    await test.step("2. Verificar: está en el sector menor y no entre los profesores", async () => {
+      expect(await editor.findStudentId("menor", apellidos, "Mateo")).not.toBeNull();
+      expect(await editor.findStudentId("profesores", apellidos, "Mateo")).toBeNull();
+    });
+  });
 });

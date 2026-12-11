@@ -3,6 +3,7 @@ import { EstudiantesPage } from "../../../src/pages/EstudiantesPage";
 import { RegistroPage } from "../../../src/pages/RegistroPage";
 import { ConsumoPage } from "../../../src/pages/ConsumoPage";
 import { uniqueSuffix } from "../../../src/data/unique";
+import { localDbAvailable, studentById } from "../../../src/local/db";
 
 test.describe("Catálogos › Estudiantes", () => {
   test("[CAT-EST-001] dar de alta un estudiante lo muestra en la lista de su sector", async ({ page, signIn }) => {
@@ -80,6 +81,10 @@ test.describe("Catálogos › Estudiantes", () => {
       await page.goto("/registro/menor");
       await expect(registro.student(student.fullName)).toHaveCount(0);
     });
+    await test.step("4. Verificar: en la base quedó en 4to Secundaria (grado 6), todavía estudiante", async (step) => {
+      step.skip(!localDbAvailable(), "lee la base de la instancia local: solo en el ambiente local");
+      expect(studentById(student.id)).toMatchObject({ tipo: "estudiante", idGrado: 6, activo: true });
+    });
   });
 
   test("[CAT-EST-006] dar de baja a un estudiante lo saca del Registro", async ({ page, signIn, student }) => {
@@ -98,6 +103,10 @@ test.describe("Catálogos › Estudiantes", () => {
       await page.goto(`/registro/${student.sector}`);
       await expect(new RegistroPage(page).student(student.fullName)).toHaveCount(0);
     });
+    await test.step("4. Verificar: en la base queda inactivo, sin perder su grado", async (step) => {
+      step.skip(!localDbAvailable(), "lee la base de la instancia local: solo en el ambiente local");
+      expect(studentById(student.id)).toMatchObject({ idGrado: 3, activo: false });
+    });
   });
 
   test("[CAT-EST-007] reactivar a un estudiante lo devuelve al Registro", async ({ page, signIn, api, student }) => {
@@ -115,6 +124,10 @@ test.describe("Catálogos › Estudiantes", () => {
     await test.step("3. Verificar: vuelve a aparecer en el Registro de su sector", async () => {
       await page.goto(`/registro/${student.sector}`);
       await expect(new RegistroPage(page).student(student.fullName)).toBeVisible();
+    });
+    await test.step("4. Verificar: en la base vuelve a estar activo", async (step) => {
+      step.skip(!localDbAvailable(), "lee la base de la instancia local: solo en el ambiente local");
+      expect(studentById(student.id)).toMatchObject({ idGrado: 3, activo: true });
     });
   });
 
