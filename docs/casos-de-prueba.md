@@ -3,11 +3,11 @@
 Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` que es también el prefijo del test en Playwright, así que se puede ejecutar uno solo con `pnpm exec playwright test -g "<ID>"`.
 
 <!-- resumen:inicio -->
-**Cobertura:** 184 de 193 casos automatizados (95 %).
+**Cobertura:** 185 de 194 casos automatizados (95 %).
 
 | Módulo | Casos | ✅ | 🐞 | ⏳ | 📝 |
 |--------|------:|---:|---:|---:|---:|
-| AUTH | 35 | 34 | 1 | 0 | 0 |
+| AUTH | 36 | 35 | 1 | 0 | 0 |
 | REG | 47 | 45 | 2 | 0 | 0 |
 | INI | 11 | 11 | 0 | 0 | 0 |
 | PAG | 44 | 42 | 2 | 0 | 0 |
@@ -19,7 +19,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | ACC | 1 | 0 | 1 | 0 | 0 |
 | VIS | 2 | 2 | 0 | 0 | 0 |
 | PERF | 1 | 1 | 0 | 0 | 0 |
-| **Total** | **193** | **184** | **9** | **0** | **0** |
+| **Total** | **194** | **185** | **9** | **0** | **0** |
 <!-- resumen:fin -->
 
 **Estado:** ✅ automatizado · ⏳ pendiente (si ya tiene test, va con `test.fixme` y `@pendiente` hasta que salga la release de la app que lo implementa) · 🐞 bug conocido (test con `test.fail()`) · 📝 comportamiento por definir.
@@ -46,6 +46,7 @@ Plan de pruebas de **cnsv-kiosco**, organizado por **módulo › página**. Cada
 | AUTH-LOG-010 | Un login sin token CSRF muestra el aviso de seguridad y no abre sesión | unhappy | API | P3 | ✅ |
 | AUTH-LOG-011 | Tres logins correctos y tres incorrectos a la vez desde la misma IP: los correctos entran, los incorrectos reciben 401 (no un bloqueo) y la IP sigue pudiendo entrar | unhappy | API | P2 | ✅ |
 | AUTH-LOG-012 | Diez logins incorrectos a la vez desde la misma IP (mientras otras 10 personas inician sesión): a lo sumo se evalúan 5 claves y el resto recibe el bloqueo (corregido en cnsv-kiosco v1.0.8) | unhappy | API | P1 | ✅ |
+| AUTH-LOG-013 | Un login correcto solo borra los intentos fallidos de ese usuario: los fallos de otro usuario desde la misma IP siguen contando para el bloqueo (corregido en cnsv-kiosco v1.0.11) | unhappy | API | P2 | ✅ |
 
 ### Cerrar sesión
 

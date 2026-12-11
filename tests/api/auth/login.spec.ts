@@ -138,6 +138,30 @@ test.describe("Auth › Login (API)", () => {
     },
   );
 
+  test("[AUTH-LOG-013] un login correcto no borra los intentos fallidos de otro usuario de la misma IP", async ({
+    baseURL,
+  }) => {
+    const client = await KioskApi.anonymous(baseURL!, { "X-Forwarded-For": ownIp() });
+    try {
+      await test.step("1. Fallar 4 veces la clave del editor desde la IP", async () => {
+        for (let i = 0; i < 4; i++) {
+          expect((await client.tryLogin(users.editor.username, "clave-incorrecta")).status()).toBe(401);
+        }
+      });
+      await test.step("2. El cajero entra desde la misma IP", async () => {
+        expect((await client.tryLogin(users.cashier.username, users.cashier.password)).status()).toBe(303);
+      });
+      await test.step("3. Fallar una vez más la clave del editor", async () => {
+        expect((await client.tryLogin(users.editor.username, "clave-incorrecta")).status()).toBe(401);
+      });
+      await test.step("Verificar: la IP queda bloqueada (429), también para el cajero", async () => {
+        expect((await client.tryLogin(users.cashier.username, users.cashier.password)).status()).toBe(429);
+      });
+    } finally {
+      await client.dispose();
+    }
+  });
+
   // La app no tiene pantalla de usuarios: el usuario se crea en la base de una instancia propia.
   test("[AUTH-LOG-009] una clave con caracteres especiales (%, &, =, \") funciona", async () => {
     test.skip(!!process.env.BASE_URL, "crea un usuario en una instancia propia de la app: solo en el ambiente local");
