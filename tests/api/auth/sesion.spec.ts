@@ -3,7 +3,7 @@ import { request } from "@playwright/test";
 import { KioskApi, setCookies } from "../../../src/api/KioskApi";
 import { users } from "../../../src/data/users";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
+import { resolve } from "node:path";
 import { startAppInstance } from "../../../src/local/appInstance";
 
 test.describe("Auth › Sesión (API)", () => {
@@ -29,7 +29,7 @@ test.describe("Auth › Sesión (API)", () => {
     }
   });
 
-  // Requiere libfaketime en WSL (paquete `faketime`); el binario de la app está enlazado dinámicamente,
+  // Requiere libfaketime (paquete `faketime` de Debian); el binario de la app está enlazado dinámicamente,
   // así que carga LD_PRELOAD. La expiración vive firmada en la cookie y la valida el servidor, así que
   // mover el reloj del navegador no alcanza: hay que mover el del servidor.
   test("[AUTH-SES-003] la sesión vence a las 24 horas", async () => {
@@ -37,7 +37,7 @@ test.describe("Auth › Sesión (API)", () => {
     const runDir = ".run/vencimiento";
     mkdirSync(runDir, { recursive: true });
     writeFileSync(`${runDir}/reloj`, "+0");
-    const clock = execFileSync("wsl", ["-e", "wslpath", "-a", `${runDir}/reloj`], { encoding: "utf8" }).trim();
+    const clock = resolve(`${runDir}/reloj`);
     const app = await startAppInstance("vencimiento", 3301, {
       LD_PRELOAD: "/usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1",
       FAKETIME_TIMESTAMP_FILE: clock,

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Ambiente local: levanta cnsv-kiosco en WSL sobre una copia limpia de la base.
-# Lo ejecuta Playwright desde Windows (webServer). La plantilla no se modifica.
+# Ambiente local: levanta cnsv-kiosco sobre una copia limpia de la base.
+# Lo ejecuta Playwright (webServer). La plantilla no se modifica.
 set -Eeuo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

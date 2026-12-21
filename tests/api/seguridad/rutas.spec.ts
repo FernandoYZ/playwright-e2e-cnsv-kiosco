@@ -3,15 +3,14 @@ import { request } from "@playwright/test";
 import { expect, test } from "../../../src/fixtures";
 
 /**
- * POST de un cuerpo grande enviado con curl desde dentro de WSL, donde corre la app local.
- * Desde Windows pasaría por el reenvío de localhost de WSL, que deja de entregar la respuesta
- * cuando la app rechaza el cuerpo sin leerlo, y además frena las demás conexiones de la suite.
+ * POST de un cuerpo grande enviado con curl. Con el cliente HTTP de Playwright, la conexión puede
+ * cortarse antes de leer la respuesta cuando la app rechaza el cuerpo sin leerlo.
  */
-function postFromWsl(url: string, headers: Record<string, string>, body: string): number {
-  const args = ["-e", "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "-m", "20", "-X", "POST"];
+function postWithCurl(url: string, headers: Record<string, string>, body: string): number {
+  const args = ["-s", "-o", "/dev/null", "-w", "%{http_code}", "-m", "20", "-X", "POST"];
   for (const [name, value] of Object.entries(headers)) args.push("-H", `${name}: ${value}`);
   args.push("--data-binary", "@-", url);
-  return Number(execFileSync("wsl", args, { input: body, encoding: "utf8" }));
+  return Number(execFileSync("curl", args, { input: body, encoding: "utf8" }));
 }
 
 /** Archivos del servidor que nunca deben salir por HTTP: la base, los backups, la configuración y el código. */
@@ -75,7 +74,7 @@ test.describe("Seguridad › Rutas y archivos del servidor (API)", () => {
     await test.step("1. Guardar consumos con un campo de 5 MB: 413 (demasiado grande)", async () => {
       const { cookies } = await cashier.http.storageState();
       const csrf = cookies.find((c) => c.name === "kiosco_csrf")!.value;
-      const status = postFromWsl(
+      const status = postWithCurl(
         new URL(`/consumos/${student.id}`, baseURL).href,
         {
           "Content-Type": "application/x-www-form-urlencoded",

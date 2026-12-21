@@ -14,7 +14,7 @@ test.describe("Registro › Resumen del día", () => {
     const resumen = new ResumenPage(page);
     const cashier = await api("cashier");
     // El total es de todo el sector y el día: cada proyecto usa su propio día del pasado.
-    const dia = testInfo.project.name === "edge-mobile" ? "2025-04-08" : "2025-04-07";
+    const dia = testInfo.project.name === "chromium-mobile" ? "2025-04-08" : "2025-04-07";
     const [uno, otro] = [await newStudent(), await newStudent()];
 
     await test.step("1. Registrar 2 gelatinas a un estudiante y 3 a otro ese día", async () => {

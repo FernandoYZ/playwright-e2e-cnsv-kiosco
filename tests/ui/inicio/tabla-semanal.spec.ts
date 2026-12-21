@@ -196,7 +196,7 @@ test.describe("Inicio › Tabla semanal", () => {
     const cashier = await api("cashier");
     // El domingo depende de todo el grado: cada proyecto usa su propia semana para no cruzarse.
     const [lunes, domingo, etiqueta] =
-      testInfo.project.name === "edge-mobile"
+      testInfo.project.name === "chromium-mobile"
         ? ["2026-09-14", "2026-09-20", "Dom 20/09"]
         : ["2026-09-07", "2026-09-13", "Dom 13/09"];
 
