@@ -20,7 +20,7 @@ function text(value: string): string {
 }
 
 function query<T>(sql: string): T[] {
-  const output = execFileSync("wsl", ["-e", "sqlite3", "-readonly", "-json", DATABASE, sql], { encoding: "utf8" });
+  const output = execFileSync("sqlite3", ["-readonly", "-json", DATABASE, sql], { encoding: "utf8" });
   return output.trim() ? (JSON.parse(output) as T[]) : [];
 }
 

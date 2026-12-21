@@ -5,7 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
 if (existsSync(".env")) process.loadEnvFile(".env");
 
 const LOCAL_URL = "http://127.0.0.1:3299";
-// Sin BASE_URL se prueba el ambiente local, que Playwright levanta en WSL.
+// Sin BASE_URL se prueba el ambiente local, que Playwright levanta antes de las pruebas.
 const BASE_URL = process.env.BASE_URL ?? LOCAL_URL;
 const isLocal = !process.env.BASE_URL;
 // RECORD_VIDEO=1 records every browser test (demo footage); slowMo keeps actions readable.
@@ -20,7 +20,6 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: BASE_URL,
-    channel: "msedge",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     ...(recordVideo && {
@@ -33,14 +32,14 @@ export default defineConfig({
     { name: "api", testDir: "tests/api" },
     // Carga y memoria (pnpm test:perf); fuera de `pnpm test` por su duración.
     { name: "perf", testDir: "tests/perf" },
-    // Las pruebas de ancho de celular (movil.spec.ts) solo corren en edge-mobile.
-    { name: "edge-desktop", testDir: "tests/ui", testIgnore: "**/calidad/movil.spec.ts", use: devices["Desktop Edge"] },
+    // Las pruebas de ancho de celular (movil.spec.ts) solo corren en chromium-mobile.
+    { name: "chromium-desktop", testDir: "tests/ui", testIgnore: "**/calidad/movil.spec.ts", use: devices["Desktop Chrome"] },
     // La app se usa sobre todo desde el celular (PWA).
-    { name: "edge-mobile", testDir: "tests/ui", use: devices["Pixel 7"] },
+    { name: "chromium-mobile", testDir: "tests/ui", use: devices["Pixel 7"] },
   ],
   webServer: isLocal
     ? {
-        command: "wsl -e bash scripts/start-app.sh",
+        command: "bash scripts/start-app.sh",
         url: `${LOCAL_URL}/health`,
         // Siempre una instancia nueva: reutilizar otra arrastraría datos viejos.
         reuseExistingServer: false,

@@ -40,7 +40,7 @@ const listarConEtiqueta = (etiqueta) => {
 const pendientesEnTests = idsDe(listarConEtiqueta("@pendiente"));
 const enTests = new Set([...idsDe(completo)].filter((id) => !pendientesEnTests.has(id)));
 
-// Un mismo test aparece una vez por proyecto (edge-desktop, edge-mobile); es duplicado solo si
+// Un mismo test aparece una vez por proyecto (chromium-desktop, chromium-mobile); es duplicado solo si
 // el ID está en otro test: otra ubicación u otro título.
 const testsPorId = new Map();
 for (const [, test, id] of completo.matchAll(/^\s*\[[^\]]+\] › (.*\[([A-Z]+-[A-Z]+-\d{3})\].*)$/gm)) {

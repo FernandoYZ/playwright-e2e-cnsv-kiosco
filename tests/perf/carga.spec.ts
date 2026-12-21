@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { expect, test } from "../../src/fixtures";
 import { KioskApi, type Student } from "../../src/api/KioskApi";
@@ -18,10 +17,10 @@ test.skip(!!process.env.BASE_URL, "la prueba de carga solo corre contra el ambie
 
 type Sample = { route: string; ms: number; status: number; expected: number };
 
-/** Memoria del proceso de la app en WSL: VmRSS (actual) y VmHWM (pico), en MB. */
+/** Memoria del proceso de la app: VmRSS (actual) y VmHWM (pico), en MB. */
 function appMemoryMb(): { rss: number; peak: number } {
   const pid = readFileSync(".run/app.pid", "utf8").trim();
-  const status = execFileSync("wsl", ["-e", "cat", `/proc/${pid}/status`], { encoding: "utf8" });
+  const status = readFileSync(`/proc/${pid}/status`, "utf8");
   const kb = (key: string) => Number(status.match(new RegExp(`${key}:\\s+(\\d+) kB`))?.[1] ?? NaN);
   return { rss: kb("VmRSS") / 1024, peak: kb("VmHWM") / 1024 };
 }

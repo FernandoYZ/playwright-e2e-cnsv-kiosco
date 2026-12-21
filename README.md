@@ -2,7 +2,7 @@
 
 ![Playwright](https://img.shields.io/badge/playwright-1.65-2EAD33?logo=playwright&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/typescript-strict-3178C6?logo=typescript&logoColor=white)
-![Microsoft Edge](https://img.shields.io/badge/edge-desktop%20%2B%20mobile-0078D7?logo=microsoftedge&logoColor=white)
+![Chromium](https://img.shields.io/badge/chromium-desktop%20%2B%20mobile-4285F4?logo=googlechrome&logoColor=white)
 ![pnpm](https://img.shields.io/badge/pnpm-F69220?logo=pnpm&logoColor=white)
 
 Pruebas de extremo a extremo con **Playwright** para **cnsv-kiosco**, la aplicación web de un kiosco escolar: registro de consumos, pagos, comprobantes y cierre de caja.
@@ -30,7 +30,7 @@ Tres niveles (UI, API y carga), cada uno en sus proyectos de Playwright:
 | Seguridad | UI (XSS) · API | XSS: un estudiante y un producto llamados `<img src=x onerror=…>` se muestran escapados en 9 y 5 pantallas (sin JS, sin etiqueta inyectada, sin diálogos); cookie de sesión `HttpOnly` y `SameSite=Lax` (y `Secure` en HTTPS); páginas `no-store` y estáticos versionados inmutables; `?fecha=` hostil sin errores ni reflejo; bloqueo por intentos por IP (`429`); logout solo por `POST` con CSRF; cookie de sesión alterada; sesión cerrada en otra pestaña; botón Atrás tras el logout; permisos del cajero en comprobante, pagos, cierre y eliminación de pagos |
 | Pico de 30 usuarios | Carga | 100 estudiantes ficticios con 3 semanas de consumos; 30 usuarios virtuales × 20 recorridos reales. Falla con cualquier error, p95 > 500 ms por pantalla o pico de memoria de la app > 100 MB |
 
-- **UI** (proyectos `edge-desktop` y `edge-mobile`) corre en **Edge de escritorio** y en **Edge emulando un celular** (Pixel 7), porque la aplicación se usa sobre todo desde el teléfono.
+- **UI** (proyectos `chromium-desktop` y `chromium-mobile`) corre en **Chromium de escritorio** y en **Chromium emulando un celular** (Pixel 7), porque la aplicación se usa sobre todo desde el teléfono.
 - **API** (proyecto `api`) prueba las reglas del servidor por HTTP, sin navegador. La aplicación no expone JSON: son los mismos formularios que envía el navegador, con su token CSRF.
 - **Carga** (proyecto `perf`) mide tiempos de respuesta y memoria; solo corre en el ambiente local y con su propio comando.
 - **Logs:** en el ambiente local, la ejecución falla si la aplicación registró un `ERROR` o un `panic` (`.run/app.log`), aunque la interfaz lo haya disimulado.
@@ -39,13 +39,17 @@ Tres niveles (UI, API y carga), cada uno en sus proyectos de Playwright:
 
 ## Requisitos
 
-- Windows 10/11 con **Microsoft Edge** (viene instalado; no se descarga ningún navegador).
-- [Node.js](https://nodejs.org) 24 y [pnpm](https://pnpm.io).
-- Para el ambiente local: **WSL** con Ubuntu (la aplicación es un binario de Linux).
+- **Chromium** de Playwright: `pnpm exec playwright install chromium`.
+- [Node.js](https://nodejs.org) 24.7 o superior y [pnpm](https://pnpm.io).
+- Para el ambiente local: **Linux** (probado en Debian 13; la aplicación es un binario de Linux) con `sqlite3`, `curl` y `faketime`:
+
+  ```bash
+  sudo apt install sqlite3 curl faketime
+  ```
 
 ## Inicio rápido
 
-```powershell
+```bash
 pnpm install
 pnpm test           # toda la suite, contra el ambiente local
 pnpm test:smoke     # solo pruebas de lectura (@smoke)
@@ -70,7 +74,7 @@ El plan completo está en [`docs/casos-de-prueba.md`](docs/casos-de-prueba.md): 
 
 Cada caso tiene un ID `MÓDULO-PÁGINA-NNN` (por ejemplo, `REG-ED-003`: Registro › Editor de consumos, caso 3), único entre UI y API, y sus pasos numerados con `test.step`: el reporte HTML se lee como un caso de prueba manual.
 
-```powershell
+```bash
 pnpm exec playwright test -g "REG-ED-003"   # un caso
 pnpm exec playwright test -g "AUTH-"        # todo el módulo Auth
 pnpm exec playwright test tests/ui/registro # una carpeta
@@ -90,17 +94,17 @@ pnpm exec playwright test tests/ui/registro # una carpeta
 | `PWA-INS` · `VIS-MOV` | PWA (instalación, íconos, sin conexión) · Calidad › Celular (sin scroll horizontal ni contenido recortado) |
 | `PERF-CAR` | Rendimiento › Carga |
 
-La regresión visual de la nota de venta (`PAG-COM-008`) compara contra capturas de referencia en `tests/ui/pagos/comprobante.spec.ts-snapshots/`, una por proyecto y sistema operativo (`-win32`). Si el diseño cambia a propósito, se regeneran con `pnpm exec playwright test -g "PAG-COM-008" --update-snapshots` y se revisan antes de commitearlas.
+La regresión visual de la nota de venta (`PAG-COM-008`) compara contra capturas de referencia en `tests/ui/pagos/comprobante.spec.ts-snapshots/`, una por proyecto y sistema operativo (`-linux`). Si el diseño cambia a propósito, se regeneran con `pnpm exec playwright test -g "PAG-COM-008" --update-snapshots` y se revisan antes de commitearlas.
 
 Para grabar en video las pruebas de navegador (por ejemplo, para una demo), define `RECORD_VIDEO=1`: activa `video` a 1280 × 720 y un `slowMo` de 300 ms para que cada acción se pueda seguir. Los videos quedan en `test-results/`; sin la variable, la suite corre igual que siempre.
 
-```powershell
-$env:RECORD_VIDEO="1"; pnpm exec playwright test --project edge-desktop -g "REG-ED-001"
+```bash
+RECORD_VIDEO=1 pnpm exec playwright test --project chromium-desktop -g "REG-ED-001"
 ```
 
 ## Ambientes
 
-Sin configuración, la suite usa el **ambiente local**: Playwright levanta la aplicación en WSL antes de las pruebas y la detiene al terminar.
+Sin configuración, la suite usa el **ambiente local**: Playwright levanta la aplicación antes de las pruebas y la detiene al terminar.
 
 Para otro ambiente, copia `.env.example` como `.env`:
 
@@ -124,7 +128,17 @@ Necesita dos archivos en `local/` (excluida de git):
 | Archivo | Qué es |
 |---------|--------|
 | `local/cnsv-kiosco` | Binario de Linux de la aplicación: el de la **release oficial** (su `sha256` debe coincidir con el publicado) |
-| `local/database.db` | Base plantilla con usuarios de prueba |
+| `local/database.db` | Base plantilla: usuarios de prueba, grados y productos, sin estudiantes ni movimientos |
+
+Para prepararlos (con la [CLI de GitHub](https://cli.github.com)):
+
+```bash
+gh release download v1.1.1 -R FernandoYZ/cnsv-kiosco -p 'cnsv-kiosco*' -D local --clobber
+(cd local && sha256sum -c cnsv-kiosco.sha256)
+pnpm plantilla      # crea local/database.db y la migra con ese binario
+```
+
+`pnpm plantilla` crea las tablas con el esquema previo a las migraciones y arranca el binario una vez sobre ellas, así que la plantilla queda con el esquema exacto de esa release. Al cambiar de release, se vuelve a correr.
 
 `scripts/start-app.sh` copia la plantilla a `.run/` y levanta la aplicación en `http://127.0.0.1:3299` sobre esa copia. La plantilla nunca se modifica, así que **cada ejecución empieza con datos limpios**.
 
@@ -139,13 +153,14 @@ playwright-e2e-cnsv-kiosco/
 │   ├── data/           # Usuarios por ambiente, sectores, productos y nombres únicos
 │   └── global-teardown.ts  # Revisa el log de la app al terminar
 ├── tests/
-│   ├── ui/<módulo>/<página>.spec.ts   # Interfaz (Edge escritorio y celular)
+│   ├── ui/<módulo>/<página>.spec.ts   # Interfaz (Chromium escritorio y celular)
 │   ├── api/<módulo>/<página>.spec.ts  # HTTP (sin navegador), incluida la concurrencia
 │   └── perf/           # Carga y memoria
 ├── docs/
 │   └── casos-de-prueba.md    # Catálogo de casos y resumen de cobertura
 ├── scripts/
-│   ├── start-app.sh          # Ambiente local en WSL
+│   ├── start-app.sh          # Ambiente local
+│   ├── crear-plantilla.mjs   # pnpm plantilla: base plantilla del ambiente local
 │   └── catalogo-resumen.mjs  # pnpm catalogo / catalogo:check
 ├── local/              # Binario y base plantilla (fuera de git)
 └── playwright.config.ts
